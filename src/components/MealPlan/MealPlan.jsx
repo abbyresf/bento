@@ -63,6 +63,7 @@ import { useFriends } from '../../lib/friendsStore';
 import { hereNow, presenceLine } from '../../data/duo';
 import Confetti from './Confetti';
 import { haptics } from '../../lib/haptics';
+import posthog, { isPostHogEnabled } from '../../lib/posthog.js';
 import FeedbackSheet from '../Feedback/FeedbackSheet';
 import '../Feedback/FeedbackSheet.css';
 import './MealPlan.css';
@@ -973,6 +974,15 @@ export default function MealPlan({ settingsVersion = 0, onOpenBuddies, onPersona
     // Show rating sheet; defer streak check until it closes. A queued meal has
     // no streak check here: it runs once the meal has actually been saved.
     pendingStreakRef.current = queued ? null : { isViewingToday, updatedConfirmed };
+    if (isPostHogEnabled) {
+      const logAttributes = {
+        meal,
+        item_count: mealItems.length,
+        saved_offline: queued,
+      };
+      posthog.capture('meal_confirmed', logAttributes);
+      posthog.logger.info('meal confirmation saved', logAttributes);
+    }
     setShowConfetti(true);
     haptics.success();
     setPendingRating({ meal, items: mealItems, locationId: location, date: confirmDate, queued });

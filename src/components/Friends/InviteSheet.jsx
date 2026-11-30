@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { createInvite, redeemInvite, shareInvite, setDisplayName } from '../../lib/duo';
 import { refreshFriends, useFriends } from '../../lib/friendsStore';
 import { nameProblem, formatCode, isValidCode, normalizeCode, NAME_MAX } from '../../data/duo';
+import posthog, { isPostHogEnabled } from '../../lib/posthog.js';
 import './Friends.css';
 
 /* Invite a friend, or enter a code someone sent.
@@ -42,6 +43,10 @@ export default function InviteSheet({ onClose, initialCode = '' }) {
     setBusy(true); setMessage(null);
     const made = await createInvite();
     if (!made.ok) { setBusy(false); setMessage({ kind: 'error', text: made.message }); return; }
+    if (isPostHogEnabled) {
+      posthog.capture('buddy_invite_created');
+      posthog.logger.info('buddy invite created');
+    }
     setInvite({ code: made.code });
     const shared = await shareInvite(me?.name, made.code);
     setBusy(false);
@@ -55,6 +60,7 @@ export default function InviteSheet({ onClose, initialCode = '' }) {
     const res = await redeemInvite(code);
     setBusy(false);
     if (!res.ok) { setMessage({ kind: 'error', text: res.message }); return; }
+    if (isPostHogEnabled) posthog.capture('buddy_added');
     setMessage({ kind: 'ok', text: `You and ${res.friend.name} are buddies.` });
     setCode('');
     await refreshFriends();

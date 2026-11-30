@@ -1,6 +1,7 @@
-import { useState, useEffect, lazy, Suspense } from 'react';
+import { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { supabase } from './lib/supabase';
+import posthog, { isPostHogEnabled } from './lib/posthog.js';
 import { flushPendingConfirms, isOnboardingComplete, isTermsAccepted, setTermsAccepted, signOut, updatePassword, recordInstallState, getActiveSurvey, clearAccountLocalData } from './lib/db';
 import { readQueue, withTimeout } from './lib/pendingConfirms';
 import AuthScreen from './components/Auth/AuthScreen';
@@ -92,6 +93,7 @@ function App() {
 
   // All hooks must be called unconditionally before any early returns
   const [session, setSession] = useState(undefined);
+  const identifiedUserId = useRef(null);
   // A friend's invite code, kept from the moment a link opened the app until the
   // person is signed in and can answer it.
   const [joinCode, setJoinCode] = useState(() => peekJoinCode());
@@ -141,11 +143,32 @@ function App() {
 
   useEffect(() => {
     let settled = false;
+
+    const syncPostHogIdentity = (nextSession) => {
+      if (!isPostHogEnabled) return;
+
+      const user = nextSession?.user;
+      if (!user?.id) {
+        if (identifiedUserId.current) posthog.reset();
+        identifiedUserId.current = null;
+        return;
+      }
+
+      if (identifiedUserId.current === user.id) return;
+      if (identifiedUserId.current) posthog.reset();
+      posthog.identify(user.id, user.email ? { email: user.email } : undefined);
+      identifiedUserId.current = user.id;
+    };
+
     supabase.auth.getSession().then(({ data: { session: s } }) => {
-      if (!settled) setSession(s ?? null);
+      if (!settled) {
+        syncPostHogIdentity(s);
+        setSession(s ?? null);
+      }
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       settled = true;
+      syncPostHogIdentity(s);
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       setSession(s ?? null);
     });
