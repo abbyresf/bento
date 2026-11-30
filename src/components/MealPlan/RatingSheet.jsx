@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useRatings } from '../../context/RatingsContext';
 import { setMealConsumption } from '../../lib/db';
+import posthog, { isPostHogEnabled } from '../../lib/posthog.js';
 import { formatServing, servingsOf } from '../../utils/servingSize.js';
 import StarRating from '../Community/StarRating';
 import { loudOn } from '../Loud/loudFlag';
@@ -78,6 +79,16 @@ export default function RatingSheet({ meal, items, diningHall, historyRowId, onD
         consumed,
       });
       rated.forEach(item => { rateItem(item, ratings[item.id], diningHall ?? null).catch(() => {}); });
+      if (isPostHogEnabled) {
+        const logAttributes = {
+          meal,
+          rated_item_count: rated.length,
+          consumption_item_count: Object.keys(consumed).length,
+          saved_offline: true,
+        };
+        posthog.capture('meal_feedback_submitted', logAttributes);
+        posthog.logger.info('meal feedback saved', logAttributes);
+      }
       onClose();
       return;
     }
@@ -88,6 +99,16 @@ export default function RatingSheet({ meal, items, diningHall, historyRowId, onD
         ? setMealConsumption(historyRowId, consumed)
         : Promise.resolve(),
     ]);
+    if (isPostHogEnabled) {
+      const logAttributes = {
+        meal,
+        rated_item_count: rated.length,
+        consumption_item_count: Object.keys(consumed).length,
+        saved_offline: false,
+      };
+      posthog.capture('meal_feedback_submitted', logAttributes);
+      posthog.logger.info('meal feedback saved', logAttributes);
+    }
     onClose();
   };
 

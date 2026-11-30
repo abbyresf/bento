@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { sendFeedback } from '../../lib/db';
+import posthog, { isPostHogEnabled } from '../../lib/posthog.js';
 import './FeedbackSheet.css';
 
 /* Feedback from inside the app.
@@ -48,6 +49,7 @@ export default function FeedbackSheet({ onClose, initialTopic = null, initialMes
     const result = await sendFeedback({ topic, message, replyEmail });
 
     if (result.ok) {
+      if (isPostHogEnabled) posthog.capture('feedback_submitted', { topic });
       setStatus('sent');
       return;
     }
