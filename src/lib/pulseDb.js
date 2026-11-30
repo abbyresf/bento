@@ -1,4 +1,24 @@
 import { supabase } from './supabase';
+import {
+  buildEngagement, buildMealSplit, buildTopItems, buildWaste, buildDayOfWeek,
+  buildDishes, buildForecast, buildMenuStats, buildTraffic, buildHalls,
+  fromServer, localDate,
+} from './pulseBuild';
+
+// Pulse's totals come from database functions (migration 082), which scale to
+// any campus. Until that migration is live they do not exist, and Pulse falls
+// back to reading rows in the browser, which is fine for a few hundred
+// students. Any other error is logged and also falls back, so a database
+// hiccup costs accuracy at scale rather than a dashboard stuck loading.
+const MISSING_FN = err => err?.code === 'PGRST202' || err?.code === '42883'
+  || /could not find the function/i.test(err?.message ?? '');
+
+// The school's clock for dates, weekdays and hours. The dashboard runs on
+// campus, so the viewer's zone is the school's.
+const TZ = (() => {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/New_York'; }
+  catch { return 'America/New_York'; }
+})();
 
 // A dish needs this many ratings before Pulse will rank it. Without a floor the
 // "highest rated" list is whatever one student gave five stars to once, which
@@ -528,6 +548,23 @@ export async function updatePulsePassword(newPassword) {
 export async function getPulseOverview(university, days = 30) {
   if (isMockMode()) return generateMockOverview(days);
 
+  const { data: o, error } = await supabase.rpc('pulse_overview', { p_university: university, p_days: days });
+  if (!error && o) {
+    const pct = (a, b) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
+    return {
+      totalStudents:      o.totalStudents,
+      installedStudents:  o.installedStudents,
+      installRate:        o.totalStudents > 0 ? Math.round((o.installedStudents / o.totalStudents) * 100) : null,
+      activeThisPeriod:   o.active,
+      mealsThisPeriod:    o.meals,
+      prevActiveStudents: o.prevActive,
+      prevMeals:          o.prevMeals,
+      changeActive:       pct(o.active, o.prevActive),
+      changeMeals:        pct(o.meals, o.prevMeals),
+    };
+  }
+  if (error && !MISSING_FN(error)) console.error('pulse_overview failed, reading rows instead:', error.message);
+
   const now = Date.now();
   const periodStart   = new Date(now - days * 86400000).toISOString();
   const prevPeriodStart = new Date(now - days * 2 * 86400000).toISOString();
@@ -595,12 +632,18 @@ export async function getMealAnalytics(university, days = 30) {
     };
   }
 
-  // Two windows in one read: the current one, and the one before it for the
-  // change figures on the Summary.
+  const { data: server, error: rpcError } = await supabase.rpc('pulse_meal_analytics', {
+    p_university: university, p_days: days, p_tz: TZ,
+  });
+  if (!rpcError && server) return fromServer(server, days);
+  if (rpcError && !MISSING_FN(rpcError)) console.error('pulse_meal_analytics failed, reading rows instead:', rpcError.message);
+
+  // Fallback, before migration 082. Two windows in one read: the current
+  // one, and the one before it for the change figures on the Summary.
   const periodStart = new Date(Date.now() - days * 86400000).toISOString();
   const prevStart   = new Date(Date.now() - 2 * days * 86400000).toISOString();
   const userIds = await getUserIdsForUniversity(university);
-  const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  const since = localDate(new Date(Date.now() - days * 86400000).toISOString());
   const [{ data }, appearances] = await Promise.all([
     supabase
       .from('meal_history')
@@ -629,290 +672,6 @@ export async function getMealAnalytics(university, days = 30) {
     dayOfWeek:  buildDayOfWeek(rows, days),
     halls:      buildHalls(rows),
   };
-}
-
-// A student who takes two scoops has taken two servings. Everything below
-// counts servings rather than rows, because a half-eaten double portion is
-// twice the waste of a half-eaten single.
-const servingsOf = item => {
-  const n = Number(item?.servings);
-  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
-};
-
-function buildEngagement(rows) {
-  const byDate = {};
-  for (const row of rows) {
-    const date = row.confirmed_at.slice(0, 10);
-    if (!byDate[date]) byDate[date] = { date, meals: 0, users: new Set() };
-    byDate[date].meals += 1;
-    byDate[date].users.add(row.user_id);
-  }
-  return Object.values(byDate)
-    .map(d => ({ date: d.date, meals: d.meals, users: d.users.size }))
-    .sort((a, b) => a.date.localeCompare(b.date));
-}
-
-function buildMealSplit(rows) {
-  const counts = { breakfast: 0, lunch: 0, dinner: 0 };
-  for (const row of rows) {
-    const type = row.meal_type ?? row.items?.[0]?.meal;
-    if (type && counts[type] !== undefined) counts[type]++;
-  }
-  return Object.entries(counts)
-    .filter(([, v]) => v > 0)
-    .map(([name, value]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), value }));
-}
-
-function buildTopItems(rows) {
-  const counts = {};
-  for (const row of rows) {
-    for (const item of row.items ?? []) {
-      if (!item?.name) continue;
-      counts[item.name] = (counts[item.name] ?? 0) + servingsOf(item);
-    }
-  }
-  return Object.entries(counts)
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 10);
-}
-
-/**
- * Plate waste, per dish.
- *
- * `consumed` is a fraction of what the student took, written by the rating
- * sheet after a meal. Only items a student actually answered for carry it, so
- * an item with no `consumed` is not waste of zero -- it is unmeasured, and is
- * excluded from every number here. Mixing the two would make the halls look
- * better the less anyone reported.
- *
- * The ranking is by servings left, not by percentage. A dish 40% wasted across
- * 200 servings is a kitchen problem; the same 40% across four servings is
- * noise, and a percentage ranking would put them side by side.
- */
-function buildWaste(rows) {
-  const byName = {};
-  const hallItems = {};   // hall -> dish -> servings left, for per-hall dollars
-  let servingsTaken = 0, servingsWasted = 0, caloriesWasted = 0, platesMeasured = 0;
-
-  for (const row of rows) {
-    let measuredOnThisPlate = false;
-    for (const item of row.items ?? []) {
-      if (typeof item?.consumed !== 'number' || !item.name) continue;
-      measuredOnThisPlate = true;
-
-      const s = servingsOf(item);
-      const eaten = Math.min(Math.max(item.consumed, 0), 1);
-      const wasted = s * (1 - eaten);
-      const kcal = item.nutrition?.calories ?? 0;
-
-      const e = byName[item.name] ??= {
-        name: item.name, takes: 0, servings: 0, eatenServings: 0,
-        wastedServings: 0, wastedCalories: 0,
-      };
-      e.takes += 1;
-      e.servings += s;
-      e.eatenServings += s * eaten;
-      e.wastedServings += wasted;
-      e.wastedCalories += wasted * kcal;
-
-      const hall = (hallItems[row.dining_hall ?? 'Unattributed'] ??= {});
-      hall[item.name] = (hall[item.name] ?? 0) + wasted;
-
-      servingsTaken  += s;
-      servingsWasted += wasted;
-      caloriesWasted += wasted * kcal;
-    }
-    if (measuredOnThisPlate) platesMeasured += 1;
-  }
-
-  const allItems = Object.values(byName)
-    .map(e => ({
-      name: e.name,
-      takes: e.takes,
-      servings: e.servings,
-      avgEaten: e.servings > 0 ? e.eatenServings / e.servings : 0,
-      wastedServings: Math.round(e.wastedServings * 10) / 10,
-      wastedCalories: Math.round(e.wastedCalories),
-    }))
-    .sort((a, b) => b.wastedServings - a.wastedServings);
-  // The card lists twelve. Dollar totals need every dish, because each one is
-  // priced by its own category.
-  const items = allItems.slice(0, 12);
-
-  return {
-    platesMeasured,
-    platesTotal: rows.length,
-    responseRate: rows.length > 0 ? Math.round((platesMeasured / rows.length) * 100) : 0,
-    eatenPct: servingsTaken > 0 ? Math.round((1 - servingsWasted / servingsTaken) * 100) : null,
-    servingsTaken: Math.round(servingsTaken),
-    wastedServings: Math.round(servingsWasted),
-    wastedCalories: Math.round(caloriesWasted),
-    items,
-    allItems,
-    hallItems,
-  };
-}
-
-const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-/**
- * Meals by day of week. Staffing and production are planned per weekday, so a
- * 30-day total answers the wrong question -- "how many Tuesdays' worth of food
- * do we cook" is the one a dining director actually has to answer.
- *
- * Averaged over how many of each weekday fall inside the window, because a
- * 30-day window contains four or five of each and an unaveraged bar chart
- * would show a spike on whichever day happened to land five times.
- */
-function buildDayOfWeek(rows, days) {
-  const totals = WEEKDAYS.map(day => ({ day, meals: 0 }));
-  for (const row of rows) {
-    const d = new Date(row.confirmed_at);
-    totals[d.getDay()].meals += 1;
-  }
-
-  // How many of each weekday the window actually covers.
-  const occurrences = new Array(7).fill(0);
-  const start = new Date(Date.now() - (days - 1) * 86400000);
-  for (let i = 0; i < days; i++) {
-    occurrences[new Date(start.getTime() + i * 86400000).getDay()] += 1;
-  }
-
-  return totals.map((t, i) => ({
-    ...t,
-    avgMeals: occurrences[i] > 0 ? Math.round((t.meals / occurrences[i]) * 10) / 10 : 0,
-  }));
-}
-
-const mealOf = row => row.meal_type ?? row.items?.[0]?.meal ?? null;
-
-/**
- * Every dish, split by hall and meal, so the Operations table can filter
- * without another read. One record per (dish, hall, meal). `servings` counts
- * everything taken; the eaten and wasted figures cover only servings a student
- * reported on, same rule as buildWaste.
- */
-function buildDishes(rows) {
-  const byKey = {};
-  for (const row of rows) {
-    const hall = row.dining_hall ?? 'Unattributed';
-    const meal = mealOf(row);
-    for (const item of row.items ?? []) {
-      if (!item?.name) continue;
-      const s = servingsOf(item);
-      const e = byKey[`${item.name}|${hall}|${meal}`] ??= {
-        name: item.name, hall, meal, servings: 0, measured: 0, eaten: 0, wastedServings: 0,
-      };
-      e.servings += s;
-      if (typeof item.consumed === 'number') {
-        const eaten = Math.min(Math.max(item.consumed, 0), 1);
-        e.measured += s;
-        e.eaten += s * eaten;
-        e.wastedServings += s * (1 - eaten);
-      }
-    }
-  }
-  return Object.values(byKey);
-}
-
-/**
- * Plates per weekday, meal and hall, averaged over how many of that weekday
- * the window holds. The Operations forecast scales this pattern to Dining's
- * meals per week, so only the shape matters here, not Bento's volume.
- */
-function buildForecast(rows, days) {
-  const occurrences = new Array(7).fill(0);
-  const start = new Date(Date.now() - (days - 1) * 86400000);
-  for (let i = 0; i < days; i++) occurrences[new Date(start.getTime() + i * 86400000).getDay()] += 1;
-
-  const counts = {};
-  for (const row of rows) {
-    const meal = mealOf(row);
-    if (!meal) continue;
-    const key = `${new Date(row.confirmed_at).getDay()}|${meal}|${row.dining_hall ?? 'Unattributed'}`;
-    counts[key] = (counts[key] ?? 0) + 1;
-  }
-  return Object.entries(counts).map(([key, n]) => {
-    const [weekday, meal, hall] = key.split('|');
-    return { weekday: Number(weekday), meal, hall, avgPlates: occurrences[weekday] ? n / occurrences[weekday] : 0 };
-  });
-}
-
-/**
- * How often each dish was on the menu, and what share of plates picked it.
- *
- * For a dish at one hall and meal, `plates` counts every Bento plate at that
- * hall and meal on the days the dish was served, and `picks` counts the ones
- * that included it. Both sides are Bento users, so the share is fair even
- * though Bento sees only part of the campus.
- */
-function buildMenuStats(appearances, rows) {
-  const platesAt = {};
-  const picksAt = {};
-  for (const row of rows) {
-    const meal = mealOf(row);
-    if (!meal || !row.meal_date || !row.dining_hall) continue;
-    const slot = `${row.meal_date}|${row.dining_hall}|${meal}`;
-    platesAt[slot] = (platesAt[slot] ?? 0) + 1;
-    for (const name of new Set((row.items ?? []).map(i => i?.name).filter(Boolean))) {
-      picksAt[`${slot}|${name}`] = (picksAt[`${slot}|${name}`] ?? 0) + 1;
-    }
-  }
-  return appearances.map(a => {
-    let plates = 0, picks = 0;
-    for (const date of a.dates ?? []) {
-      const slot = `${date}|${a.hall}|${a.meal}`;
-      plates += platesAt[slot] ?? 0;
-      picks += picksAt[`${slot}|${a.item_name}`] ?? 0;
-    }
-    return { name: a.item_name, hall: a.hall, meal: a.meal, services: a.dates?.length ?? 0, plates, picks };
-  });
-}
-
-/**
- * When students confirm meals, by hall and local hour. A proxy for traffic:
- * most confirm at the table or on the way out, and an offline confirmation
- * keeps the moment it was tapped.
- */
-function buildTraffic(rows) {
-  const counts = {};
-  for (const row of rows) {
-    const hall = row.dining_hall ?? 'Unattributed';
-    const hour = new Date(row.confirmed_at).getHours();
-    const h = (counts[hall] ??= {});
-    h[hour] = (h[hour] ?? 0) + 1;
-  }
-  return counts;
-}
-
-/**
- * Per-hall attribution. Rows confirmed before migration 033 carry no hall and
- * are reported as "Unattributed" rather than folded into a hall that might not
- * have served them.
- */
-function buildHalls(rows) {
-  const byHall = {};
-  for (const row of rows) {
-    const hall = row.dining_hall ?? 'Unattributed';
-    const e = byHall[hall] ??= { hall, meals: 0, students: new Set(), taken: 0, eaten: 0 };
-    e.meals += 1;
-    e.students.add(row.user_id);
-    for (const item of row.items ?? []) {
-      if (typeof item?.consumed !== 'number') continue;
-      const s = servingsOf(item);
-      e.taken += s;
-      e.eaten += s * Math.min(Math.max(item.consumed, 0), 1);
-    }
-  }
-  return Object.values(byHall)
-    .map(e => ({
-      hall: e.hall,
-      meals: e.meals,
-      students: e.students.size,
-      eatenPct: e.taken > 0 ? Math.round((e.eaten / e.taken) * 100) : null,
-    }))
-    .sort((a, b) => b.meals - a.meals);
 }
 
 /**
@@ -973,23 +732,32 @@ export async function getPulseRatings(university) {
 export async function getDietaryBreakdown(university) {
   if (isMockMode()) return generateMockDietary();
 
-  const userIds = await getUserIdsForUniversity(university);
-  const { data } = await supabase
-    .from('dietary_restrictions')
-    .select('vegan, vegetarian, gluten_free, dairy_free, nut_free, halal, kosher')
-    .in('user_id', userIds);
-
-  if (!data || data.length === 0) return [];
-
-  const total = data.length;
   const fields = ['vegetarian', 'vegan', 'gluten_free', 'dairy_free', 'nut_free', 'halal', 'kosher'];
   const labels = {
     vegan: 'Vegan', vegetarian: 'Vegetarian', gluten_free: 'Gluten-Free',
     dairy_free: 'Dairy-Free', nut_free: 'Nut-Free', halal: 'Halal', kosher: 'Kosher',
   };
 
+  let total, counts;
+  const { data: d, error } = await supabase.rpc('pulse_dietary', { p_university: university });
+  if (!error && d) {
+    total = d.total;
+    counts = Object.fromEntries(fields.map(f => [f, d[f] ?? 0]));
+  } else {
+    if (error && !MISSING_FN(error)) console.error('pulse_dietary failed, reading rows instead:', error.message);
+    // Fallback, before migration 082.
+    const userIds = await getUserIdsForUniversity(university);
+    const { data } = await supabase
+      .from('dietary_restrictions')
+      .select('vegan, vegetarian, gluten_free, dairy_free, nut_free, halal, kosher')
+      .in('user_id', userIds);
+    total = data?.length ?? 0;
+    counts = Object.fromEntries(fields.map(f => [f, (data ?? []).filter(r => r[f]).length]));
+  }
+
+  if (!total) return [];
   return fields
-    .map(f => ({ name: labels[f], count: data.filter(r => r[f]).length, pct: Math.round(data.filter(r => r[f]).length / total * 100) }))
+    .map(f => ({ name: labels[f], count: counts[f], pct: Math.round((counts[f] / total) * 100) }))
     .filter(r => r.count > 0)
     .sort((a, b) => b.count - a.count);
 }
