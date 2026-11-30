@@ -175,6 +175,33 @@ function generateMockWaste(days, drift = 1) {
     ['Grilled Chicken Breast',      91,  108, 0.93, 165],
     ['Greek Yogurt Parfait',        76,   88, 0.95, 210],
     ['Fresh Fruit Cup',             61,   63, 0.97, 70 ],
+    // The long tail a real menu has: smaller dishes, mostly finished, a few
+    // with too few reports for a verdict.
+    ['Scrambled Eggs',              30,   34, 0.88, 140],
+    ['Turkey Burger',               22,   23, 0.82, 280],
+    ['Black Bean Burger',           14,   14, 0.74, 260],
+    ['Chicken Tikka Masala',        19,   20, 0.86, 320],
+    ['Mashed Potatoes',             26,   29, 0.71, 180],
+    ['Garlic Green Beans',          18,   19, 0.64, 60 ],
+    ['Beef Stir Fry',               17,   18, 0.89, 290],
+    ['Tofu Pad Thai',               12,   12, 0.78, 340],
+    ['Margherita Pizza',            35,   41, 0.92, 285],
+    ['Pepperoni Pizza',             31,   37, 0.94, 300],
+    ['French Fries',                29,   31, 0.83, 310],
+    ['Sweet Potato Fries',          13,   13, 0.8,  260],
+    ['Tomato Basil Soup',           11,   11, 0.69, 150],
+    ['Chicken Noodle Soup',         10,   10, 0.85, 120],
+    ['Garden Salad',                24,   24, 0.76, 80 ],
+    ['Pancakes',                    21,   25, 0.73, 350],
+    ['Bacon',                       23,   27, 0.96, 160],
+    ['Oatmeal',                     16,   16, 0.67, 150],
+    ['Chocolate Chip Cookie',       27,   33, 0.98, 220],
+    ['Brownie',                     15,   16, 0.95, 240],
+    ['Corn on the Cob',              6,    6, 0.6,  90 ],
+    ['Falafel Wrap',                 5,    5, 0.8,  380],
+    ['Shrimp Scampi',                4,    4, 0.7,  310],
+    ['Couscous Salad',               3,    3, 0.66, 170],
+    ['Roasted Cauliflower',          4,    4, 0.55, 80 ],
   ];
 
   const items = rows.map(([name, takes, servings, avgEaten, kcal]) => {

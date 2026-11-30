@@ -164,6 +164,35 @@
 .pulse-ops-verdict.keep { background: #dcfce7; color: #166534; }
 .pulse-ops-verdict.thin { background: #f4f4f4; color: #5c5c5c; }
 
+.pulse-ops-search { margin-bottom: 16px; }
+
+.pulse-ops-search input {
+  width: 100%;
+  max-width: 360px;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  color: #171717;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pulse-ops-search input::placeholder { color: #8f8f8f; }
+.pulse-ops-search input:hover { border-color: #cfcfcf; }
+.pulse-ops-search input:focus {
+  border-color: #171717;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 640px) {
+  .pulse-ops-search input { max-width: none; }
+}
+
 .pulse-ops-foot {
   display: flex;
   justify-content: space-between;

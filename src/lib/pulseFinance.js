@@ -138,15 +138,25 @@ export function pounds(n) {
  * what is left on plates. The verdict reads off two signals Bento has for
  * every dish: how much of a portion students finish, and how they rate it.
  */
+/** Fewest servings a dish needs to appear in Biggest costs as an early read. */
+export const EARLY_MIN_SERVINGS = 3;
+
 export function topActions(items, ratingsByName, settings, { limit = 3 } = {}) {
   const totalServings = (items ?? []).reduce((s, i) => s + i.servings, 0);
   // A dish needs real volume before it earns a line on an executive summary.
+  // Early on (a new campus, a short range) no dish reaches that, and the card
+  // sat empty. Then the next tier fills the gaps, flagged as an early read.
   const floor = Math.max(10, totalServings * 0.01);
-
-  return (items ?? [])
-    .filter(i => i.servings >= floor && i.wastedServings > 0)
+  const priced = (items ?? [])
+    .filter(i => i.wastedServings > 0)
     .map(i => ({ ...i, dollars: dishDollars(i, settings), rating: ratingsByName?.[i.name] ?? null }))
-    .sort((a, b) => b.dollars - a.dollars)
+    .sort((a, b) => b.dollars - a.dollars);
+  const solid = priced.filter(i => i.servings >= floor);
+  const early = priced
+    .filter(i => i.servings < floor && i.servings >= EARLY_MIN_SERVINGS)
+    .map(i => ({ ...i, early: true }));
+
+  return [...solid, ...early]
     .slice(0, limit)
     .map(i => {
       const leftPct = Math.round((1 - i.avgEaten) * 100);

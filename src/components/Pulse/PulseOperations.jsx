@@ -16,6 +16,7 @@ import './PulseOperations.css';
 
 const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']];
 const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+const TOP_DISHES = 10;
 const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function hallsIn(records) {
@@ -48,6 +49,7 @@ export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCost
   const [hall, setHall] = useState('all');
   const [meal, setMeal] = useState('all');
   const [verdict, setVerdict] = useState('all');
+  const [query, setQuery] = useState('');
   const halls = hallsIn(dishes);
 
   const rows = useMemo(() => {
@@ -67,15 +69,35 @@ export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCost
   }, [dishes, menu, ratings, finance, hall, meal]);
 
   const counts = rows.reduce((c, r) => ({ ...c, [r.verdict.id]: (c[r.verdict.id] ?? 0) + 1 }), {});
-  const shown = verdict === 'all' ? rows : rows.filter(r => r.verdict.id === verdict);
+  const filtered = verdict === 'all' ? rows : rows.filter(r => r.verdict.id === verdict);
+
+  // A campus menu has hundreds of dishes. By default show the ten that matter
+  // most: dishes with a verdict first, by cost left, then too-few-reports ones
+  // only if fewer than ten have a verdict. Search reaches every dish.
+  const q = query.trim().toLowerCase();
+  const searching = q.length > 0;
+  const shown = searching
+    ? filtered.filter(r => r.name.toLowerCase().includes(q))
+    : [...filtered]
+        .sort((a, b) => (a.verdict.id === 'thin') - (b.verdict.id === 'thin'))
+        .slice(0, TOP_DISHES);
   const totalShown = shown.reduce((s, r) => s + r.dollars, 0);
 
   return (
     <Card
       title={`Dish decisions — last ${days} days`}
-      tip="Every dish students took, ranked by food cost left on plates. Picked is the share of plates at that hall and meal that included the dish on days it was served. Cut: rated under 2.75 and most of it left, or served often and picked by under 5%. Fix: students leave 30% or more, or rate it under 3. Keep: finished and rated fairly. Dishes with fewer than 10 reported servings get no verdict."
-      onExport={() => onExport(shown)}
+      tip="The ten dishes leaving the most food cost on plates. Search to see any other dish. Picked is the share of plates at that hall and meal that included the dish on days it was served. Cut: rated under 2.75 and most of it left, or served often and picked by under 5%. Fix: students leave 30% or more, or rate it under 3. Keep: finished and rated fairly. Dishes with fewer than 10 reported servings get no verdict."
+      onExport={() => onExport(searching ? shown : filtered)}
     >
+      <div className="pulse-ops-search">
+        <input
+          type="search"
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          placeholder={`Search all ${rows.length} dishes`}
+          aria-label="Search dishes"
+        />
+      </div>
       <div className="pulse-ops-filters">
         <Pills label="Hall" value={hall} onChange={setHall}
           options={[['all', 'All halls'], ...halls.map(h => [h, h])]} />
@@ -91,7 +113,9 @@ export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCost
       </div>
 
       {shown.length === 0 ? (
-        <p className="pulse-empty">No dishes match these filters.</p>
+        <p className="pulse-empty">
+          {searching ? `No dish matches "${query.trim()}" with these filters.` : 'No dishes match these filters.'}
+        </p>
       ) : (
         <div className="pulse-ops-table" role="table" aria-label="Dish decisions">
           <div className="pulse-ops-tr pulse-ops-th" role="row">
@@ -137,7 +161,13 @@ export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCost
       )}
 
       <div className="pulse-ops-foot">
-        <span>{dollars(totalShown)} left on measured plates across {shown.length} dishes shown.</span>
+        <span>
+          {searching
+            ? `${shown.length} of ${filtered.length} dishes match. ${dollars(totalShown)} left on measured plates.`
+            : filtered.length > shown.length
+              ? `Top ${shown.length} of ${filtered.length} dishes by cost left: ${dollars(totalShown)} on measured plates. Search to see the rest.`
+              : `${dollars(totalShown)} left on measured plates across ${shown.length} dishes.`}
+        </span>
         <button type="button" className="pulse-link-btn" onClick={onEditCosts}>Edit cost assumptions</button>
       </div>
     </Card>

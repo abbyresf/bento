@@ -405,6 +405,14 @@
 
 .pulse-dashboard .pulse-sum-action-label,
 .pulse-dashboard .pulse-sum-action-measured { font-size: 13px; color: var(--p-text-3); }
+.pulse-dashboard .pulse-sum-action-early {
+  font-size: 13px;
+  color: #9a3412;
+  background: #fff7ed;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 8px 0 0;
+}
 
 .pulse-dashboard .pulse-sum-halls { gap: 20px; }
 .pulse-dashboard .pulse-sum-hall-top { font-size: 14px; margin-bottom: 8px; }

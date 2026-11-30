@@ -12,7 +12,7 @@ import { useMemo, useState } from 'react';
 import { KPICard, Card, InfoTip } from './PulseParts';
 import {
   CATEGORIES, SEMESTER_WEEKS, categorize, categoryOf, totalDollars, dishDollars,
-  campusFactor, toSemester, topActions, hallDollars, pctChange, dollars, pounds,
+  campusFactor, toSemester, topActions, EARLY_MIN_SERVINGS, hallDollars, pctChange, dollars, pounds,
 } from '../../lib/pulseFinance';
 import './PulseSummary.css';
 
@@ -101,6 +101,12 @@ export default function PulseSummary({
         title="Biggest costs this period"
         tip="The three dishes leaving the most money on plates, with the change Bento's data points to. The verdict reads two signals: how much of a portion students finish, and how they rate the dish."
       >
+        {actions.length === 0 && (
+          <p className="pulse-empty">
+            No dish has enough plate reports yet to rank. Dishes appear here once
+            students report on at least {EARLY_MIN_SERVINGS} servings of them.
+          </p>
+        )}
         <div className="pulse-sum-actions">
           {actions.map((a, i) => {
             const perSemester = factor ? toSemester(a.dollars * factor, days) : null;
@@ -119,6 +125,11 @@ export default function PulseSummary({
                 <p className="pulse-sum-action-measured">
                   {dollars(a.dollars)} measured, last {days} days
                 </p>
+                {a.early && (
+                  <p className="pulse-sum-action-early">
+                    Early read: {Math.round(a.servings)} servings reported so far.
+                  </p>
+                )}
               </article>
             );
           })}
