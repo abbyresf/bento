@@ -15,6 +15,7 @@ import {
   studyPlatformFor, normalizeStudyCode, studyCodeProblem,
   studyText, summarizeStudy, summarizeSurvey, isMissingFeature, safeExternalUrl,
 } from '../data/research';
+import { setPerson } from './analytics';
 
 const ua = () => (typeof navigator === 'undefined' ? '' : navigator.userAgent);
 
@@ -88,7 +89,10 @@ export async function getStudyStatus() {
   if (error) {
     return { status: isMissingFeature(error) ? 'unavailable' : 'offline', study: summarizeStudy(null) };
   }
-  return { status: 'ok', study: summarizeStudy(firstRow(data)) };
+  const study = summarizeStudy(firstRow(data));
+  // Lets usage analytics separate study participants from everyone else.
+  setPerson({ research_participant: study.enrolled, research_state: study.state });
+  return { status: 'ok', study };
 }
 
 /* Starts the week, with the code from the snack pickup station.

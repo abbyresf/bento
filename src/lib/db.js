@@ -7,18 +7,21 @@ import { weekRange } from '../data/quests';
 import { clearWidget } from './widget';
 import { readQueue, removeEntry, updateEntry, bumpAttempts, isOfflineError } from './pendingConfirms';
 import { readRatingQueue, queueRating, dropQueuedRating, flushRatingQueue } from './pendingRatings';
+import { track, setPerson } from './analytics';
 
 // ── Auth helpers ───────────────────────────────────────────────────────────
 
 export async function signUp(email, password) {
   const { data, error } = await supabase.auth.signUp({ email, password });
   if (error) throw error;
+  track('signed_up', { method: 'email' });
   return data;
 }
 
 export async function signIn(email, password) {
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
+  track('signed_in', { method: 'email' });
   return data;
 }
 
@@ -80,6 +83,7 @@ export async function getUserProfile() {
   if (!id) return null;
   const { data } = await readProfileRow();
   if (!data) return null;
+  if (data.university) setPerson({ university: data.university });
   return {
     weight:        data.weight,
     weightUnit:    data.weight_unit,
@@ -160,6 +164,13 @@ export async function setMealConsumption(rowId, consumedById) {
     .update({ items })
     .eq('id', rowId)
     .eq('user_id', id);
+  if (!error) {
+    const answered = Object.values(consumedById).filter(v => typeof v === 'number');
+    track('plate_reported', {
+      items_answered: answered.length,
+      avg_eaten: answered.length ? +(answered.reduce((a, b) => a + b, 0) / answered.length).toFixed(2) : null,
+    });
+  }
   return !error;
 }
 
@@ -192,6 +203,7 @@ export async function sendFeedback({ topic, message, replyEmail }) {
   });
 
   if (error) return { ok: false, reason: error.code === '42P01' ? 'not-migrated' : 'failed' };
+  track('feedback_sent', { topic });
   return { ok: true };
 }
 
@@ -486,6 +498,13 @@ export async function addMealToHistory(mealItems, mealType, date = null, diningH
   if (!data?.id) {
     const e = new Error('The database did not return the saved row'); e.code = 'no-row'; throw e;
   }
+  track('meal_confirmed', {
+    meal_type: mealType ?? null,
+    dining_hall: diningHall ?? null,
+    items: Array.isArray(mealItems) ? mealItems.length : null,
+    // Confirmed with no signal and sent later.
+    sent_late: confirmedAt != null,
+  });
   return data.id;
 }
 
@@ -630,6 +649,7 @@ export async function rateItem(item, rating, diningHall = null) {
   if (!id) return false;
   let ok = false;
   try { ok = await sendRating(id, item, rating, diningHall); } catch { ok = false; }
+  track(rating === null ? 'rating_removed' : 'dish_rated', { rating, dining_hall: diningHall ?? null, saved: ok });
   if (ok) dropQueuedRating(item.id);
   else queueRating({ id: item.id, name: item.name, rating, diningHall });
   return ok;
@@ -728,18 +748,21 @@ export async function getMyReposts() {
 export async function toggleRepost(suggestionId) {
   const { data, error } = await supabase.rpc('toggle_repost', { p_suggestion_id: suggestionId });
   if (error) throw error;
+  track('post_reposted');
   return data?.[0] ?? null;
 }
 
 export async function submitQuote(quoteOf, content) {
   const { data, error } = await supabase.rpc('submit_quote', { p_quote_of: quoteOf, p_content: content });
   if (error) throw error;
+  track('post_quoted');
   return data;
 }
 
 export async function castVote(suggestionId, vote) {
   const { data, error } = await supabase.rpc('cast_vote', { p_suggestion_id: suggestionId, p_vote: vote });
   if (error) throw error;
+  track('post_voted', { vote });
   return data?.[0] ?? null;
 }
 
@@ -756,6 +779,7 @@ export async function getReplies(suggestionId) {
 export async function submitReply(suggestionId, content) {
   const { data, error } = await supabase.rpc('submit_reply', { p_suggestion_id: suggestionId, p_content: content });
   if (error) throw error;
+  track('reply_posted');
   return data;
 }
 
@@ -792,12 +816,14 @@ export async function modSetReplyHidden(replyId, hidden) {
 export async function submitSuggestion(content) {
   const { data, error } = await supabase.rpc('submit_suggestion', { p_content: content });
   if (error) throw error;
+  track('post_created');
   return data;
 }
 
 export async function toggleEmphasize(suggestionId) {
   const { data, error } = await supabase.rpc('toggle_emphasize', { p_suggestion_id: suggestionId });
   if (error) throw error;
+  track('post_upvoted');
   return data?.[0] ?? null;
 }
 
@@ -1332,6 +1358,7 @@ export async function claimQuest(questId, weekStart) {
     .upsert({ user_id: id, quest_id: questId, week_start: weekStart },
       { onConflict: 'user_id,quest_id,week_start', ignoreDuplicates: true });
   if (error) { const e = new Error(error.message || 'Claim failed'); e.code = error.code || 'claim-failed'; throw e; }
+  track('quest_claimed', { quest_id: questId });
 }
 
 /* How many quests this student has claimed in total, or 0 if unknown. */

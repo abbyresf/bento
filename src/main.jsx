@@ -14,6 +14,7 @@ import HalloweenGift from './components/Mascot/HalloweenGift.jsx'
 import { initNativeAuthLinks } from './lib/nativeAuth'
 import { initKeyboardInset } from './lib/keyboard'
 import { initLiveUpdate } from './lib/liveUpdate'
+import { initAnalytics } from './lib/analytics'
 
 // Screenshot driver, design builds only. Removed from every release bundle.
 if (import.meta.env.VITE_UI_MOCK) {
@@ -53,6 +54,8 @@ initKeyboardInset()
 // Capgo's onboarding adds: that fires before anything is drawn, so a bundle
 // that renders a blank screen would still be marked good.
 initLiveUpdate()
+// Student usage analytics. Off without a key, in dev, and on staff pages.
+initAnalytics()
 
 // Above the router: App returns early for auth, landing and onboarding, so a
 // provider mounted inside it would leave those screens untethered to the theme.
