@@ -28,6 +28,7 @@ import { syncNativePushToken } from './lib/push';
 import { loadOutfit, loadCostume, resetOutfit } from './lib/mascotOutfit';
 import { loadMascotColor, resetMascotColor } from './lib/mascotColor';
 import { initJoinLinks, peekJoinCode, forgetJoinCode } from './lib/joinLink';
+import { identify, trackScreen, track, resetAnalytics } from './lib/analytics';
 import { initStartLinks } from './lib/startLink';
 import { resetFriends } from './lib/friendsStore';
 import { resetHints } from './lib/duoHints';
@@ -245,6 +246,27 @@ function App() {
     if (session) { loadOutfit(); loadMascotColor(); loadCostume(); loadMealPrefs(); loadAthlete(); }
   }, [session]);
 
+  // Usage analytics: tie events to the signed-in student, and record which
+  // screen is showing. One place, so every route and gate is covered.
+  useEffect(() => {
+    if (session?.user) identify(session.user);
+  }, [session]);
+
+  useEffect(() => {
+    if (session === undefined) return;
+    const p = location.pathname.replace(/\/$/, '') || '/';
+    let name;
+    if (!session) name = p === '/' ? 'landing' : p.slice(1).split('/')[0];
+    else if (passwordRecovery) name = 'password_reset';
+    else if (hasCompletedOnboarding === false) name = showLanding ? landingInitialTab : 'onboarding';
+    else if (hasAcceptedTerms === false) name = 'terms';
+    else if (showLanding) name = landingInitialTab;
+    else if (showSettings) name = 'settings';
+    else if (hasCompletedOnboarding && hasAcceptedTerms) name = activeTab;
+    trackScreen(name);
+  }, [session, location.pathname, passwordRecovery, hasCompletedOnboarding, hasAcceptedTerms,
+      showLanding, landingInitialTab, showSettings, activeTab]);
+
   // ── Computed values & handlers ────────────────────────────────────────────────
 
   // [0-9a-f-]+ was written when the invite token was the row's UUID. Tokens are
@@ -258,6 +280,7 @@ function App() {
   const handleOnboardingComplete = () => {
     setHasCompletedOnboarding(true);
     writeGates(session?.user?.id, { onboarded: true });
+    track('onboarding_completed');
   };
 
   const handleAcceptTerms = async () => {
@@ -276,6 +299,8 @@ function App() {
     // The buddy widget's token is revoked while the session still exists.
     try { await withTimeout(revokeBuddyWidget(), 3000); } catch { /* sign out anyway */ }
     await signOut();
+    track('signed_out');
+    resetAnalytics();
     clearAccountLocalData();
     resetOutfit();
     resetMascotColor();

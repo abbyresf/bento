@@ -17,7 +17,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'how-we-use',
     heading: 'How We Use Your Information',
-    body: 'We use your information to run Bento. That means building your plate from your goals, restrictions and the dining hall menu, keeping your streak and quests, and sending the reminders you turn on. We combine information from many students into counts, such as how many students have a gluten restriction, and share those counts with university dining teams and research partners who work with BentoPulse. Those reports never contain individual records, names or emails. We may use your email to send service messages such as account verification or policy updates. We do not send marketing email without your consent.',
+    body: 'We use your information to run Bento. That means building your plate from your goals, restrictions and the dining hall menu, keeping your streak and quests, and sending the reminders you turn on. We also record how Bento is used: when you open the app, which screens you view, how long it stays open, and actions such as confirming a meal or rating a dish. This shows us what works and what to fix. These records carry your account ID, not your name or email, and never include what you ate, your restrictions, your measurements or anything you type. We combine information from many students into counts, such as how many students have a gluten restriction, and share those counts with university dining teams and research partners who work with BentoPulse. Those reports never contain individual records, names or emails. We may use your email to send service messages such as account verification or policy updates. We do not send marketing email without your consent.',
   },
   {
     id: 'buddies',
@@ -27,7 +27,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'sharing',
     heading: 'Information Sharing',
-    body: 'We do not sell your personal information. We share it only with the services that run Bento. Supabase stores your data and handles sign in. Vercel hosts the website and the servers that send reminders. Apple delivers notifications to iPhones and handles Sign in with Apple, and Google handles Sign in with Google. If you use the contact form on our website, EmailJS delivers your message to us. These providers handle data for us under their own privacy terms. University dining teams and research partners receive aggregated reports only, never individual records. We may disclose information if the law requires it or to protect people\'s safety. Nothing else is shared. We do not track you across other companies\' apps or websites.',
+    body: 'We do not sell your personal information. We share it only with the services that run Bento. Supabase stores your data and handles sign in. Vercel hosts the website and the servers that send reminders. Apple delivers notifications to iPhones and handles Sign in with Apple, and Google handles Sign in with Google. PostHog stores the usage records described above. If you use the contact form on our website, EmailJS delivers your message to us. These providers handle data for us under their own privacy terms. University dining teams and research partners receive aggregated reports only, never individual records. We may disclose information if the law requires it or to protect people\'s safety. Nothing else is shared. We do not track you across other companies\' apps or websites.',
   },
   {
     id: 'university',
@@ -37,7 +37,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'retention',
     heading: 'Data Retention',
-    body: 'We keep your account data while your account is active. You can delete your account in Settings and it takes effect at once. Deleting removes your profile, restrictions, meal history, ratings, favorites, streak, quests, buddy links, invites, I\'m here taps, survey answers and notification settings. Some things stay. Suggestions are anonymous and not tied to your account, so we cannot find and remove yours. Feedback messages and requests to add a university stay with the link to your account removed. Email bentodining@gmail.com and we will delete one of these within 30 days. Counts that combine many students cannot be traced to you and may remain.',
+    body: 'We keep your account data while your account is active. You can delete your account in Settings and it takes effect at once. Deleting removes your profile, restrictions, meal history, ratings, favorites, streak, quests, buddy links, invites, I\'m here taps, survey answers and notification settings. Some things stay. Suggestions are anonymous and not tied to your account, so we cannot find and remove yours. Feedback messages and requests to add a university stay with the link to your account removed. Email bentodining@gmail.com and we will delete one of these within 30 days. Counts that combine many students cannot be traced to you and may remain. Usage records are kept for up to one year. Email bentodining@gmail.com and we will delete yours within 30 days.',
   },
   {
     id: 'your-rights',
@@ -52,7 +52,7 @@ const PRIVACY_SECTIONS = [
   {
     id: 'cookies',
     heading: 'Cookies and Local Storage',
-    body: 'Bento uses browser storage and sign-in tokens to keep you signed in and save your preferences. In the iOS app the same information is kept in the app\'s own storage, and the home-screen widget keeps a copy of today\'s plate on your device. The buddy list widget also keeps a read-only access code that can only list which buddies are at a dining hall, and pictures of your buddies\' Bento. Signing out removes them. We do not use third-party tracking cookies or advertising cookies. Clearing your browser storage or deleting the app signs you out.',
+    body: 'Bento uses browser storage and sign-in tokens to keep you signed in and save your preferences. In the iOS app the same information is kept in the app\'s own storage, and the home-screen widget keeps a copy of today\'s plate on your device. The buddy list widget also keeps a read-only access code that can only list which buddies are at a dining hall, and pictures of your buddies\' Bento. Signing out removes them. Bento also keeps a random analytics ID there so usage records from one device stay together, and signing out replaces it. We do not use third-party tracking cookies or advertising cookies. Clearing your browser storage or deleting the app signs you out.',
   },
   {
     id: 'notifications',
