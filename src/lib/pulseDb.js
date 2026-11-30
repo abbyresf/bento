@@ -193,6 +193,81 @@ function generateMockWaste(days, drift = 1) {
   };
 }
 
+// Which meals each mock dish is served at, as shares of its servings.
+const MOCK_DISH_MEALS = {
+  'Greek Yogurt Parfait': { breakfast: 0.85, lunch: 0.15 },
+  'Fresh Fruit Cup':      { breakfast: 0.6, lunch: 0.3, dinner: 0.1 },
+  'Caesar Salad':         { lunch: 0.65, dinner: 0.35 },
+  'Pasta Primavera':      { lunch: 0.45, dinner: 0.55 },
+  'Quinoa Pilaf':         { lunch: 0.5, dinner: 0.5 },
+};
+const MOCK_MEAL_SHARE = { breakfast: 92 / 342, lunch: 158 / 342, dinner: 92 / 342 };
+const MOCK_HALL_SHARE = { Usdan: 0.44, Sherman: 0.39, Kosher: 0.17 };
+const MOCK_HALL_EATEN = { Usdan: 0.72, Sherman: 0.81, Kosher: 0.85 };
+
+function generateMockDishes(days) {
+  const { items } = generateMockWaste(days);
+  const out = [];
+  for (const i of items) {
+    const meals = MOCK_DISH_MEALS[i.name] ?? { lunch: 0.4, dinner: 0.6 };
+    for (const [meal, mShare] of Object.entries(meals)) {
+      for (const [hall, hShare] of Object.entries(MOCK_HALL_SHARE)) {
+        const servings = i.servings * mShare * hShare;
+        // Waste follows the hall's own rate, so Usdan leaves more of the same dish.
+        const wasted = i.wastedServings * mShare * MOCK_HALL_WASTE[hall];
+        out.push({
+          name: i.name, hall, meal,
+          servings: Math.round(servings),
+          // The mock waste list prices every serving as measured, so these
+          // do too. Otherwise eaten shares here would disagree with it.
+          measured: servings,
+          eaten: Math.max(0, servings - wasted),
+          wastedServings: wasted,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+function generateMockForecast(days) {
+  const shape = [0.48, 1.18, 1.14, 1.20, 1.05, 0.79, 0.44];
+  const perDay = (MOCK_MEALS[days] ?? MOCK_MEALS[30]) / days;
+  const out = [];
+  shape.forEach((f, weekday) => {
+    for (const [meal, mShare] of Object.entries(MOCK_MEAL_SHARE)) {
+      for (const [hall, hShare] of Object.entries(MOCK_HALL_SHARE)) {
+        // Kosher is busiest at dinner; weekend breakfast is thin everywhere.
+        const tweak = (hall === 'Kosher' && meal === 'dinner' ? 1.3 : 1)
+          * ((weekday === 0 || weekday === 6) && meal === 'breakfast' ? 0.6 : 1);
+        out.push({ weekday, meal, hall, avgPlates: perDay * f * mShare * hShare * tweak });
+      }
+    }
+  });
+  return out;
+}
+
+function generateMockTraffic(days) {
+  const total = MOCK_MEALS[days] ?? MOCK_MEALS[30];
+  // Relative confirmations by hour: breakfast 8-9, lunch peaks at noon to 1,
+  // dinner at 6. Usdan runs late; Kosher is dinner-led.
+  const base = { 7: 3, 8: 6, 9: 5, 10: 2, 11: 6, 12: 11, 13: 10, 14: 4, 15: 1, 16: 1, 17: 7, 18: 11, 19: 8, 20: 3 };
+  const late = { 20: 2.2, 21: 2.4, 19: 1.2 };
+  const out = {};
+  for (const [hall, share] of Object.entries(MOCK_HALL_SHARE)) {
+    const weights = Object.fromEntries(Object.entries(base).map(([h, w]) => {
+      let v = w;
+      if (hall === 'Usdan') v *= late[h] ?? 1;
+      if (hall === 'Kosher') v *= Number(h) >= 17 ? 1.5 : Number(h) <= 10 ? 0.5 : 0.9;
+      return [h, v];
+    }));
+    if (hall === 'Usdan') weights[21] = 4;
+    const sum = Object.values(weights).reduce((a, b) => a + b, 0);
+    out[hall] = Object.fromEntries(Object.entries(weights).map(([h, w]) => [h, Math.round(total * share * (w / sum))]));
+  }
+  return out;
+}
+
 function generateMockDayOfWeek(days) {
   // Weekday dining is busy and steady; Friday drops off and the weekend is
   // half of a weekday. That shape is the point of the chart, so the mock has it.
@@ -477,6 +552,9 @@ export async function getMealAnalytics(university, days = 30) {
       // Waste slightly lower last period: a demo should not imply Bento
       // already cut it.
       prevWaste:  generateMockWaste(days, 0.96),
+      dishes:     generateMockDishes(days),
+      forecast:   generateMockForecast(days),
+      traffic:    generateMockTraffic(days),
       dayOfWeek:  generateMockDayOfWeek(days),
       halls:      generateMockHalls(days),
     };
@@ -502,6 +580,9 @@ export async function getMealAnalytics(university, days = 30) {
     topItems:   buildTopItems(rows),
     waste:      buildWaste(rows),
     prevWaste:  buildWaste(prevRows),
+    dishes:     buildDishes(rows),
+    forecast:   buildForecast(rows, days),
+    traffic:    buildTraffic(rows),
     dayOfWeek:  buildDayOfWeek(rows, days),
     halls:      buildHalls(rows),
   };
@@ -659,6 +740,76 @@ function buildDayOfWeek(rows, days) {
     ...t,
     avgMeals: occurrences[i] > 0 ? Math.round((t.meals / occurrences[i]) * 10) / 10 : 0,
   }));
+}
+
+const mealOf = row => row.meal_type ?? row.items?.[0]?.meal ?? null;
+
+/**
+ * Every dish, split by hall and meal, so the Operations table can filter
+ * without another read. One record per (dish, hall, meal). `servings` counts
+ * everything taken; the eaten and wasted figures cover only servings a student
+ * reported on, same rule as buildWaste.
+ */
+function buildDishes(rows) {
+  const byKey = {};
+  for (const row of rows) {
+    const hall = row.dining_hall ?? 'Unattributed';
+    const meal = mealOf(row);
+    for (const item of row.items ?? []) {
+      if (!item?.name) continue;
+      const s = servingsOf(item);
+      const e = byKey[`${item.name}|${hall}|${meal}`] ??= {
+        name: item.name, hall, meal, servings: 0, measured: 0, eaten: 0, wastedServings: 0,
+      };
+      e.servings += s;
+      if (typeof item.consumed === 'number') {
+        const eaten = Math.min(Math.max(item.consumed, 0), 1);
+        e.measured += s;
+        e.eaten += s * eaten;
+        e.wastedServings += s * (1 - eaten);
+      }
+    }
+  }
+  return Object.values(byKey);
+}
+
+/**
+ * Plates per weekday, meal and hall, averaged over how many of that weekday
+ * the window holds. The Operations forecast scales this pattern to Dining's
+ * meals per week, so only the shape matters here, not Bento's volume.
+ */
+function buildForecast(rows, days) {
+  const occurrences = new Array(7).fill(0);
+  const start = new Date(Date.now() - (days - 1) * 86400000);
+  for (let i = 0; i < days; i++) occurrences[new Date(start.getTime() + i * 86400000).getDay()] += 1;
+
+  const counts = {};
+  for (const row of rows) {
+    const meal = mealOf(row);
+    if (!meal) continue;
+    const key = `${new Date(row.confirmed_at).getDay()}|${meal}|${row.dining_hall ?? 'Unattributed'}`;
+    counts[key] = (counts[key] ?? 0) + 1;
+  }
+  return Object.entries(counts).map(([key, n]) => {
+    const [weekday, meal, hall] = key.split('|');
+    return { weekday: Number(weekday), meal, hall, avgPlates: occurrences[weekday] ? n / occurrences[weekday] : 0 };
+  });
+}
+
+/**
+ * When students confirm meals, by hall and local hour. A proxy for traffic:
+ * most confirm at the table or on the way out, and an offline confirmation
+ * keeps the moment it was tapped.
+ */
+function buildTraffic(rows) {
+  const counts = {};
+  for (const row of rows) {
+    const hall = row.dining_hall ?? 'Unattributed';
+    const hour = new Date(row.confirmed_at).getHours();
+    const h = (counts[hall] ??= {});
+    h[hour] = (h[hour] ?? 0) + 1;
+  }
+  return counts;
 }
 
 /**

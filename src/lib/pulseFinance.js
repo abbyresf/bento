@@ -184,6 +184,54 @@ export function hallDollars(hallItems, settings) {
     .sort((a, b) => b.dollars - a.dollars);
 }
 
+/**
+ * Collapse (dish, hall, meal) records into one row per dish for the chosen
+ * hall and meal ('all' for either means no filter).
+ */
+export function aggregateDishes(records, { hall = 'all', meal = 'all' } = {}) {
+  const byName = {};
+  for (const r of records ?? []) {
+    if (hall !== 'all' && r.hall !== hall) continue;
+    if (meal !== 'all' && r.meal !== meal) continue;
+    const e = byName[r.name] ??= { name: r.name, servings: 0, measured: 0, eaten: 0, wastedServings: 0 };
+    e.servings += r.servings;
+    e.measured += r.measured;
+    e.eaten += r.eaten;
+    e.wastedServings += r.wastedServings;
+  }
+  return Object.values(byName).map(e => ({
+    ...e,
+    eatenPct: e.measured > 0 ? e.eaten / e.measured : null,
+  }));
+}
+
+// Below this many measured servings a verdict is noise.
+const MIN_MEASURED = 10;
+
+/**
+ * Cut, fix or keep. Cut needs both signals against it: students rate it
+ * poorly and leave most of it. Fix is one signal, which usually means the
+ * portion or the recipe rather than the dish. Keep is everything students
+ * finish and rate fairly.
+ */
+export function dishVerdict(dish, rating) {
+  if ((dish.measured ?? 0) < MIN_MEASURED || dish.eatenPct == null) {
+    return { id: 'thin', label: 'Too few reports', reason: 'Not enough students have reported on this dish yet.' };
+  }
+  const leftPct = Math.round((1 - dish.eatenPct) * 100);
+  const r = rating?.avg;
+  if (r != null && r < 2.75 && dish.eatenPct < 0.6) {
+    return { id: 'cut', label: 'Cut', reason: `Rated ${r.toFixed(1)} and ${leftPct}% left. Students neither like nor finish it.` };
+  }
+  if (dish.eatenPct < 0.7) {
+    return { id: 'fix', label: 'Fix', reason: `${leftPct}% of each portion left${r != null ? `, rated ${r.toFixed(1)}` : ''}. Try a smaller portion or a recipe change.` };
+  }
+  if (r != null && r < 3) {
+    return { id: 'fix', label: 'Fix', reason: `Finished, but rated ${r.toFixed(1)}. The recipe is the likelier problem.` };
+  }
+  return { id: 'keep', label: 'Keep', reason: `Students finish ${100 - leftPct}%${r != null ? ` and rate it ${r.toFixed(1)}` : ''}.` };
+}
+
 export function pctChange(now, before) {
   if (!Number.isFinite(now) || !Number.isFinite(before) || before <= 0) return null;
   return Math.round(((now - before) / before) * 100);

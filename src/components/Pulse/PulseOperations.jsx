@@ -1,0 +1,248 @@
+/**
+ * Pulse Operations: the dining team's working cards.
+ *
+ * Each card answers a question a dining director acts on during the week:
+ * which dishes to cut, fix or keep, how many plates to plan for, and when
+ * each hall is busiest. Dollar figures use the same cost assumptions as the
+ * Summary, so the two views always agree.
+ */
+import { useMemo, useState } from 'react';
+import { Card } from './PulseParts';
+import {
+  aggregateDishes, dishVerdict, dishDollars, categoryOf, CATEGORIES, dollars,
+} from '../../lib/pulseFinance';
+import './PulseOperations.css';
+
+const MEALS = [['breakfast', 'Breakfast'], ['lunch', 'Lunch'], ['dinner', 'Dinner']];
+const CATEGORY_LABEL = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+const WEEKDAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function hallsIn(records) {
+  return [...new Set((records ?? []).map(r => r.hall))]
+    .filter(h => h && h !== 'Unattributed')
+    .sort();
+}
+
+function Pills({ value, options, onChange, label }) {
+  return (
+    <div className="pulse-ops-pills" role="group" aria-label={label}>
+      {options.map(([id, text]) => (
+        <button
+          key={id}
+          type="button"
+          className={`pulse-ops-pill${value === id ? ' active' : ''}`}
+          aria-pressed={value === id}
+          onClick={() => onChange(id)}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ── Dish decisions ───────────────────────────────────────────────────────────
+
+export function DishDecisions({ dishes, ratings, finance, days, onEditCosts, onExport }) {
+  const [hall, setHall] = useState('all');
+  const [meal, setMeal] = useState('all');
+  const [verdict, setVerdict] = useState('all');
+  const halls = hallsIn(dishes);
+
+  const rows = useMemo(() => aggregateDishes(dishes, { hall, meal })
+    .map(d => {
+      const rating = ratings?.byName?.[d.name] ?? null;
+      return { ...d, rating, verdict: dishVerdict(d, rating), dollars: dishDollars(d, finance), category: categoryOf(d.name, finance) };
+    })
+    .sort((a, b) => b.dollars - a.dollars || b.servings - a.servings),
+  [dishes, ratings, finance, hall, meal]);
+
+  const counts = rows.reduce((c, r) => ({ ...c, [r.verdict.id]: (c[r.verdict.id] ?? 0) + 1 }), {});
+  const shown = verdict === 'all' ? rows : rows.filter(r => r.verdict.id === verdict);
+  const totalShown = shown.reduce((s, r) => s + r.dollars, 0);
+
+  return (
+    <Card
+      title={`Dish decisions — last ${days} days`}
+      tip="Every dish students took, ranked by food cost left on plates. Cut: rated under 2.75 and most of it left. Fix: students leave 30% or more, or rate it under 3. Keep: finished and rated fairly. Dishes with fewer than 10 reported servings get no verdict."
+      onExport={() => onExport(shown)}
+    >
+      <div className="pulse-ops-filters">
+        <Pills label="Hall" value={hall} onChange={setHall}
+          options={[['all', 'All halls'], ...halls.map(h => [h, h])]} />
+        <Pills label="Meal" value={meal} onChange={setMeal}
+          options={[['all', 'All meals'], ...MEALS]} />
+        <Pills label="Verdict" value={verdict} onChange={setVerdict}
+          options={[
+            ['all', `All ${rows.length}`],
+            ['cut', `Cut ${counts.cut ?? 0}`],
+            ['fix', `Fix ${counts.fix ?? 0}`],
+            ['keep', `Keep ${counts.keep ?? 0}`],
+          ]} />
+      </div>
+
+      {shown.length === 0 ? (
+        <p className="pulse-empty">No dishes match these filters.</p>
+      ) : (
+        <div className="pulse-ops-table" role="table" aria-label="Dish decisions">
+          <div className="pulse-ops-tr pulse-ops-th" role="row">
+            <span role="columnheader">Dish</span>
+            <span role="columnheader">Served</span>
+            <span role="columnheader">Eaten</span>
+            <span role="columnheader">Rating</span>
+            <span role="columnheader">Cost left</span>
+            <span role="columnheader">Verdict</span>
+          </div>
+          {shown.map(r => (
+            <div key={r.name} className="pulse-ops-tr" role="row">
+              <span role="cell" className="pulse-ops-dish">
+                {r.name}
+                <small>{CATEGORY_LABEL[r.category]}</small>
+              </span>
+              <span role="cell" className="pulse-ops-num">{Math.round(r.servings).toLocaleString()}</span>
+              <span role="cell">
+                {r.eatenPct != null ? (
+                  <span className="pulse-ops-eaten">
+                    <span className="pulse-ops-eaten-bar" style={{ width: `${Math.round(r.eatenPct * 100)}%` }} />
+                    <span className="pulse-ops-eaten-pct">{Math.round(r.eatenPct * 100)}%</span>
+                  </span>
+                ) : '—'}
+              </span>
+              <span role="cell" className="pulse-ops-num">{r.rating ? r.rating.avg.toFixed(1) : '—'}</span>
+              <span role="cell" className="pulse-ops-num pulse-ops-money">{dollars(r.dollars)}</span>
+              <span role="cell" className="pulse-ops-verdict-cell">
+                <span className={`pulse-ops-verdict ${r.verdict.id}`} title={r.verdict.reason}>{r.verdict.label}</span>
+                <small>{r.verdict.reason}</small>
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="pulse-ops-foot">
+        <span>{dollars(totalShown)} left on measured plates across {shown.length} dishes shown.</span>
+        <button type="button" className="pulse-link-btn" onClick={onEditCosts}>Edit cost assumptions</button>
+      </div>
+    </Card>
+  );
+}
+
+// ── Production forecast ──────────────────────────────────────────────────────
+
+export function ProductionForecast({ forecast, finance, days }) {
+  const [hall, setHall] = useState('all');
+  const halls = hallsIn(forecast);
+
+  const { grid, max } = useMemo(() => {
+    // Scale Bento's weekly pattern so the whole campus week sums to Dining's
+    // meals per week. The pattern is Bento's; the volume is Dining's.
+    const weekTotal = (forecast ?? []).reduce((s, c) => s + c.avgPlates, 0);
+    const scale = weekTotal > 0 ? finance.mealsPerWeek / weekTotal : 0;
+    const cells = (forecast ?? []).filter(c => hall === 'all' || c.hall === hall);
+
+    const today = new Date();
+    const g = Array.from({ length: 7 }, (_, i) => {
+      const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i + 1);
+      const wd = date.getDay();
+      const byMeal = Object.fromEntries(MEALS.map(([m]) => [
+        m, cells.filter(c => c.weekday === wd && c.meal === m).reduce((s, c) => s + c.avgPlates * scale, 0),
+      ]));
+      return { date, wd, byMeal, total: Object.values(byMeal).reduce((a, b) => a + b, 0) };
+    });
+    const mx = Math.max(1, ...g.flatMap(r => Object.values(r.byMeal)));
+    return { grid: g, max: mx };
+  }, [forecast, finance.mealsPerWeek, hall]);
+
+  const hasData = (forecast ?? []).length > 0;
+  const round = n => (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : Math.round(n / 10) * 10).toLocaleString();
+
+  return (
+    <Card
+      title="Expected plates, next 7 days"
+      tip={`Bento's demand pattern by weekday, meal and hall over the last ${days} days, scaled so a full week equals ${finance.mealsPerWeek.toLocaleString()} campus meals. The pattern comes from Bento users. The volume comes from your meals-per-week figure, so swap in swipe counts for a sharper forecast.`}
+    >
+      {!hasData ? (
+        <p className="pulse-empty">The forecast fills in once students have confirmed meals for a week.</p>
+      ) : (
+        <>
+          <div className="pulse-ops-filters">
+            <Pills label="Hall" value={hall} onChange={setHall}
+              options={[['all', 'All halls'], ...halls.map(h => [h, h])]} />
+          </div>
+          <div className="pulse-ops-forecast" role="table" aria-label="Expected plates">
+            <div className="pulse-ops-fr pulse-ops-th" role="row">
+              <span role="columnheader">Day</span>
+              {MEALS.map(([m, label]) => <span key={m} role="columnheader">{label}</span>)}
+              <span role="columnheader">Total</span>
+            </div>
+            {grid.map(r => (
+              <div key={r.date.toISOString()} className="pulse-ops-fr" role="row">
+                <span role="cell" className="pulse-ops-day">
+                  {WEEKDAY[r.wd]}
+                  <small>{r.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</small>
+                </span>
+                {MEALS.map(([m]) => (
+                  <span key={m} role="cell" className="pulse-ops-heat"
+                    style={{ '--heat': (r.byMeal[m] / max).toFixed(2) }}>
+                    {round(r.byMeal[m])}
+                  </span>
+                ))}
+                <span role="cell" className="pulse-ops-num pulse-ops-total">{round(r.total)}</span>
+              </div>
+            ))}
+          </div>
+          {days === 7 && (
+            <p className="pulse-sum-fine">Based on one week. Switch to 30 or 90 days for a steadier pattern.</p>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
+// ── Traffic by hour ──────────────────────────────────────────────────────────
+
+const HOURS = Array.from({ length: 15 }, (_, i) => i + 7);   // 7am to 9pm
+const hourLabel = h => (h === 12 ? '12p' : h > 12 ? `${h - 12}p` : `${h}a`);
+
+export function TrafficByHour({ traffic, days }) {
+  const halls = Object.keys(traffic ?? {}).filter(h => h !== 'Unattributed').sort();
+  const max = Math.max(1, ...halls.flatMap(h => HOURS.map(x => traffic[h]?.[x] ?? 0)));
+
+  return (
+    <Card
+      title="Busiest hours, by hall"
+      tip={`Meals confirmed in each hour over the last ${days} days. Students confirm at the table or on the way out, so this tracks traffic closely, a little behind the door count. Use it to place staff and time production runs.`}
+    >
+      {halls.length === 0 ? (
+        <p className="pulse-empty">No hall-tagged meals yet.</p>
+      ) : (
+        <div className="pulse-ops-traffic" role="table" aria-label="Busiest hours">
+          <div className="pulse-ops-hr pulse-ops-th" role="row">
+            <span role="columnheader" />
+            {HOURS.map(h => <span key={h} role="columnheader">{hourLabel(h)}</span>)}
+          </div>
+          {halls.map(hall => {
+            const peak = HOURS.reduce((best, h) => ((traffic[hall][h] ?? 0) > (traffic[hall][best] ?? 0) ? h : best), HOURS[0]);
+            return (
+              <div key={hall} className="pulse-ops-hr" role="row">
+                <span role="rowheader" className="pulse-ops-hall">{hall}</span>
+                {HOURS.map(h => {
+                  const n = traffic[hall][h] ?? 0;
+                  return (
+                    <span key={h} role="cell"
+                      className={`pulse-ops-tcell${h === peak ? ' peak' : ''}`}
+                      style={{ '--heat': (n / max).toFixed(2) }}
+                      title={`${hall}, ${hourLabel(h)}: ${n.toLocaleString()} meals`}
+                    />
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <p className="pulse-sum-fine">Outlined cells are each hall's peak hour.</p>
+    </Card>
+  );
+}

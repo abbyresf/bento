@@ -1,9 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  CartesianGrid, PieChart, Pie, Cell, Legend,
-} from 'recharts';
-import {
   getPulseOverview, getMealAnalytics, getDietaryBreakdown,
   getPulseRatings, sendInvite, getInvites, revokeInvite, inviteStatus,
   getAdmins, setAdminActive, getAdminSuggestions,
@@ -11,12 +7,12 @@ import {
 import SurveysCard from './SurveysCard';
 import { InfoTip, KPICard, Card } from './PulseParts';
 import PulseSummary, { CostSettings } from './PulseSummary';
+import { DishDecisions, ProductionForecast, TrafficByHour } from './PulseOperations';
 import {
-  useFinanceSettings, dishDollars, totalDollars, dollars, toSemester, SEMESTER_WEEKS,
+  useFinanceSettings, dishDollars, totalDollars, dollars,
 } from '../../lib/pulseFinance';
 import './PulseDashboard.css';
 
-const MEAL_COLORS  = ['#f47421', '#1a2b3c', '#64a8d1'];
 const DIETARY_COLORS = {
   'Vegetarian':  '#f47421',
   'Gluten-free': '#77be3d',
@@ -36,11 +32,6 @@ const RANGES = [
 
 function dietaryColor(name) {
   return DIETARY_COLORS[name] ?? '#94a3b8';
-}
-
-function formatDate(str) {
-  const d = new Date(str + 'T00:00:00');
-  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
 function asOfLabel() {
@@ -212,11 +203,6 @@ function generateInsights(overview, engagement, topItems, dietary, waste, dayOfW
   // worth reading are the waste and demand lines pushed on first.
   return insights.slice(0, 5);
 }
-
-const CHART_TOOLTIP = {
-  contentStyle: { background: '#fff', border: '1px solid #e8e3dd', borderRadius: 8, fontSize: 12, color: '#1a2b3c', boxShadow: '0 2px 8px rgba(0,0,0,0.06)' },
-  labelStyle:   { color: '#1a2b3c', fontWeight: 600 },
-};
 
 // ── Invite modal ──────────────────────────────────────────────────────────────
 
@@ -502,15 +488,11 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
 
   const mealsSparkValues  = engagement?.map(d => d.meals);
   const usersSparkValues  = engagement?.map(d => d.users);
-  const totalMeals        = mealSplit?.reduce((s, d) => s + d.value, 0) ?? 0;
   const universityLabel   = university.charAt(0).toUpperCase() + university.slice(1);
   const exportData        = { university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, finance };
-  const topMax            = topItems?.[0]?.count ?? 1;
-  const wasteMax          = waste?.items?.[0]?.wastedServings || 1;
   // Measured plates only. Scaling to the whole campus would need a response
   // rate assumption, and this figure is meant to be defensible as stated.
   const costLeft          = waste ? totalDollars(waste.allItems ?? waste.items, finance) : null;
-  const costPerSemester   = costLeft != null ? toSemester(costLeft, days) : null;
 
   // Share of registered students who confirmed at least one meal this period.
   // A raw active count means nothing without the denominator next to it.
@@ -658,115 +640,37 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
             {/* ── Insights banner ── */}
             <InsightBanner insights={insights} />
 
-            {/* ── Engagement + Meal split ── */}
-            <div className="pulse-row pulse-row--wide-left">
-              <Card
-                title={`Meal Confirmations — Last ${days} Days`}
-                tip="Plates confirmed each day, with the number of students behind them. A gap means nobody confirmed a meal on that date."
-                onExport={() => downloadCSV(
-                  `pulse-engagement-${university}.csv`,
-                  (engagement ?? []).map(r => ({ Date: r.date, 'Meals Confirmed': r.meals, 'Students Active': r.users }))
-                )}
-              >
-                {engagement?.length ? (
-                  <>
-                    <ResponsiveContainer width="100%" height={200}>
-                      <AreaChart data={engagement} margin={{ top: 4, right: 4, bottom: 0, left: -10 }}>
-                        <defs>
-                          <linearGradient id="gradMeals" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%"  stopColor="#f47421" stopOpacity={0.15} />
-                            <stop offset="95%" stopColor="#f47421" stopOpacity={0}    />
-                          </linearGradient>
-                          <linearGradient id="gradUsers" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%"  stopColor="#1a2b3c" stopOpacity={0.1} />
-                            <stop offset="95%" stopColor="#1a2b3c" stopOpacity={0}   />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 0" vertical={false} stroke="#f0ece8" />
-                        <XAxis
-                          dataKey="date"
-                          tickFormatter={formatDate}
-                          tick={{ fontSize: 10, fill: '#94a3b8' }}
-                          axisLine={false} tickLine={false}
-                          interval={days > 14 ? Math.floor(days / 8) : 0}
-                        />
-                        <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} allowDecimals={false} />
-                        <Tooltip {...CHART_TOOLTIP} labelFormatter={formatDate} formatter={(v, name) => [v.toLocaleString(), name === 'meals' ? 'Meals confirmed' : 'Students active']} />
-                        <Area type="monotone" dataKey="meals" stroke="#f47421" strokeWidth={2} fill="url(#gradMeals)" dot={false} activeDot={{ r: 4, fill: '#f47421' }} />
-                        <Area type="monotone" dataKey="users" stroke="#1a2b3c" strokeWidth={1.5} fill="url(#gradUsers)" dot={false} activeDot={{ r: 4, fill: '#1a2b3c' }} />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                    <div className="pulse-legend">
-                      <span className="pulse-legend-swatch" style={{ background: '#f47421' }} />Meals confirmed
-                      <span className="pulse-legend-swatch" style={{ background: '#1a2b3c', marginLeft: '1rem' }} />Students active
-                    </div>
-                  </>
-                ) : (
-                  <p className="pulse-empty">No engagement data for this period.</p>
-                )}
-              </Card>
+            {/* ── Dish decisions ──
+                Replaces Top Items, Plate Waste and Food Ratings: one table
+                that puts takes, eaten share, rating and dollars side by side,
+                and says what to do about each dish. */}
+            <DishDecisions
+              dishes={analytics?.dishes}
+              ratings={ratings}
+              finance={finance}
+              days={days}
+              onEditCosts={() => setShowCosts(true)}
+              onExport={rows => downloadCSV(
+                `pulse-dishes-${university}.csv`,
+                rows.map(r => ({
+                  Dish: r.name,
+                  Category: r.category,
+                  'Servings Taken': Math.round(r.servings),
+                  'Eaten': r.eatenPct != null ? `${Math.round(r.eatenPct * 100)}%` : '',
+                  'Rating': r.rating ? r.rating.avg.toFixed(1) : '',
+                  'Est. Cost Left': r.dollars.toFixed(2),
+                  Verdict: r.verdict.label,
+                  Reason: r.verdict.reason,
+                }))
+              )}
+            />
 
-              <Card
-                title="Meal Type Split"
-                tip="How confirmed plates divide across breakfast, lunch and dinner."
-                onExport={() => downloadCSV(
-                  `pulse-meal-split-${university}.csv`,
-                  (mealSplit ?? []).map(r => ({ 'Meal Type': r.name, Count: r.value }))
-                )}
-              >
-                {mealSplit?.length ? (
-                  <div className="pulse-donut-wrap">
-                    <ResponsiveContainer width="100%" height={200}>
-                      <PieChart>
-                        <Pie data={mealSplit} dataKey="value" nameKey="name" cx="50%" cy="45%" innerRadius={52} outerRadius={78} paddingAngle={2}>
-                          {mealSplit.map((_, i) => <Cell key={i} fill={MEAL_COLORS[i % MEAL_COLORS.length]} />)}
-                        </Pie>
-                        <Tooltip {...CHART_TOOLTIP} />
-                        <Legend iconType="circle" iconSize={6} wrapperStyle={{ fontSize: 11, color: '#64748b' }} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                    <div className="pulse-donut-center">
-                      <p className="pulse-donut-total">{totalMeals.toLocaleString()}</p>
-                      <p className="pulse-donut-sub">meals</p>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="pulse-empty">No meal data for this period.</p>
-                )}
-              </Card>
-            </div>
+            {/* ── Planning ── replaces Demand by Day of Week and By Dining Hall. */}
+            <ProductionForecast forecast={analytics?.forecast} finance={finance} days={days} />
+            <TrafficByHour traffic={analytics?.traffic} days={days} />
 
-            {/* ── Top items + Dietary ── */}
-            <div className="pulse-row pulse-row--wide-left">
-              <Card
-                title={`Top Items — Last ${days} Days`}
-                tip="Dishes students put on a plate most often, counted in servings taken. Taking two scoops counts as two."
-                onExport={() => downloadCSV(
-                  `pulse-top-items-${university}.csv`,
-                  (topItems ?? []).map(r => ({ Item: r.name, 'Times Selected': r.count }))
-                )}
-              >
-                {topItems?.length ? (
-                  <div className="pulse-items-table">
-                    <div className="pulse-items-head">
-                      <span>#</span><span>Item</span><span>Selections</span><span>Count</span>
-                    </div>
-                    {topItems.map((item, i) => (
-                      <div key={item.name} className="pulse-item-row">
-                        <span className="pulse-item-rank">{i + 1}</span>
-                        <span className="pulse-item-name">{item.name}</span>
-                        <div className="pulse-item-track">
-                          <div className="pulse-item-bar" style={{ width: `${(item.count / topMax) * 100}%` }} />
-                        </div>
-                        <span className="pulse-item-count">{item.count.toLocaleString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="pulse-empty">No item data for this period.</p>
-                )}
-              </Card>
-
+            {/* ── Diets + student voice ── */}
+            <div className="pulse-row">
               <Card
                 title="Dietary Needs"
                 tip="Share of students with each restriction set in their Bento profile. A student with two restrictions appears under both."
@@ -794,184 +698,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                   <p className="pulse-empty">No dietary data yet.</p>
                 )}
               </Card>
-            </div>
 
-            {/* ── Plate waste ──
-                The reason Pulse exists. Students report how much of each dish
-                they actually finished; this is that, per dish, ranked by
-                servings left rather than by percentage, so the list opens with
-                the things worth changing on Monday. */}
-            <Card
-              title={`Plate Waste — Last ${days} Days`}
-                tip="Per dish, how much students finished and how much they left behind. Ranked by servings left rather than by percentage, so a dish wasted across hundreds of servings outranks one wasted across four."
-              onExport={() => downloadCSV(
-                `pulse-waste-${university}.csv`,
-                (waste?.items ?? []).map(r => ({
-                  Item: r.name,
-                  'Servings Taken': r.servings,
-                  'Avg Eaten': `${Math.round(r.avgEaten * 100)}%`,
-                  'Servings Left': r.wastedServings,
-                  'Calories Left': r.wastedCalories,
-                  'Est. Cost Left': dishDollars(r, finance).toFixed(2),
-                }))
-              )}
-            >
-              {waste?.items?.length ? (
-                <>
-                  <p className="pulse-card-sub">
-                    Based on {waste.platesMeasured.toLocaleString()} of {waste.platesTotal.toLocaleString()} confirmed
-                    plates ({waste.responseRate}%) where students reported how much they finished. Dishes with no
-                    report are excluded rather than counted as finished.
-                  </p>
-                  <div className="pulse-waste-cost">
-                    <div className="pulse-waste-cost-figures">
-                      <div>
-                        <span className="pulse-waste-cost-value">{dollars(costLeft)}</span>
-                        <span className="pulse-waste-cost-label">food cost left on measured plates, last {days} days</span>
-                      </div>
-                      <div>
-                        <span className="pulse-waste-cost-value">{dollars(costPerSemester)}</span>
-                        <span className="pulse-waste-cost-label">per {SEMESTER_WEEKS}-week semester at this pace</span>
-                      </div>
-                    </div>
-                    <button type="button" className="pulse-link-btn" onClick={() => setShowCosts(true)}>
-                      Edit cost assumptions
-                    </button>
-                  </div>
-                  <div className="pulse-items-head pulse-waste-head">
-                    <span>#</span>
-                    <span>Item</span>
-                    <span>
-                      Eaten
-                      <InfoTip
-                        label="Eaten"
-                        text="Average share of the dish students finished after taking it. 41% means students left nearly six tenths of every portion served."
-                      />
-                    </span>
-                    <span>
-                      Left
-                      <InfoTip
-                        label="Left"
-                        text="Servings taken and then left uneaten. Counted in standard portions, so 40.1 means the equivalent of roughly 40 full portions went in the bin."
-                      />
-                    </span>
-                    <span>
-                      Cost
-                      <InfoTip
-                        label="Cost"
-                        text="Servings left times the food cost for the dish's category. An estimate, not an invoice figure."
-                      />
-                    </span>
-                  </div>
-                  {waste.items.map((item, i) => (
-                    <div key={item.name} className="pulse-item-row pulse-waste-row">
-                      <span className="pulse-item-rank">{i + 1}</span>
-                      <span className="pulse-item-name">
-                        {item.name}
-                        <span className="pulse-waste-takes">{item.servings} served</span>
-                      </span>
-                      <div className="pulse-waste-track" title={`${Math.round(item.avgEaten * 100)}% eaten`}>
-                        <div
-                          className="pulse-waste-bar"
-                          style={{ width: `${Math.round(item.avgEaten * 100)}%` }}
-                        />
-                        <span className="pulse-waste-pct">{Math.round(item.avgEaten * 100)}%</span>
-                      </div>
-                      <span
-                        className={`pulse-waste-left${item.wastedServings >= wasteMax * 0.6 ? ' hot' : ''}`}
-                      >
-                        {item.wastedServings}
-                      </span>
-                      <span className="pulse-waste-dollars">{dollars(dishDollars(item, finance))}</span>
-                    </div>
-                  ))}
-                </>
-              ) : (
-                <p className="pulse-empty">
-                  No consumption reports yet. Students are asked how much they finished
-                  after confirming a meal; this fills in as they answer.
-                </p>
-              )}
-            </Card>
-
-            {/* ── Day of week + Dining halls ── */}
-            <div className="pulse-row pulse-row--wide-left">
-              <Card
-                title="Demand by Day of Week"
-                tip="Average plates confirmed on each weekday, divided by how many of that weekday fall inside this window. Use for staffing and production planning."
-                onExport={() => downloadCSV(
-                  `pulse-day-of-week-${university}.csv`,
-                  (dayOfWeek ?? []).map(r => ({ Day: r.day, 'Total Meals': r.meals, 'Average per Day': r.avgMeals }))
-                )}
-              >
-                {dayOfWeek?.some(d => d.meals > 0) ? (
-                  <>
-                    <p className="pulse-card-sub">
-                      Averaged across every occurrence of each weekday in this window, so a
-                      month with five Tuesdays does not read as a Tuesday spike.
-                    </p>
-                    <ResponsiveContainer width="100%" height={190}>
-                      <BarChart data={dayOfWeek} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-                        <CartesianGrid strokeDasharray="3 0" vertical={false} stroke="#f0ece8" />
-                        <XAxis dataKey="day" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-                        <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
-                        <Tooltip
-                          {...CHART_TOOLTIP}
-                          cursor={{ fill: 'rgba(244,116,33,0.06)' }}
-                          formatter={(v) => [v, 'Avg meals confirmed']}
-                        />
-                        <Bar dataKey="avgMeals" fill="#f47421" radius={[3, 3, 0, 0]} maxBarSize={38} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </>
-                ) : (
-                  <p className="pulse-empty">No meal data for this period.</p>
-                )}
-              </Card>
-
-              <Card
-                title="By Dining Hall"
-                tip="Where confirmed plates were built. Plates confirmed before hall tracking was added show as unattributed."
-                onExport={() => downloadCSV(
-                  `pulse-halls-${university}.csv`,
-                  (halls ?? []).map(r => ({
-                    Hall: r.hall,
-                    'Meals Confirmed': r.meals,
-                    Students: r.students,
-                    'Plate Eaten': r.eatenPct != null ? `${r.eatenPct}%` : '',
-                  }))
-                )}
-              >
-                {halls?.length ? (
-                  <div className="pulse-hall-list">
-                    {halls.map(h => (
-                      <div key={h.hall} className="pulse-hall-row">
-                        <div className="pulse-hall-main">
-                          <span className="pulse-hall-name">{h.hall}</span>
-                          <span className="pulse-hall-meals">{h.meals.toLocaleString()} meals</span>
-                        </div>
-                        <div className="pulse-hall-stats">
-                          <span>{h.students.toLocaleString()} students</span>
-                          <span className="pulse-hall-eaten">
-                            {h.eatenPct != null ? `${h.eatenPct}% eaten` : 'no waste data'}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
-                    {halls.some(h => h.hall === 'Unattributed') && (
-                      <p className="pulse-card-sub pulse-hall-note">
-                        Plates confirmed before hall tracking was added are listed as unattributed.
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="pulse-empty">No hall data for this period.</p>
-                )}
-              </Card>
-            </div>
-
-            {/* ── Suggestions + Ratings ── */}
-            <div className="pulse-row">
               <Card title={`Student Suggestions — Last ${days} Days`}
                 tip="Written requests from students, ranked by how many others agreed with them.">
                 {suggestions.length === 0 ? (
@@ -991,46 +718,6 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                       </div>
                     ))}
                   </div>
-                )}
-              </Card>
-
-              {/* Ratings are gated on a minimum sample. A dish rated once is
-                  not the best dish on campus, and ranking it as though it were
-                  invites a menu decision made on one student's Tuesday. */}
-              <Card title="Food Ratings"
-                tip="Average star rating per dish. A dish needs 5 ratings before ranking, so one student cannot decide the best or worst dish on campus.">
-                {!ratings?.top?.length ? (
-                  <p className="pulse-empty">
-                    No dish has reached {ratings?.minCount ?? 5} ratings yet.
-                    {ratings?.withheld > 0 && ` ${ratings.withheld} dishes have some ratings but not enough to rank.`}
-                  </p>
-                ) : (
-                  <>
-                    <div className="pulse-ratings-panels">
-                      <div>
-                        <p className="pulse-ratings-label">Highest rated</p>
-                        {ratings.top.map(a => (
-                          <div key={a.name} className="pulse-rating-row">
-                            <span className="pulse-rating-name">{a.name}</span>
-                            <span className="pulse-rating-score">{a.avg.toFixed(1)} ★ <span className="pulse-rating-count">({a.count})</span></span>
-                          </div>
-                        ))}
-                      </div>
-                      <div hidden={!ratings.bottom.length}>
-                        <p className="pulse-ratings-label">Lowest rated</p>
-                        {ratings.bottom.map(a => (
-                          <div key={a.name} className="pulse-rating-row">
-                            <span className="pulse-rating-name">{a.name}</span>
-                            <span className="pulse-rating-score">{a.avg.toFixed(1)} ★ <span className="pulse-rating-count">({a.count})</span></span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                    <p className="pulse-card-sub pulse-ratings-note">
-                      Dishes with fewer than {ratings.minCount} ratings are not ranked
-                      {ratings.withheld > 0 && ` (${ratings.withheld} excluded)`}.
-                    </p>
-                  </>
                 )}
               </Card>
             </div>
