@@ -8,7 +8,16 @@ export const MIN_RATINGS = 5;
 
 // ── Mock data ────────────────────────────────────────────────────────────────
 
-// Ground truth per period. active must be <= meals (active = confirmed at least 1 meal).
+// The demo is shown to dining leadership at schools of several thousand
+// undergraduates, so it models a campus-scale rollout (about 2,150 registered
+// students) rather than a beta. Every count below is a base figure times this
+// factor, which keeps all the ratios (meals per student, response rate, waste
+// per serving) the same as the hand-checked base numbers in the notes below.
+const MOCK_SCALE = 7.5;
+const k = n => Math.round(n * MOCK_SCALE);
+const MOCK_MEALS = { 7: k(89), 30: k(342), 90: k(1240) };
+
+// Ground truth per period, before MOCK_SCALE. active must be <= meals (active = confirmed at least 1 meal).
 // meal split totals must equal meals. engagement daily ranges must average to meals/days.
 //   7d:  52 active, 89 meals  (~12.7/day) | prevActive 44, prevMeals 76
 //   30d: 156 active, 342 meals (~11.4/day) | prevActive 139, prevMeals 298
@@ -19,10 +28,11 @@ function generateMockOverview(days) {
     30: { active: 156, meals: 342,  prevActive: 139, prevMeals: 298  },
     90: { active: 201, meals: 1240, prevActive: 187, prevMeals: 1078 },
   };
-  const s = scenarios[days] ?? scenarios[30];
+  const base = scenarios[days] ?? scenarios[30];
+  const s = Object.fromEntries(Object.entries(base).map(([key, v]) => [key, k(v)]));
   return {
-    totalStudents:      287,
-    installedStudents:  181,
+    totalStudents:      k(287),
+    installedStudents:  k(181),
     installRate:        63,
     activeThisPeriod:   s.active,
     mealsThisPeriod:    s.meals,
@@ -41,7 +51,7 @@ function generateMockEngagement(days) {
     90: { wdMeals: [10, 20], weMeals: [5, 10], wdUsers: [8, 16],  weUsers: [4, 8]  },
   };
   const r = ranges[days] ?? ranges[30];
-  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const rand = (min, max) => k(Math.random() * (max - min) + min);
   const data = [];
   for (let i = days - 1; i >= 0; i--) {
     const date = new Date(Date.now() - i * 86400000);
@@ -58,63 +68,63 @@ function generateMockEngagement(days) {
 
 function generateMockMealSplit(days) {
   // Must sum to mealsThisPeriod: 7d=89, 30d=342, 90d=1240
-  if (days === 7)  return [{ name: 'Breakfast', value: 22 }, { name: 'Lunch', value: 45 }, { name: 'Dinner', value: 22 }];
-  if (days === 90) return [{ name: 'Breakfast', value: 320 }, { name: 'Lunch', value: 600 }, { name: 'Dinner', value: 320 }];
-  return [{ name: 'Breakfast', value: 92 }, { name: 'Lunch', value: 158 }, { name: 'Dinner', value: 92 }];
+  if (days === 7)  return [{ name: 'Breakfast', value: k(22) }, { name: 'Lunch', value: k(45) }, { name: 'Dinner', value: k(22) }];
+  if (days === 90) return [{ name: 'Breakfast', value: k(320) }, { name: 'Lunch', value: k(600) }, { name: 'Dinner', value: k(320) }];
+  return [{ name: 'Breakfast', value: k(92) }, { name: 'Lunch', value: k(158) }, { name: 'Dinner', value: k(92) }];
 }
 
 function generateMockTopItems(days) {
   // Counts scale with the window; rankings shift slightly week-to-week
   if (days === 7) {
     return [
-      { name: 'Grilled Chicken Breast', count: 14 },
-      { name: 'Caesar Salad', count: 12 },
-      { name: 'Greek Yogurt Parfait', count: 11 },
-      { name: 'Roasted Vegetables', count: 10 },
-      { name: 'Pasta Primavera', count: 9 },
-      { name: 'Quinoa Bowl', count: 8 },
-      { name: 'Salmon Fillet', count: 7 },
-      { name: 'Brown Rice', count: 6 },
-      { name: 'Sweet Potato', count: 5 },
-      { name: 'Garden Greens Mix', count: 4 },
+      { name: 'Grilled Chicken Breast', count: k(14) },
+      { name: 'Caesar Salad', count: k(12) },
+      { name: 'Greek Yogurt Parfait', count: k(11) },
+      { name: 'Roasted Vegetables', count: k(10) },
+      { name: 'Pasta Primavera', count: k(9) },
+      { name: 'Quinoa Bowl', count: k(8) },
+      { name: 'Salmon Fillet', count: k(7) },
+      { name: 'Brown Rice', count: k(6) },
+      { name: 'Sweet Potato', count: k(5) },
+      { name: 'Garden Greens Mix', count: k(4) },
     ];
   }
   if (days === 90) {
     return [
-      { name: 'Pasta Primavera', count: 148 },
-      { name: 'Grilled Chicken Breast', count: 141 },
-      { name: 'Greek Yogurt Parfait', count: 138 },
-      { name: 'Roasted Vegetables', count: 127 },
-      { name: 'Caesar Salad', count: 112 },
-      { name: 'Quinoa Bowl', count: 94 },
-      { name: 'Brown Rice', count: 88 },
-      { name: 'Sweet Potato', count: 81 },
-      { name: 'Salmon Fillet', count: 74 },
-      { name: 'Garden Greens Mix', count: 61 },
+      { name: 'Pasta Primavera', count: k(148) },
+      { name: 'Grilled Chicken Breast', count: k(141) },
+      { name: 'Greek Yogurt Parfait', count: k(138) },
+      { name: 'Roasted Vegetables', count: k(127) },
+      { name: 'Caesar Salad', count: k(112) },
+      { name: 'Quinoa Bowl', count: k(94) },
+      { name: 'Brown Rice', count: k(88) },
+      { name: 'Sweet Potato', count: k(81) },
+      { name: 'Salmon Fillet', count: k(74) },
+      { name: 'Garden Greens Mix', count: k(61) },
     ];
   }
   return [
-    { name: 'Grilled Chicken Breast', count: 54 },
-    { name: 'Greek Yogurt Parfait', count: 51 },
-    { name: 'Pasta Primavera', count: 49 },
-    { name: 'Roasted Vegetables', count: 47 },
-    { name: 'Caesar Salad', count: 38 },
-    { name: 'Quinoa Bowl', count: 31 },
-    { name: 'Sweet Potato', count: 29 },
-    { name: 'Salmon Fillet', count: 24 },
-    { name: 'Garden Greens Mix', count: 22 },
-    { name: 'Brown Rice', count: 19 },
+    { name: 'Grilled Chicken Breast', count: k(54) },
+    { name: 'Greek Yogurt Parfait', count: k(51) },
+    { name: 'Pasta Primavera', count: k(49) },
+    { name: 'Roasted Vegetables', count: k(47) },
+    { name: 'Caesar Salad', count: k(38) },
+    { name: 'Quinoa Bowl', count: k(31) },
+    { name: 'Sweet Potato', count: k(29) },
+    { name: 'Salmon Fillet', count: k(24) },
+    { name: 'Garden Greens Mix', count: k(22) },
+    { name: 'Brown Rice', count: k(19) },
   ];
 }
 
 function generateMockDietary() {
   return [
-    { name: 'Vegetarian', count: 51, pct: 33 },
-    { name: 'Kosher', count: 28, pct: 18 },
-    { name: 'Gluten-Free', count: 22, pct: 14 },
-    { name: 'Vegan', count: 19, pct: 12 },
-    { name: 'Dairy-Free', count: 11, pct: 7 },
-    { name: 'Halal', count: 8, pct: 5 },
+    { name: 'Vegetarian', count: k(51), pct: 33 },
+    { name: 'Kosher', count: k(28), pct: 18 },
+    { name: 'Gluten-Free', count: k(22), pct: 14 },
+    { name: 'Vegan', count: k(19), pct: 12 },
+    { name: 'Dairy-Free', count: k(11), pct: 7 },
+    { name: 'Halal', count: k(8), pct: 5 },
   ];
 }
 
@@ -122,7 +132,7 @@ function generateMockDietary() {
 // meal counts above, so a demo viewer who divides one number by another gets an
 // answer that makes sense.
 function generateMockWaste(days) {
-  const scale = { 7: 0.26, 30: 1, 90: 3.6 }[days] ?? 1;
+  const scale = ({ 7: 0.26, 30: 1, 90: 3.6 }[days] ?? 1) * MOCK_SCALE;
   const rows = [
     // name,                      takes, servings, avgEaten, kcal per serving
     ['Roasted Brussels Sprouts',    64,   68, 0.41, 120],
@@ -153,7 +163,7 @@ function generateMockWaste(days) {
 
   const servings = items.reduce((s, i) => s + i.servings, 0);
   const wasted   = items.reduce((s, i) => s + i.wastedServings, 0);
-  const platesTotal = { 7: 89, 30: 342, 90: 1240 }[days] ?? 342;
+  const platesTotal = MOCK_MEALS[days] ?? MOCK_MEALS[30];
 
   return {
     platesMeasured: Math.round(platesTotal * 0.62),
@@ -174,7 +184,7 @@ function generateMockDayOfWeek(days) {
     ['Sun', 0.48], ['Mon', 1.18], ['Tue', 1.14], ['Wed', 1.20],
     ['Thu', 1.05], ['Fri', 0.79], ['Sat', 0.44],
   ];
-  const perDay = ({ 7: 89, 30: 342, 90: 1240 }[days] ?? 342) / days;
+  const perDay = (MOCK_MEALS[days] ?? MOCK_MEALS[30]) / days;
   return shape.map(([day, factor]) => ({
     day,
     avgMeals: Math.round(perDay * factor * 10) / 10,
@@ -183,30 +193,30 @@ function generateMockDayOfWeek(days) {
 }
 
 function generateMockHalls(days) {
-  const total = { 7: 89, 30: 342, 90: 1240 }[days] ?? 342;
+  const total = MOCK_MEALS[days] ?? MOCK_MEALS[30];
   const rows = [['Usdan', 0.44, 71, 0.72], ['Sherman', 0.39, 63, 0.81], ['Kosher', 0.17, 29, 0.85]];
   return rows.map(([hall, share, students, eaten]) => ({
     hall,
     meals: Math.round(total * share),
-    students: Math.round(students * (days === 7 ? 0.55 : days === 90 ? 1.25 : 1)),
+    students: k(students * (days === 7 ? 0.55 : days === 90 ? 1.25 : 1)),
     eatenPct: Math.round(eaten * 100),
   }));
 }
 
 function generateMockRatings() {
   const top = [
-    { name: 'Grilled Chicken Breast', avg: 4.6, count: 41 },
-    { name: 'Greek Yogurt Parfait',   avg: 4.5, count: 33 },
-    { name: 'Pasta Primavera',        avg: 4.3, count: 38 },
-    { name: 'Fresh Fruit Cup',        avg: 4.2, count: 22 },
-    { name: 'Caesar Salad',           avg: 4.0, count: 29 },
+    { name: 'Grilled Chicken Breast', avg: 4.6, count: k(41) },
+    { name: 'Greek Yogurt Parfait',   avg: 4.5, count: k(33) },
+    { name: 'Pasta Primavera',        avg: 4.3, count: k(38) },
+    { name: 'Fresh Fruit Cup',        avg: 4.2, count: k(22) },
+    { name: 'Caesar Salad',           avg: 4.0, count: k(29) },
   ];
   const bottom = [
-    { name: 'Roasted Brussels Sprouts', avg: 2.1, count: 27 },
-    { name: 'Vegetable Medley',         avg: 2.4, count: 19 },
-    { name: 'Baked Cod',                avg: 2.6, count: 14 },
-    { name: 'Steamed White Rice',       avg: 2.9, count: 46 },
-    { name: 'Quinoa Pilaf',             avg: 3.1, count: 17 },
+    { name: 'Roasted Brussels Sprouts', avg: 2.1, count: k(27) },
+    { name: 'Vegetable Medley',         avg: 2.4, count: k(19) },
+    { name: 'Baked Cod',                avg: 2.6, count: k(14) },
+    { name: 'Steamed White Rice',       avg: 2.9, count: k(46) },
+    { name: 'Quinoa Pilaf',             avg: 3.1, count: k(17) },
   ];
   return { top, bottom, minCount: MIN_RATINGS };
 }
@@ -214,11 +224,11 @@ function generateMockRatings() {
 function generateMockSuggestions() {
   const ago = d => new Date(Date.now() - d * 86400000).toISOString();
   return [
-    { id: 'm1', content: 'Please keep the grill open past 8pm on weeknights. Anyone with a late lab gets there and it is already closed.', emphasize_count: 34, flag_count: 0, created_at: ago(2) },
-    { id: 'm2', content: 'The Brussels sprouts are always soggy by dinner. Could they be roasted in smaller batches?', emphasize_count: 27, flag_count: 0, created_at: ago(4) },
-    { id: 'm3', content: 'More vegetarian protein that is not tofu. Lentils, chickpeas, beans, anything.', emphasize_count: 22, flag_count: 0, created_at: ago(6) },
-    { id: 'm4', content: 'Label the allergens on the salad bar dressings.', emphasize_count: 18, flag_count: 0, created_at: ago(9) },
-    { id: 'm5', content: 'Rice portions are way bigger than anyone finishes. Smaller default scoop would waste less.', emphasize_count: 15, flag_count: 0, created_at: ago(12) },
+    { id: 'm1', content: 'Please keep the grill open past 8pm on weeknights. Anyone with a late lab gets there and it is already closed.', emphasize_count: k(34), flag_count: 0, created_at: ago(2) },
+    { id: 'm2', content: 'The Brussels sprouts are always soggy by dinner. Could they be roasted in smaller batches?', emphasize_count: k(27), flag_count: 0, created_at: ago(4) },
+    { id: 'm3', content: 'More vegetarian protein that is not tofu. Lentils, chickpeas, beans, anything.', emphasize_count: k(22), flag_count: 0, created_at: ago(6) },
+    { id: 'm4', content: 'Label the allergens on the salad bar dressings.', emphasize_count: k(18), flag_count: 0, created_at: ago(9) },
+    { id: 'm5', content: 'Rice portions are way bigger than anyone finishes. Smaller default scoop would waste less.', emphasize_count: k(15), flag_count: 0, created_at: ago(12) },
   ];
 }
 
@@ -751,16 +761,19 @@ export const SURVEY_TARGETS = [
 
 function generateMockSurveys() {
   const ago = d => new Date(Date.now() - d * 86400000).toISOString();
-  return [
+  const withTotals = list => list.map(sv => ({
+    ...sv, answered: sv.tally.reduce((n, t) => n + t.count, 0),
+  }));
+  return withTotals([
     {
       id: 'ms1',
       question: 'How satisfied are you with dinner options this week?',
       format: 'rating', options: [], targets: [],
       published_at: ago(2), closes_at: new Date(Date.now() + 5 * 86400000).toISOString(),
-      is_active: true, answered: 128, dismissed: 24,
+      is_active: true, answered: 128, dismissed: k(24),
       tally: [
-        { choice: '4', count: 47 }, { choice: '3', count: 38 },
-        { choice: '5', count: 21 }, { choice: '2', count: 14 }, { choice: '1', count: 8 },
+        { choice: '4', count: k(47) }, { choice: '3', count: k(38) },
+        { choice: '5', count: k(21) }, { choice: '2', count: k(14) }, { choice: '1', count: k(8) },
       ],
       text_answers: [],
     },
@@ -769,11 +782,11 @@ function generateMockSurveys() {
       question: 'Would more hot vegetarian entrees at dinner be useful?',
       format: 'yes_no', options: [], targets: ['vegetarian', 'vegan'],
       published_at: ago(9), closes_at: ago(2),
-      is_active: false, answered: 54, dismissed: 6,
-      tally: [{ choice: 'Yes', count: 49 }, { choice: 'No', count: 5 }],
+      is_active: false, answered: 54, dismissed: k(6),
+      tally: [{ choice: 'Yes', count: k(49) }, { choice: 'No', count: k(5) }],
       text_answers: [],
     },
-  ];
+  ]);
 }
 
 export async function getSurveys(university) {
