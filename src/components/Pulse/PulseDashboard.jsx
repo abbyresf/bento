@@ -29,6 +29,37 @@ const RANGES = [
   { label: '90d', value: 90 },
 ];
 
+// Food cost per serving. Bento has no view of Dining's invoices, so this is an
+// assumption the dining team sets, kept per university in this browser. Every
+// dollar figure on the dashboard is servings left times this number, and says
+// so, so nobody mistakes an estimate for an accounting figure.
+const DEFAULT_COST_PER_SERVING = 1.5;
+const SEMESTER_WEEKS = 15;
+
+function readCost(key) {
+  const n = Number(typeof window !== 'undefined' ? window.localStorage.getItem(key) : NaN);
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_COST_PER_SERVING;
+}
+
+function useCostPerServing(university) {
+  const key = `pulse-cost-per-serving:${university}`;
+  const [state, setState] = useState(() => ({ key, cost: readCost(key) }));
+  // Re-read when the university changes, without an effect.
+  const cost = state.key === key ? state.cost : readCost(key);
+  const update = useCallback(n => {
+    setState({ key, cost: n });
+    if (Number.isFinite(n) && n > 0) window.localStorage.setItem(key, String(n));
+  }, [key]);
+  return [cost, update];
+}
+
+// Dollar figures only make sense for a positive cost. An empty or zero input
+// shows a dash rather than $0.00, which would read as "no waste".
+function dollars(n) {
+  if (!Number.isFinite(n) || n <= 0) return '—';
+  return n >= 10 ? `$${Math.round(n).toLocaleString()}` : `$${n.toFixed(2)}`;
+}
+
 function dietaryColor(name) {
   return DIETARY_COLORS[name] ?? '#94a3b8';
 }
@@ -62,7 +93,7 @@ function downloadCSV(filename, rows) {
   URL.revokeObjectURL(url);
 }
 
-function exportAll({ university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls }) {
+function exportAll({ university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, costPerServing }) {
   const date  = asOfLabel();
   const lines = [];
   lines.push(`Bento Pulse Export — ${university} — as of ${date} — Last ${days} days`, '');
@@ -76,12 +107,13 @@ function exportAll({ university, days, overview, engagement, mealSplit, topItems
     lines.push(`Plate Eaten,${waste.eatenPct}%,`);
     lines.push(`Servings Left Uneaten,${waste.wastedServings},`);
     lines.push(`Calories Left Uneaten,${waste.wastedCalories},`);
+    lines.push(`Est. Food Cost Left Uneaten,${(waste.wastedServings * costPerServing).toFixed(2)},at $${costPerServing.toFixed(2)} per serving (estimate)`);
     lines.push(`Plates Measured,${waste.platesMeasured} of ${waste.platesTotal},${waste.responseRate}%`);
   }
   lines.push('');
   if (waste?.items?.length) {
-    lines.push('=== PLATE WASTE BY DISH ===', 'Item,Servings Taken,Avg Eaten,Servings Left,Calories Left');
-    waste.items.forEach(r => lines.push(`"${r.name}",${r.servings},${Math.round(r.avgEaten * 100)}%,${r.wastedServings},${r.wastedCalories}`));
+    lines.push('=== PLATE WASTE BY DISH ===', 'Item,Servings Taken,Avg Eaten,Servings Left,Calories Left,Est. Cost Left');
+    waste.items.forEach(r => lines.push(`"${r.name}",${r.servings},${Math.round(r.avgEaten * 100)}%,${r.wastedServings},${r.wastedCalories},${(r.wastedServings * costPerServing).toFixed(2)}`));
     lines.push('');
   }
   if (halls?.length) {
@@ -324,7 +356,7 @@ function InsightBanner({ insights }) {
   );
 }
 
-function generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls) {
+function generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls, costPerServing) {
   const insights = [];
 
   // Waste leads, because it is the only line here attached to a dollar figure.
@@ -332,10 +364,10 @@ function generateInsights(overview, engagement, topItems, dietary, waste, dayOfW
     const worst = waste.items[0];
     insights.push(
       `"${worst.name}" is the most-left dish: students finished ${Math.round(worst.avgEaten * 100)}% ` +
-      `of what they took, leaving about ${worst.wastedServings} servings.`
+      `of what they took, leaving about ${worst.wastedServings} servings (about ${dollars(worst.wastedServings * costPerServing)} in food cost).`
     );
     if (waste.eatenPct != null && waste.eatenPct < 80) {
-      insights.push(`Students ate ${waste.eatenPct}% of what they served themselves. Roughly ${waste.wastedServings.toLocaleString()} servings went uneaten.`);
+      insights.push(`Students ate ${waste.eatenPct}% of what they served themselves. Roughly ${waste.wastedServings.toLocaleString()} servings went uneaten, about ${dollars(waste.wastedServings * costPerServing)} in food cost.`);
     }
   }
 
@@ -646,6 +678,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
   const [showInvite, setShowInvite]   = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [ratings, setRatings]         = useState(null);
+  const [costPerServing, setCostPerServing] = useCostPerServing(university);
 
   useEffect(() => { getPulseRatings(university).then(setRatings); }, [university]);
 
@@ -666,16 +699,20 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
   const { engagement, mealSplit, topItems, waste, dayOfWeek, halls } = analytics ?? {};
 
   const insights = (!loading && overview)
-    ? generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls)
+    ? generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls, costPerServing)
     : [];
 
   const mealsSparkValues  = engagement?.map(d => d.meals);
   const usersSparkValues  = engagement?.map(d => d.users);
   const totalMeals        = mealSplit?.reduce((s, d) => s + d.value, 0) ?? 0;
   const universityLabel   = university.charAt(0).toUpperCase() + university.slice(1);
-  const exportData        = { university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls };
+  const exportData        = { university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, costPerServing };
   const topMax            = topItems?.[0]?.count ?? 1;
   const wasteMax          = waste?.items?.[0]?.wastedServings || 1;
+  // Measured plates only. Scaling to the whole campus would need a response
+  // rate assumption, and this figure is meant to be defensible as stated.
+  const costLeft          = waste?.wastedServings != null ? waste.wastedServings * costPerServing : null;
+  const costPerSemester   = costLeft != null ? (costLeft / days) * 7 * SEMESTER_WEEKS : null;
 
   // Share of registered students who confirmed at least one meal this period.
   // A raw active count means nothing without the denominator next to it.
@@ -780,7 +817,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                 label="Servings Left"
                 tip="Food students took and then left uneaten, counted in servings. One serving is one standard portion as published on your menu. 10 servings left means the equivalent of 10 full portions went in the bin."
                 value={waste?.wastedServings != null ? waste.wastedServings.toLocaleString() : '—'}
-                note={waste?.wastedCalories ? `${waste.wastedCalories.toLocaleString()} kcal` : null}
+                note={costLeft > 0 ? `≈ ${dollars(costLeft)} in food cost` : null}
               />
             </div>
 
@@ -942,6 +979,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                   'Avg Eaten': `${Math.round(r.avgEaten * 100)}%`,
                   'Servings Left': r.wastedServings,
                   'Calories Left': r.wastedCalories,
+                  'Est. Cost Left': (r.wastedServings * costPerServing).toFixed(2),
                 }))
               )}
             >
@@ -952,6 +990,38 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                     plates ({waste.responseRate}%) where students reported how much they finished. Dishes with no
                     report are excluded rather than counted as finished.
                   </p>
+                  <div className="pulse-waste-cost">
+                    <div className="pulse-waste-cost-figures">
+                      <div>
+                        <span className="pulse-waste-cost-value">{dollars(costLeft)}</span>
+                        <span className="pulse-waste-cost-label">food cost left on measured plates, last {days} days</span>
+                      </div>
+                      <div>
+                        <span className="pulse-waste-cost-value">{dollars(costPerSemester)}</span>
+                        <span className="pulse-waste-cost-label">per {SEMESTER_WEEKS}-week semester at this pace</span>
+                      </div>
+                    </div>
+                    <label className="pulse-waste-cost-input">
+                      <span>
+                        Cost per serving
+                        <InfoTip
+                          label="Cost per serving"
+                          text="Your average food cost for one standard portion. Bento does not see your invoices, so every dollar figure here is servings left times this number. Set it to match your own costs. It is saved in this browser."
+                        />
+                      </span>
+                      <span className="pulse-waste-cost-field">
+                        $
+                        <input
+                          type="number"
+                          min="0.05"
+                          step="0.05"
+                          value={costPerServing}
+                          onChange={e => setCostPerServing(Number(e.target.value))}
+                          aria-label="Food cost per serving in dollars"
+                        />
+                      </span>
+                    </label>
+                  </div>
                   <div className="pulse-items-head pulse-waste-head">
                     <span>#</span>
                     <span>Item</span>
@@ -967,6 +1037,13 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                       <InfoTip
                         label="Left"
                         text="Servings taken and then left uneaten. Counted in standard portions, so 40.1 means the equivalent of roughly 40 full portions went in the bin."
+                      />
+                    </span>
+                    <span>
+                      Cost
+                      <InfoTip
+                        label="Cost"
+                        text="Servings left times your cost per serving. An estimate, not an invoice figure."
                       />
                     </span>
                   </div>
@@ -989,6 +1066,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                       >
                         {item.wastedServings}
                       </span>
+                      <span className="pulse-waste-dollars">{dollars(item.wastedServings * costPerServing)}</span>
                     </div>
                   ))}
                 </>

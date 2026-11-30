@@ -626,11 +626,84 @@
 
 .pulse-waste-head,
 .pulse-waste-row {
-  grid-template-columns: 24px 1fr 120px 56px;
+  grid-template-columns: 24px 1fr 120px 56px 64px;
 }
 
-.pulse-waste-head span:last-child,
-.pulse-waste-row .pulse-waste-left { text-align: right; }
+.pulse-waste-head span:nth-last-child(-n+2),
+.pulse-waste-row .pulse-waste-left,
+.pulse-waste-row .pulse-waste-dollars { text-align: right; }
+
+.pulse-waste-dollars {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #1a2b3c;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Dollar summary above the per-dish list. The cost input sits beside the
+   figures it drives, so nobody reads the totals without seeing the assumption. */
+.pulse-waste-cost {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: #f4efe9;
+}
+
+.pulse-waste-cost-figures {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.pulse-waste-cost-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #1a2b3c;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.pulse-waste-cost-label {
+  display: block;
+  font-size: 0.66rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+.pulse-waste-cost-input {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.pulse-waste-cost-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1a2b3c;
+}
+
+.pulse-waste-cost-field input {
+  width: 5rem;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid #d6cfc6;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  color: #1a2b3c;
+  font-variant-numeric: tabular-nums;
+}
 
 .pulse-waste-takes {
   display: block;
@@ -1077,7 +1150,7 @@
   /* The waste bar is the content of its row, not decoration, so it narrows
      rather than disappearing the way the top-items bar does. */
   .pulse-waste-head,
-  .pulse-waste-row  { grid-template-columns: 24px 1fr 64px 40px; }
+  .pulse-waste-row  { grid-template-columns: 24px 1fr 64px 40px 52px; }
 }
 
 /* Demo-data banner. Deliberately loud: mock figures shown to a prospective
