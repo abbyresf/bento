@@ -12,6 +12,7 @@ import {
   useFinanceSettings, dishDollars, totalDollars, dollars,
 } from '../../lib/pulseFinance';
 import './PulseDashboard.css';
+import './PulseTheme.css';
 
 const DIETARY_COLORS = {
   'Vegetarian':  '#f47421',
@@ -25,9 +26,14 @@ const IS_DEMO = typeof window !== 'undefined'
   && new URLSearchParams(window.location.search).get('mock') === 'true';
 
 const RANGES = [
-  { label: '7d',  value: 7  },
-  { label: '30d', value: 30 },
-  { label: '90d', value: 90 },
+  { label: '7 days',  value: 7  },
+  { label: '30 days', value: 30 },
+  { label: '90 days', value: 90 },
+];
+
+const VIEWS = [
+  { id: 'summary',    label: 'Summary',    desc: 'What food left on plates costs, which dishes drive it, and how far to trust the numbers.' },
+  { id: 'operations', label: 'Operations', desc: 'Dish decisions, expected plates and busiest hours for the dining team.' },
 ];
 
 function dietaryColor(name) {
@@ -463,6 +469,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
   // Summary is for leadership and opens first. Operations is the dining
   // team's working view: every card that was here before.
   const [view, setView]               = useState('summary');
+  const currentView = VIEWS.find(v => v.id === view) ?? VIEWS[0];
 
   useEffect(() => { getPulseRatings(university).then(setRatings); }, [university]);
 
@@ -505,50 +512,31 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
 
       {/* ── Header ── */}
       <header className="pulse-header">
-        <div className="pulse-header-inner">
+        <div className="pulse-topbar">
           <div className="pulse-header-brand">
             <img src="/bentopulse.png" alt="Bento Pulse" className="pulse-header-logo" />
-            <span className="pulse-university-badge">{universityLabel}</span>
+            <span className="pulse-crumb-sep" aria-hidden="true">/</span>
+            <span className="pulse-crumb">{universityLabel}</span>
           </div>
-          <nav className="pulse-view-tabs" aria-label="Dashboard view">
-            {[['summary', 'Summary'], ['operations', 'Operations']].map(([id, label]) => (
-              <button
-                key={id}
-                className={`pulse-view-tab${view === id ? ' active' : ''}`}
-                aria-current={view === id ? 'page' : undefined}
-                onClick={() => setView(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
           <div className="pulse-header-right">
-            <span className="pulse-asof">as of {asOfLabel()}</span>
-            <div className="pulse-range-tabs">
-              {RANGES.map(r => (
-                <button
-                  key={r.value}
-                  className={`pulse-range-tab${days === r.value ? ' active' : ''}`}
-                  onClick={() => setDays(r.value)}
-                >
-                  {r.label}
-                </button>
-              ))}
-            </div>
-            {!loading && (
-              <button className="pulse-export-all-btn" onClick={() => exportAll(exportData)}>
-                <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-                  <path d="M6 1v7M3.5 5.5L6 8l2.5-2.5M1 9.5v.5a1 1 0 001 1h8a1 1 0 001-1v-.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-                Export
-              </button>
-            )}
             {isSuperAdmin && (
               <button className="pulse-invite-btn" onClick={() => setShowInvite(true)}>Invite</button>
             )}
             <button className="pulse-signout-btn" onClick={onSignOut}>Sign out</button>
           </div>
         </div>
+        <nav className="pulse-view-tabs" aria-label="Dashboard view">
+          {VIEWS.map(v => (
+            <button
+              key={v.id}
+              className={`pulse-view-tab${view === v.id ? ' active' : ''}`}
+              aria-current={view === v.id ? 'page' : undefined}
+              onClick={() => setView(v.id)}
+            >
+              {v.label}
+            </button>
+          ))}
+        </nav>
       </header>
 
       {showInvite && <InviteModal defaultUniversity={university} onClose={() => setShowInvite(false)} />}
@@ -563,6 +551,35 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
       )}
 
       <main className="pulse-main">
+        {/* Page heading and the controls that change what is on the page. */}
+        <div className="pulse-page-head">
+          <div>
+            <h1 className="pulse-page-title">{currentView.label}</h1>
+            <p className="pulse-page-desc">{currentView.desc}</p>
+          </div>
+          <div className="pulse-toolbar">
+            <span className="pulse-asof">Updated {asOfLabel()}</span>
+            <div className="pulse-range-tabs" role="group" aria-label="Date range">
+              {RANGES.map(r => (
+                <button
+                  key={r.value}
+                  className={`pulse-range-tab${days === r.value ? ' active' : ''}`}
+                  aria-pressed={days === r.value}
+                  onClick={() => setDays(r.value)}
+                >
+                  {r.label}
+                </button>
+              ))}
+            </div>
+            <button className="pulse-export-all-btn" disabled={loading} onClick={() => exportAll(exportData)}>
+              <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M6 1v7M3.5 5.5L6 8l2.5-2.5M1 9.5v.5a1 1 0 001 1h8a1 1 0 001-1v-.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Export
+            </button>
+          </div>
+        </div>
+
         {loading ? (
           <div className="pulse-loading">
             <div className="pulse-spinner" />

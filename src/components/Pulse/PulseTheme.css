@@ -1,0 +1,625 @@
+/*
+ * Pulse theme. Loaded last, so it sets the look of every Pulse view.
+ *
+ * Direction: a quiet product dashboard in the vein of Vercel and Supabase.
+ * Neutral greys, one accent (Bento orange) kept for data, black primary
+ * buttons, generous spacing, and nothing smaller than 12px. Secondary text is
+ * #5c5c5c or #6b6b6b on white, both above 4.5:1 contrast.
+ *
+ * The component stylesheets still hold layout specifics (grids, bars, heat
+ * maps). This file owns tokens, chrome, type and spacing.
+ */
+
+.pulse-dashboard {
+  --p-bg: #fafafa;
+  --p-surface: #ffffff;
+  --p-subtle: #f5f5f5;
+  --p-border: #eaeaea;
+  --p-border-strong: #e0e0e0;
+  --p-text: #171717;
+  --p-text-2: #5c5c5c;
+  --p-text-3: #6b6b6b;
+  --p-accent: #f47421;
+  --p-radius: 12px;
+  --p-radius-sm: 8px;
+  --p-pad: 24px;
+
+  background: var(--p-bg);
+  color: var(--p-text);
+  font-family: 'Geist', -apple-system, 'Inter', 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pulse-dashboard button { font-family: inherit; }
+
+/* ── Header: top bar + tab row ────────────────────────────────────────────── */
+
+.pulse-dashboard .pulse-header {
+  background: var(--p-surface);
+  border-bottom: 1px solid var(--p-border);
+}
+
+.pulse-topbar {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pulse-dashboard .pulse-header-brand { gap: 12px; min-width: 0; }
+.pulse-dashboard .pulse-header-logo { height: 28px; }
+
+.pulse-crumb-sep {
+  color: #d4d4d4;
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.pulse-crumb {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-text);
+  white-space: nowrap;
+}
+
+.pulse-dashboard .pulse-header-right { gap: 8px; }
+
+.pulse-view-tabs {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 4px;
+  height: 46px;
+}
+
+.pulse-view-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-text-3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.pulse-view-tab:hover { color: var(--p-text); }
+
+.pulse-view-tab.active {
+  color: var(--p-text);
+  border-bottom-color: var(--p-text);
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+
+.pulse-dashboard .pulse-export-all-btn,
+.pulse-dashboard .pulse-signout-btn,
+.pulse-dashboard .pulse-invite-btn,
+.pulse-dashboard .pulse-export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--p-border-strong);
+  background: var(--p-surface);
+  color: var(--p-text);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.pulse-dashboard .pulse-export-all-btn:hover,
+.pulse-dashboard .pulse-signout-btn:hover,
+.pulse-dashboard .pulse-export-btn:hover { background: var(--p-subtle); }
+
+.pulse-dashboard .pulse-export-all-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Primary: black, the way Vercel and Supabase mark the main action. */
+.pulse-dashboard .pulse-invite-btn {
+  background: var(--p-text);
+  border-color: var(--p-text);
+  color: #fff;
+}
+.pulse-dashboard .pulse-invite-btn:hover { background: #383838; opacity: 1; }
+
+.pulse-dashboard .pulse-export-btn {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 13px;
+  color: var(--p-text-2);
+}
+
+.pulse-dashboard .pulse-link-btn {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-text);
+  text-decoration: underline;
+  text-decoration-color: #c4c4c4;
+  text-underline-offset: 3px;
+}
+.pulse-dashboard .pulse-link-btn:hover { text-decoration-color: var(--p-text); }
+
+/* ── Page ────────────────────────────────────────────────────────────────── */
+
+.pulse-dashboard .pulse-main {
+  max-width: 1200px;
+  padding: 40px 32px 96px;
+  gap: 24px;
+}
+
+.pulse-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.pulse-page-title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.pulse-page-desc {
+  font-size: 15px;
+  color: var(--p-text-2);
+  margin: 6px 0 0;
+  max-width: 60ch;
+}
+
+.pulse-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pulse-dashboard .pulse-asof {
+  display: inline;
+  font-size: 13px;
+  color: var(--p-text-3);
+  margin: 0;
+}
+
+/* Segmented controls: date range and the Operations filters. */
+.pulse-dashboard .pulse-range-tabs,
+.pulse-dashboard .pulse-ops-pills {
+  display: inline-flex;
+  background: var(--p-surface);
+  border: 1px solid var(--p-border-strong);
+  border-radius: var(--p-radius-sm);
+  padding: 3px;
+  gap: 2px;
+}
+
+.pulse-dashboard .pulse-range-tab,
+.pulse-dashboard .pulse-ops-pill {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--p-text-3);
+  box-shadow: none;
+}
+
+.pulse-dashboard .pulse-range-tab:hover,
+.pulse-dashboard .pulse-ops-pill:hover { color: var(--p-text); }
+
+.pulse-dashboard .pulse-range-tab.active,
+.pulse-dashboard .pulse-ops-pill.active {
+  background: var(--p-subtle);
+  color: var(--p-text);
+  box-shadow: none;
+}
+
+.pulse-dashboard .pulse-demo-banner {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  border-radius: var(--p-radius-sm);
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.pulse-dashboard .pulse-loading { font-size: 14px; color: var(--p-text-3); }
+
+/* ── Cards ───────────────────────────────────────────────────────────────── */
+
+.pulse-dashboard .pulse-row { gap: 24px; }
+
+.pulse-dashboard .pulse-card {
+  background: var(--p-surface);
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius);
+  padding: var(--p-pad);
+  box-shadow: none;
+}
+
+.pulse-dashboard .pulse-card-header { margin-bottom: 20px; gap: 12px; }
+
+.pulse-dashboard .pulse-card-title {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulse-dashboard .pulse-card-sub {
+  font-size: 14px;
+  color: var(--p-text-2);
+  line-height: 1.55;
+  margin: -8px 0 20px;
+  max-width: 72ch;
+}
+
+.pulse-dashboard .pulse-sum-fine {
+  font-size: 13px;
+  color: var(--p-text-3);
+  line-height: 1.55;
+}
+
+.pulse-dashboard .pulse-empty {
+  font-size: 14px;
+  color: var(--p-text-3);
+  padding: 24px 0;
+}
+
+.pulse-dashboard .pulse-infotip-btn { color: #a3a3a3; }
+.pulse-dashboard .pulse-infotip-btn:hover { color: var(--p-text); }
+
+.pulse-dashboard .pulse-infotip-pop {
+  background: var(--p-text);
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 10px 12px;
+  border-radius: var(--p-radius-sm);
+}
+
+/* ── KPI tiles: separate cards on a grid ─────────────────────────────────── */
+
+.pulse-dashboard .pulse-kpi-row {
+  gap: 16px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.pulse-dashboard .pulse-kpi {
+  min-width: 0;   /* let long notes wrap instead of widening the grid */
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius);
+  padding: 20px 24px;
+  gap: 6px;
+}
+
+.pulse-dashboard .pulse-kpi-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-text-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pulse-dashboard .pulse-kpi-value {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  margin-top: 2px;
+}
+
+.pulse-dashboard .pulse-kpi-note {
+  font-size: 13px;
+  color: var(--p-text-3);
+  margin: 0;
+}
+
+.pulse-dashboard .pulse-kpi-change {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+/* ── Insights ────────────────────────────────────────────────────────────── */
+
+.pulse-dashboard .pulse-insights {
+  background: var(--p-surface);
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius);
+  padding: 20px 24px;
+}
+
+.pulse-dashboard .pulse-insights-label {
+  letter-spacing: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--p-text);
+  gap: 8px;
+}
+
+.pulse-dashboard .pulse-insights-list { gap: 8px; margin-top: 12px; }
+
+.pulse-dashboard .pulse-insights-list li {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--p-text-2);
+}
+
+/* ── Summary ─────────────────────────────────────────────────────────────── */
+
+.pulse-dashboard .pulse-sum { gap: 24px; }
+.pulse-dashboard .pulse-sum-actions { gap: 16px; }
+
+.pulse-dashboard .pulse-sum-action {
+  background: var(--p-surface);
+  border-radius: 10px;
+  padding: 20px;
+  gap: 8px;
+}
+
+.pulse-dashboard .pulse-sum-rank {
+  width: 24px;
+  height: 24px;
+  background: var(--p-subtle);
+  color: var(--p-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pulse-dashboard .pulse-sum-verdict,
+.pulse-dashboard .pulse-ops-verdict {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.pulse-dashboard .pulse-sum-dish { font-size: 16px; font-weight: 600; margin-top: 4px; }
+.pulse-dashboard .pulse-sum-detail { font-size: 14px; color: var(--p-text-2); line-height: 1.55; }
+.pulse-dashboard .pulse-sum-action-money { margin-top: 8px; gap: 8px; }
+.pulse-dashboard .pulse-sum-action-value { font-size: 24px; font-weight: 600; }
+
+.pulse-dashboard .pulse-sum-action-label,
+.pulse-dashboard .pulse-sum-action-measured { font-size: 13px; color: var(--p-text-3); }
+
+.pulse-dashboard .pulse-sum-halls { gap: 20px; }
+.pulse-dashboard .pulse-sum-hall-top { font-size: 14px; margin-bottom: 8px; }
+.pulse-dashboard .pulse-sum-hall-name { font-weight: 500; }
+.pulse-dashboard .pulse-sum-hall-share { color: var(--p-text-3); }
+.pulse-dashboard .pulse-sum-bar-track { height: 8px; background: var(--p-subtle); }
+
+.pulse-dashboard .pulse-sum-eco { gap: 24px; margin-bottom: 16px; }
+
+.pulse-dashboard .pulse-sum-eco-value {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.pulse-dashboard .pulse-sum-eco-label { font-size: 13px; color: var(--p-text-3); margin-top: 4px; }
+.pulse-dashboard .pulse-sum-out-of { font-size: 15px; font-weight: 500; color: var(--p-text-3); }
+
+.pulse-dashboard .pulse-sum-voice { gap: 32px; }
+.pulse-dashboard .pulse-sum-voice-tag { font-size: 13px; font-weight: 500; color: var(--p-text-3); }
+.pulse-dashboard .pulse-sum-voice-item p { font-size: 14px; line-height: 1.6; margin-top: 6px; }
+.pulse-dashboard .pulse-sum-votes { font-size: 13px; font-weight: 500; color: var(--p-text-3); }
+
+.pulse-dashboard .pulse-sum-coverage {
+  background: var(--p-surface);
+  border: 1px solid var(--p-border);
+  border-radius: var(--p-radius);
+  padding: 16px 24px;
+  gap: 12px 32px;
+  font-size: 14px;
+  color: var(--p-text-2);
+}
+
+.pulse-dashboard .pulse-sum-coverage strong { font-weight: 600; color: var(--p-text); }
+
+/* ── Operations tables ───────────────────────────────────────────────────── */
+
+.pulse-dashboard .pulse-ops-filters { gap: 12px; margin: 0 0 20px; }
+
+.pulse-dashboard .pulse-ops-th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--p-text-3);
+}
+
+.pulse-dashboard .pulse-ops-tr {
+  padding: 14px 0;
+  gap: 16px;
+  font-size: 14px;
+  border-bottom-color: var(--p-border);
+}
+
+.pulse-dashboard .pulse-ops-tr.pulse-ops-th { padding: 0 0 12px; }
+
+.pulse-dashboard .pulse-ops-dish { font-weight: 500; }
+
+/* The category and reason lines that used to be 10px. */
+.pulse-dashboard .pulse-ops-dish small,
+.pulse-dashboard .pulse-ops-verdict-cell small,
+.pulse-dashboard .pulse-ops-day small,
+.pulse-dashboard .pulse-ops-tr .pulse-ops-num small {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--p-text-3);
+  margin-top: 2px;
+  line-height: 1.45;
+}
+
+.pulse-dashboard .pulse-ops-verdict-cell small { margin-top: 6px; }
+.pulse-dashboard .pulse-ops-money { font-weight: 600; }
+
+.pulse-dashboard .pulse-ops-tr {
+  grid-template-columns: minmax(160px, 1.4fr) 64px 92px 132px 56px 84px minmax(200px, 1.7fr);
+}
+
+.pulse-dashboard .pulse-ops-tr .pulse-ops-num small { white-space: nowrap; }
+
+/* Eaten: a thin bar with the figure beside it rather than printed over it. */
+.pulse-dashboard .pulse-ops-eaten {
+  display: grid;
+  grid-template-columns: 1fr 36px;
+  align-items: center;
+  gap: 10px;
+  height: auto;
+  background: none;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.pulse-dashboard .pulse-ops-eaten-track {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--p-subtle);
+  overflow: hidden;
+}
+
+.pulse-dashboard .pulse-ops-eaten-bar { border-radius: 3px; }
+
+.pulse-dashboard .pulse-ops-eaten-pct {
+  position: static;
+  display: block;
+  text-align: right;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--p-text);
+  text-shadow: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Softer heat for the forecast: the busiest cell reads, none of them shout. */
+.pulse-dashboard .pulse-ops-heat {
+  background: color-mix(in srgb, #f47421 calc(var(--heat) * 55%), #fafafa);
+}
+
+.pulse-dashboard .pulse-ops-foot {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--p-border);
+  font-size: 14px;
+  color: var(--p-text-2);
+}
+
+.pulse-dashboard .pulse-ops-rare-row {
+  padding: 14px 0;
+  font-size: 14px;
+  border-bottom-color: var(--p-border);
+}
+
+.pulse-dashboard .pulse-ops-rare-stat { font-size: 14px; color: var(--p-text-2); }
+.pulse-dashboard .pulse-ops-rare-stat strong { font-size: 15px; font-weight: 600; }
+
+.pulse-dashboard .pulse-ops-fr { gap: 8px; margin-bottom: 8px; font-size: 14px; }
+.pulse-dashboard .pulse-ops-day { font-weight: 500; }
+.pulse-dashboard .pulse-ops-heat { padding: 12px 8px; border-radius: var(--p-radius-sm); font-weight: 500; }
+.pulse-dashboard .pulse-ops-total { font-weight: 600; }
+
+.pulse-dashboard .pulse-ops-hr { gap: 6px; margin-bottom: 6px; }
+.pulse-dashboard .pulse-ops-hall { font-size: 14px; font-weight: 500; }
+.pulse-dashboard .pulse-ops-hr.pulse-ops-th > span { font-size: 12px; }
+.pulse-dashboard .pulse-ops-tcell { height: 34px; border-radius: 6px; }
+
+/* ── Older cards: dietary, suggestions, surveys ──────────────────────────── */
+
+.pulse-dashboard .pulse-dietary-list { gap: 18px; }
+.pulse-dashboard .pulse-dietary-name { font-size: 14px; font-weight: 500; }
+.pulse-dashboard .pulse-dietary-pct { font-size: 14px; font-weight: 600; }
+.pulse-dashboard .pulse-dietary-count { font-size: 13px; color: var(--p-text-3); }
+.pulse-dashboard .pulse-dietary-track { height: 8px; background: var(--p-subtle); }
+
+.pulse-dashboard .pulse-suggestion-row { padding: 14px 0; }
+.pulse-dashboard .pulse-suggestion-text { font-size: 14px; line-height: 1.6; color: var(--p-text); }
+.pulse-dashboard .pulse-suggestion-meta { font-size: 13px; gap: 12px; margin-top: 6px; }
+
+/* ── Modals ──────────────────────────────────────────────────────────────── */
+
+.pulse-dashboard .pulse-modal {
+  border-radius: var(--p-radius);
+  padding: 28px;
+  gap: 20px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.12);
+}
+
+.pulse-dashboard .pulse-modal-title { font-size: 18px; font-weight: 600; }
+
+.pulse-dashboard .pulse-costs-group {
+  border-color: var(--p-border);
+  border-radius: var(--p-radius-sm);
+  padding: 12px 16px 8px;
+}
+
+.pulse-dashboard .pulse-costs-group legend { font-size: 13px; font-weight: 500; color: var(--p-text-2); }
+.pulse-dashboard .pulse-costs-row { font-size: 14px; padding: 10px 0; border-bottom-color: var(--p-border); }
+
+.pulse-dashboard .pulse-costs-row input,
+.pulse-dashboard .pulse-costs-row select {
+  height: 36px;
+  font-size: 14px;
+  border-color: var(--p-border-strong);
+  border-radius: 6px;
+  padding: 0 10px;
+}
+
+.pulse-dashboard .pulse-costs-row input:focus,
+.pulse-dashboard .pulse-costs-row select:focus {
+  outline: 2px solid #171717;
+  outline-offset: 1px;
+}
+
+.pulse-dashboard .pulse-costs-actions .pulse-invite-btn { height: 36px; padding: 0 16px; }
+
+/* ── Smaller screens ─────────────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .pulse-dashboard .pulse-kpi-row { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* Matches PulseOperations.css: on narrow screens a dish keeps name, cost and
+   verdict, so the seven-column grid above gives way to three. */
+@media (max-width: 860px) {
+  .pulse-dashboard .pulse-ops-tr { grid-template-columns: 1fr 52px 64px; }
+}
+
+@media (max-width: 640px) {
+  .pulse-dashboard { --p-pad: 18px; }
+  .pulse-topbar { padding: 0 16px; height: 56px; }
+  .pulse-view-tabs { padding: 0 4px; }
+  .pulse-dashboard .pulse-main { padding: 24px 16px 72px; gap: 16px; }
+  .pulse-page-title { font-size: 24px; }
+  .pulse-page-desc { font-size: 14px; }
+  .pulse-dashboard .pulse-range-tabs { display: inline-flex; }
+  .pulse-dashboard .pulse-asof { display: none; }
+  .pulse-dashboard .pulse-kpi-row { gap: 12px; }
+  .pulse-dashboard .pulse-kpi { padding: 16px; }
+  .pulse-dashboard .pulse-kpi-value { font-size: 24px; }
+  .pulse-dashboard .pulse-header-logo { height: 24px; }
+  .pulse-dashboard .pulse-sum-eco-value { font-size: 20px; }
+}

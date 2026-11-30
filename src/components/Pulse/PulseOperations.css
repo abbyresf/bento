@@ -11,8 +11,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  background: #f7f4f0;
-  border: 1px solid #e8e3dd;
+  background: #fafafa;
+  border: 1px solid #eaeaea;
   border-radius: 7px;
   padding: 3px;
 }
@@ -22,30 +22,30 @@
   border: none;
   border-radius: 5px;
   font-family: inherit;
-  font-size: 0.7rem;
+  font-size: 13px;
   font-weight: 600;
-  color: #64748b;
+  color: #5c5c5c;
   padding: 0.25rem 0.6rem;
   cursor: pointer;
   white-space: nowrap;
 }
 
-.pulse-ops-pill:hover { color: #1a2b3c; }
+.pulse-ops-pill:hover { color: #171717; }
 
 .pulse-ops-pill.active {
   background: white;
-  color: #1a2b3c;
-  box-shadow: 0 1px 3px rgba(26, 43, 60, 0.1);
+  color: #171717;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 /* ── Shared table bits ───────────────────────────────────────────────────────*/
 
 .pulse-ops-th {
-  font-size: 0.6rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #6b6b6b;
 }
 
 .pulse-ops-num {
@@ -61,8 +61,8 @@
   gap: 0.75rem;
   align-items: center;
   padding: 0.55rem 0;
-  border-bottom: 1px solid #f4efe9;
-  font-size: 0.78rem;
+  border-bottom: 1px solid #f2f2f2;
+  font-size: 14px;
 }
 
 .pulse-ops-tr.pulse-ops-th { padding-top: 0; }
@@ -73,14 +73,14 @@
 
 .pulse-ops-tr .pulse-ops-num small {
   display: block;
-  font-size: 0.6rem;
+  font-size: 12px;
   font-weight: 500;
-  color: #94a3b8;
+  color: #6b6b6b;
 }
 
 .pulse-ops-dish {
   font-weight: 600;
-  color: #1a2b3c;
+  color: #171717;
 }
 
 /* ── Rarely chosen ────────────────────────────────────────────────────────────*/
@@ -91,21 +91,21 @@
   gap: 0.75rem;
   align-items: center;
   padding: 0.55rem 0;
-  border-bottom: 1px solid #f4efe9;
-  font-size: 0.78rem;
+  border-bottom: 1px solid #f2f2f2;
+  font-size: 14px;
 }
 
 .pulse-ops-rare-row:last-child { border-bottom: none; }
 
 .pulse-ops-rare-stat {
-  color: #64748b;
-  font-size: 0.72rem;
+  color: #5c5c5c;
+  font-size: 14px;
   text-align: right;
 }
 
 .pulse-ops-rare-stat strong {
-  color: #1a2b3c;
-  font-size: 0.85rem;
+  color: #171717;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -113,20 +113,20 @@
 .pulse-ops-verdict-cell small,
 .pulse-ops-day small {
   display: block;
-  font-size: 0.64rem;
+  font-size: 13px;
   font-weight: 500;
-  color: #94a3b8;
+  color: #6b6b6b;
   margin-top: 0.1rem;
 }
 
-.pulse-ops-money { font-weight: 700; }
+.pulse-ops-money { font-weight: 600; }
 
 .pulse-ops-eaten {
   position: relative;
   display: block;
   height: 16px;
   border-radius: 8px;
-  background: #f4efe9;
+  background: #f2f2f2;
   overflow: hidden;
 }
 
@@ -143,18 +143,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.6rem;
-  font-weight: 700;
-  color: #1f2937;
+  font-size: 12px;
+  font-weight: 600;
+  color: #171717;
   text-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.95);
 }
 
 .pulse-ops-verdict {
   display: inline-block;
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
   border-radius: 4px;
   padding: 0.12rem 0.45rem;
 }
@@ -162,7 +162,7 @@
 .pulse-ops-verdict.cut  { background: #fee2e2; color: #b91c1c; }
 .pulse-ops-verdict.fix  { background: #ffedd5; color: #9a3412; }
 .pulse-ops-verdict.keep { background: #dcfce7; color: #166534; }
-.pulse-ops-verdict.thin { background: #f1f5f9; color: #64748b; }
+.pulse-ops-verdict.thin { background: #f4f4f4; color: #5c5c5c; }
 
 .pulse-ops-foot {
   display: flex;
@@ -171,8 +171,8 @@
   gap: 1rem;
   flex-wrap: wrap;
   margin-top: 0.8rem;
-  font-size: 0.7rem;
-  color: #64748b;
+  font-size: 13px;
+  color: #5c5c5c;
 }
 
 /* ── Forecast ────────────────────────────────────────────────────────────────*/
@@ -183,27 +183,27 @@
   gap: 6px;
   align-items: center;
   margin-bottom: 6px;
-  font-size: 0.8rem;
+  font-size: 14px;
 }
 
 .pulse-ops-fr.pulse-ops-th > span:not(:first-child) { text-align: center; }
 .pulse-ops-fr.pulse-ops-th > span:last-child { text-align: right; }
 
-.pulse-ops-day { font-weight: 700; }
+.pulse-ops-day { font-weight: 600; }
 
 /* Heat runs from cream to Bento orange. Text flips to white once the fill is
    dark enough that navy would lose contrast. */
 .pulse-ops-heat {
   text-align: center;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
   padding: 0.55rem 0.3rem;
   border-radius: 7px;
-  background: color-mix(in srgb, #f47421 calc(var(--heat) * 85%), #fbf7f2);
-  color: #1a2b3c;
+  background: color-mix(in srgb, #f47421 calc(var(--heat) * 85%), #fafafa);
+  color: #171717;
 }
 
-.pulse-ops-total { font-weight: 800; }
+.pulse-ops-total { font-weight: 600; }
 
 /* ── Traffic ─────────────────────────────────────────────────────────────────*/
 
@@ -221,14 +221,14 @@
 .pulse-ops-hr.pulse-ops-th > span { text-align: center; }
 
 .pulse-ops-hall {
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .pulse-ops-tcell {
   height: 30px;
   border-radius: 5px;
-  background: color-mix(in srgb, #1a2b3c calc(var(--heat) * 90%), #f4efe9);
+  background: color-mix(in srgb, #171717 calc(var(--heat) * 90%), #f2f2f2);
 }
 
 .pulse-ops-tcell.peak {
@@ -256,5 +256,5 @@
   .pulse-ops-rare-row { grid-template-columns: 1fr auto; }
   .pulse-ops-rare-row > :nth-child(3) { grid-column: 1 / -1; text-align: left; }
 
-  .pulse-ops-fr { grid-template-columns: 56px repeat(3, 1fr) 52px; font-size: 0.72rem; }
+  .pulse-ops-fr { grid-template-columns: 56px repeat(3, 1fr) 52px; font-size: 14px; }
 }

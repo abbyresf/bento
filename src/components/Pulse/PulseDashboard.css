@@ -1,7 +1,7 @@
 .pulse-dashboard {
   min-height: 100vh;
-  background: #f7f4f0;
-  color: #1a2b3c;
+  background: #fafafa;
+  color: #171717;
   font-family: -apple-system, 'Instrument Sans', 'Inter', 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -10,7 +10,7 @@
 
 .pulse-header {
   background: white;
-  border-bottom: 1px solid #e8e3dd;
+  border-bottom: 1px solid #eaeaea;
   position: sticky;
   top: 0;
   z-index: 100;
@@ -42,13 +42,13 @@
 }
 
 .pulse-university-badge {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #64748b;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  background: #f7f4f0;
-  border: 1px solid #e8e3dd;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5c5c5c;
+  text-transform: none;
+  letter-spacing: 0;
+  background: #fafafa;
+  border: 1px solid #eaeaea;
   border-radius: 5px;
   padding: 0.22rem 0.55rem;
 }
@@ -60,8 +60,8 @@
 }
 
 .pulse-asof {
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 13px;
+  color: #6b6b6b;
   white-space: nowrap;
   margin-right: 0.2rem;
 }
@@ -70,8 +70,8 @@
 
 .pulse-range-tabs {
   display: flex;
-  background: #f7f4f0;
-  border: 1px solid #e8e3dd;
+  background: #fafafa;
+  border: 1px solid #eaeaea;
   border-radius: 7px;
   padding: 3px;
   gap: 2px;
@@ -81,9 +81,9 @@
   background: none;
   border: none;
   border-radius: 5px;
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #6b6b6b;
   padding: 0.25rem 0.65rem;
   cursor: pointer;
   transition: all 0.15s;
@@ -91,12 +91,12 @@
   font-family: inherit;
 }
 
-.pulse-range-tab:hover { color: #475569; }
+.pulse-range-tab:hover { color: #3f3f3f; }
 
 .pulse-range-tab.active {
   background: white;
-  color: #1a2b3c;
-  box-shadow: 0 1px 3px rgba(26,43,60,0.1);
+  color: #171717;
+  box-shadow: 0 1px 3px rgba(0, 0, 0,0.1);
 }
 
 /* ── Header buttons ──────────────────────────────────────────────────────────*/
@@ -106,10 +106,10 @@
   align-items: center;
   gap: 0.3rem;
   background: none;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 6px;
-  color: #64748b;
-  font-size: 0.72rem;
+  color: #5c5c5c;
+  font-size: 14px;
   font-weight: 600;
   padding: 0.25rem 0.65rem;
   cursor: pointer;
@@ -119,9 +119,9 @@
 }
 
 .pulse-export-all-btn:hover {
-  color: #1a2b3c;
-  border-color: #c8c2bc;
-  background: #f7f4f0;
+  color: #171717;
+  border-color: #8f8f8f;
+  background: #fafafa;
 }
 
 .pulse-invite-btn {
@@ -129,8 +129,8 @@
   color: white;
   border: none;
   border-radius: 6px;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   padding: 0.28rem 0.75rem;
   cursor: pointer;
   transition: opacity 0.15s;
@@ -142,10 +142,10 @@
 
 .pulse-signout-btn {
   background: none;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 6px;
-  color: #94a3b8;
-  font-size: 0.72rem;
+  color: #6b6b6b;
+  font-size: 14px;
   font-weight: 600;
   padding: 0.25rem 0.65rem;
   cursor: pointer;
@@ -154,8 +154,8 @@
 }
 
 .pulse-signout-btn:hover {
-  color: #475569;
-  border-color: #c8c2bc;
+  color: #3f3f3f;
+  border-color: #8f8f8f;
 }
 
 /* ── Main layout ─────────────────────────────────────────────────────────────*/
@@ -178,14 +178,14 @@
   justify-content: center;
   padding: 8rem 0;
   gap: 1rem;
-  color: #94a3b8;
-  font-size: 0.85rem;
+  color: #6b6b6b;
+  font-size: 14px;
 }
 
 .pulse-spinner {
   width: 26px;
   height: 26px;
-  border: 2px solid #e8e3dd;
+  border: 2px solid #eaeaea;
   border-top-color: #f47421;
   border-radius: 50%;
   animation: pulse-spin 0.75s linear infinite;
@@ -199,10 +199,10 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1px;
-  background: #e8e3dd;
+  background: #eaeaea;
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
 }
 
 .pulse-kpi {
@@ -222,18 +222,18 @@
 }
 
 .pulse-kpi-label {
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b6b6b;
+  text-transform: none;
+  letter-spacing: 0;
   margin: 0;
 }
 
 .pulse-kpi-value {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #1a2b3c;
+  font-size: 29px;
+  font-weight: 600;
+  color: #171717;
   margin: 0;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -241,8 +241,8 @@
 }
 
 .pulse-kpi-change {
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
   white-space: nowrap;
@@ -264,7 +264,7 @@
 
 .pulse-insights {
   background: white;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-left: 3px solid #f47421;
   border-radius: 8px;
   padding: 0.85rem 1.1rem;
@@ -281,25 +281,25 @@
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.62rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   color: #f47421;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .pulse-insights-close {
   background: none;
   border: none;
-  font-size: 0.75rem;
-  color: #94a3b8;
+  font-size: 14px;
+  color: #6b6b6b;
   cursor: pointer;
   padding: 0.1rem 0.3rem;
   border-radius: 3px;
   line-height: 1;
 }
 
-.pulse-insights-close:hover { color: #475569; }
+.pulse-insights-close:hover { color: #3f3f3f; }
 
 .pulse-insights-list {
   list-style: none;
@@ -311,8 +311,8 @@
 }
 
 .pulse-insights-list li {
-  font-size: 0.82rem;
-  color: #475569;
+  font-size: 14px;
+  color: #3f3f3f;
   line-height: 1.5;
   padding-left: 0.9rem;
   position: relative;
@@ -345,7 +345,7 @@
 
 .pulse-card {
   background: white;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 10px;
   padding: 1.25rem 1.5rem;
 }
@@ -358,9 +358,9 @@
 }
 
 .pulse-card-title {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #1a2b3c;
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
   margin: 0;
   letter-spacing: -0.01em;
 }
@@ -370,10 +370,10 @@
   align-items: center;
   gap: 0.3rem;
   background: none;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 5px;
-  color: #94a3b8;
-  font-size: 0.62rem;
+  color: #6b6b6b;
+  font-size: 12px;
   font-weight: 600;
   padding: 0.18rem 0.45rem;
   cursor: pointer;
@@ -383,8 +383,8 @@
 }
 
 .pulse-export-btn:hover {
-  color: #475569;
-  border-color: #c8c2bc;
+  color: #3f3f3f;
+  border-color: #8f8f8f;
 }
 
 /* ── Legend ──────────────────────────────────────────────────────────────────*/
@@ -394,8 +394,8 @@
   align-items: center;
   gap: 0.3rem;
   margin-top: 0.6rem;
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 13px;
+  color: #6b6b6b;
 }
 
 .pulse-legend-swatch {
@@ -422,9 +422,9 @@
 }
 
 .pulse-donut-total {
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: #1a2b3c;
+  font-size: 22px;
+  font-weight: 600;
+  color: #171717;
   margin: 0;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -432,8 +432,8 @@
 }
 
 .pulse-donut-sub {
-  font-size: 0.62rem;
-  color: #94a3b8;
+  font-size: 12px;
+  color: #6b6b6b;
   margin: 0.15rem 0 0;
 }
 
@@ -449,12 +449,12 @@
   grid-template-columns: 24px 1fr 100px 52px;
   gap: 0.5rem;
   padding: 0 0.25rem 0.5rem;
-  border-bottom: 1px solid #f0ece8;
-  font-size: 0.58rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: #94a3b8;
+  border-bottom: 1px solid #f2f2f2;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #6b6b6b;
 }
 
 .pulse-item-row {
@@ -463,21 +463,21 @@
   gap: 0.5rem;
   padding: 0.6rem 0.25rem;
   align-items: center;
-  border-bottom: 1px solid #f7f4f0;
+  border-bottom: 1px solid #fafafa;
 }
 
 .pulse-item-row:last-child { border-bottom: none; }
 
 .pulse-item-rank {
-  font-size: 0.65rem;
-  font-weight: 700;
-  color: #c8c2bc;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8f8f8f;
   font-variant-numeric: tabular-nums;
 }
 
 .pulse-item-name {
-  font-size: 0.78rem;
-  color: #334155;
+  font-size: 14px;
+  color: #3f3f3f;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -486,7 +486,7 @@
 
 .pulse-item-track {
   height: 4px;
-  background: #f0ece8;
+  background: #f2f2f2;
   border-radius: 2px;
   overflow: hidden;
 }
@@ -499,9 +499,9 @@
 }
 
 .pulse-item-count {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #1a2b3c;
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -527,21 +527,21 @@
 }
 
 .pulse-dietary-name {
-  font-size: 0.75rem;
+  font-size: 14px;
   font-weight: 600;
-  color: #334155;
+  color: #3f3f3f;
 }
 
 .pulse-dietary-pct {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #1a2b3c;
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
   font-variant-numeric: tabular-nums;
 }
 
 .pulse-dietary-track {
   height: 5px;
-  background: #f0ece8;
+  background: #f2f2f2;
   border-radius: 3px;
   overflow: hidden;
 }
@@ -553,15 +553,15 @@
 }
 
 .pulse-dietary-count {
-  font-size: 0.65rem;
-  color: #94a3b8;
+  font-size: 13px;
+  color: #6b6b6b;
 }
 
 /* ── KPI note + adoption sub-strip ──────────────────────────────────────────*/
 
 .pulse-kpi-note {
-  font-size: 0.62rem;
-  color: #94a3b8;
+  font-size: 12px;
+  color: #6b6b6b;
   margin: 0.15rem 0 0;
 }
 
@@ -579,7 +579,7 @@
   border: none;
   border-radius: 50%;
   background: none;
-  color: #b8b2ab;
+  color: #8f8f8f;
   cursor: help;
   flex-shrink: 0;
   transition: color 0.15s;
@@ -599,25 +599,25 @@
   position: fixed;
   z-index: 200;
   display: block;
-  background: #1a2b3c;
-  color: #f1f5f9;
+  background: #171717;
+  color: #f4f4f4;
   border-radius: 8px;
   padding: 0.6rem 0.75rem;
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
   text-transform: none;
-  box-shadow: 0 6px 20px rgba(26, 43, 60, 0.22);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
   pointer-events: none;
 }
 
 /* ── Card sub-line ───────────────────────────────────────────────────────────*/
 
 .pulse-card-sub {
-  font-size: 0.68rem;
+  font-size: 13px;
   line-height: 1.45;
-  color: #94a3b8;
+  color: #6b6b6b;
   margin: -0.5rem 0 0.9rem;
   max-width: 62ch;
 }
@@ -634,9 +634,9 @@
 .pulse-waste-row .pulse-waste-dollars { text-align: right; }
 
 .pulse-waste-dollars {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #1a2b3c;
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
   font-variant-numeric: tabular-nums;
 }
 
@@ -651,7 +651,7 @@
   padding: 0.85rem 1rem;
   margin-bottom: 1rem;
   border-radius: 12px;
-  background: #f4efe9;
+  background: #f2f2f2;
 }
 
 .pulse-waste-cost-figures {
@@ -662,17 +662,17 @@
 
 .pulse-waste-cost-value {
   display: block;
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #1a2b3c;
+  font-size: 24px;
+  font-weight: 600;
+  color: #171717;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 .pulse-waste-cost-label {
   display: block;
-  font-size: 0.66rem;
-  color: #64748b;
+  font-size: 13px;
+  color: #5c5c5c;
   margin-top: 0.2rem;
 }
 
@@ -680,35 +680,35 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  font-size: 0.66rem;
+  font-size: 13px;
   font-weight: 600;
-  color: #64748b;
+  color: #5c5c5c;
 }
 
 .pulse-waste-cost-field {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #1a2b3c;
+  font-size: 14px;
+  font-weight: 600;
+  color: #171717;
 }
 
 .pulse-waste-cost-field input {
   width: 5rem;
   padding: 0.3rem 0.45rem;
-  border: 1px solid #d6cfc6;
+  border: 1px solid #e0e0e0;
   border-radius: 8px;
   background: #fff;
   font: inherit;
-  color: #1a2b3c;
+  color: #171717;
   font-variant-numeric: tabular-nums;
 }
 
 .pulse-waste-takes {
   display: block;
-  font-size: 0.62rem;
-  color: #a8a29e;
+  font-size: 12px;
+  color: #8f8f8f;
   font-weight: 500;
 }
 
@@ -721,7 +721,7 @@
   position: relative;
   height: 16px;
   border-radius: 8px;
-  background: #f4efe9;
+  background: #f2f2f2;
   overflow: hidden;
 }
 
@@ -739,17 +739,17 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.6rem;
-  font-weight: 700;
-  color: #1f2937;
+  font-size: 12px;
+  font-weight: 600;
+  color: #171717;
   font-variant-numeric: tabular-nums;
   text-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.95);
 }
 
 .pulse-waste-left {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5c5c5c;
   font-variant-numeric: tabular-nums;
 }
 
@@ -769,7 +769,7 @@
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
   padding: 0.7rem 0.25rem;
-  border-bottom: 1px solid #f7f4f0;
+  border-bottom: 1px solid #fafafa;
 }
 
 .pulse-hall-row:last-of-type { border-bottom: none; }
@@ -782,14 +782,14 @@
 }
 
 .pulse-hall-name {
-  font-size: 0.82rem;
+  font-size: 14px;
   font-weight: 600;
-  color: #1a2b3c;
+  color: #171717;
 }
 
 .pulse-hall-meals {
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 13px;
+  color: #6b6b6b;
   font-variant-numeric: tabular-nums;
 }
 
@@ -797,13 +797,13 @@
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 13px;
+  color: #6b6b6b;
   font-variant-numeric: tabular-nums;
 }
 
 .pulse-hall-eaten {
-  font-weight: 700;
+  font-weight: 600;
   color: #4a8a22;
 }
 
@@ -821,14 +821,14 @@
 
 .pulse-suggestion-row {
   padding: 0.75rem 0.85rem;
-  background: #faf7f4;
+  background: #fafafa;
   border-radius: 7px;
-  border: 1px solid #f0ece8;
+  border: 1px solid #f2f2f2;
 }
 
 .pulse-suggestion-text {
-  font-size: 0.82rem;
-  color: #334155;
+  font-size: 14px;
+  color: #3f3f3f;
   margin: 0 0 0.4rem;
   line-height: 1.5;
 }
@@ -837,12 +837,12 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  font-size: 0.7rem;
+  font-size: 13px;
 }
 
 .pulse-suggestion-emph { color: #f47421; font-weight: 600; }
 .pulse-suggestion-flag { color: #ef4444; font-weight: 600; }
-.pulse-suggestion-time { color: #94a3b8; margin-left: auto; }
+.pulse-suggestion-time { color: #6b6b6b; margin-left: auto; }
 
 /* ── Ratings ─────────────────────────────────────────────────────────────────*/
 
@@ -853,11 +853,11 @@
 }
 
 .pulse-ratings-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #6b6b6b;
   margin: 0 0 0.5rem;
 }
 
@@ -866,38 +866,38 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.45rem 0;
-  border-bottom: 1px solid #f7f4f0;
+  border-bottom: 1px solid #fafafa;
   gap: 0.5rem;
 }
 
 .pulse-rating-row:last-child { border-bottom: none; }
 
 .pulse-rating-name {
-  font-size: 0.78rem;
-  color: #334155;
+  font-size: 14px;
+  color: #3f3f3f;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .pulse-rating-score {
-  font-size: 0.78rem;
+  font-size: 14px;
   color: #f47421;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
 }
 
 .pulse-rating-count {
   font-weight: 400;
-  color: #94a3b8;
+  color: #6b6b6b;
 }
 
 /* ── Empty state ─────────────────────────────────────────────────────────────*/
 
 .pulse-empty {
-  font-size: 0.82rem;
-  color: #c8c2bc;
+  font-size: 14px;
+  color: #8f8f8f;
   margin: 0.25rem 0 0;
 }
 
@@ -906,7 +906,7 @@
 .pulse-modal-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(15,30,46,0.4);
+  background: rgba(0, 0, 0,0.4);
   z-index: 500;
   display: flex;
   align-items: center;
@@ -921,7 +921,7 @@
   max-width: 520px;
   max-height: 85vh;
   overflow-y: auto;
-  box-shadow: 0 8px 40px rgba(15,30,46,0.16);
+  box-shadow: 0 8px 40px rgba(0, 0, 0,0.16);
   padding: 1.5rem;
   display: flex;
   flex-direction: column;
@@ -935,24 +935,24 @@
 }
 
 .pulse-modal-title {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #1a2b3c;
+  font-size: 15px;
+  font-weight: 600;
+  color: #171717;
   margin: 0;
 }
 
 .pulse-modal-close {
   background: none;
   border: none;
-  font-size: 0.85rem;
-  color: #94a3b8;
+  font-size: 14px;
+  color: #6b6b6b;
   cursor: pointer;
   padding: 0.2rem 0.4rem;
   border-radius: 4px;
   transition: color 0.15s;
 }
 
-.pulse-modal-close:hover { color: #1a2b3c; }
+.pulse-modal-close:hover { color: #171717; }
 
 /* ── Invite form ─────────────────────────────────────────────────────────────*/
 
@@ -975,20 +975,20 @@
 .pulse-invite-readonly { opacity: 0.6; cursor: default; user-select: none; }
 
 .pulse-invite-field label {
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b6b6b;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .pulse-invite-field input {
-  background: #faf7f4;
-  border: 1px solid #e8e3dd;
+  background: #fafafa;
+  border: 1px solid #eaeaea;
   border-radius: 6px;
   padding: 0.52rem 0.72rem;
-  font-size: 0.82rem;
-  color: #1a2b3c;
+  font-size: 14px;
+  color: #171717;
   outline: none;
   transition: border-color 0.15s;
   width: 100%;
@@ -1004,8 +1004,8 @@
   border: none;
   border-radius: 6px;
   padding: 0.52rem 1rem;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   transition: opacity 0.15s;
   white-space: nowrap;
@@ -1017,7 +1017,7 @@
 .pulse-invite-submit:hover:not(:disabled) { opacity: 0.88; }
 .pulse-invite-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.pulse-invite-err { font-size: 0.78rem; color: #ef4444; margin: 0; }
+.pulse-invite-err { font-size: 14px; color: #ef4444; margin: 0; }
 
 .pulse-invite-newlink {
   background: #f0fdf4;
@@ -1027,7 +1027,7 @@
 }
 
 .pulse-invite-newlink-label {
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 600;
   color: #16a34a;
   margin: 0 0 0.45rem;
@@ -1040,8 +1040,8 @@
 }
 
 .pulse-invite-link-text {
-  font-size: 0.72rem;
-  color: #1a2b3c;
+  font-size: 14px;
+  color: #171717;
   font-family: monospace;
   word-break: break-all;
   flex: 1;
@@ -1049,11 +1049,11 @@
 
 .pulse-invite-copy-btn {
   background: none;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 4px;
-  font-size: 0.68rem;
+  font-size: 13px;
   font-weight: 600;
-  color: #64748b;
+  color: #5c5c5c;
   padding: 0.18rem 0.45rem;
   cursor: pointer;
   transition: all 0.15s;
@@ -1062,18 +1062,18 @@
   font-family: inherit;
 }
 
-.pulse-invite-copy-btn:hover { color: #1a2b3c; border-color: #c8c2bc; }
+.pulse-invite-copy-btn:hover { color: #171717; border-color: #8f8f8f; }
 
 /* ── Invite list ─────────────────────────────────────────────────────────────*/
 
 .pulse-invite-list { display: flex; flex-direction: column; gap: 0.35rem; }
 
 .pulse-invite-list-label {
-  font-size: 0.62rem;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b6b6b;
+  text-transform: none;
+  letter-spacing: 0;
   margin: 0 0 0.2rem;
 }
 
@@ -1082,7 +1082,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0.5rem 0;
-  border-bottom: 1px solid #f7f4f0;
+  border-bottom: 1px solid #fafafa;
   gap: 0.75rem;
 }
 
@@ -1094,8 +1094,8 @@
 }
 
 .pulse-invite-email {
-  font-size: 0.82rem;
-  color: #1a2b3c;
+  font-size: 14px;
+  color: #171717;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -1103,8 +1103,8 @@
 }
 
 .pulse-invite-uni {
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 13px;
+  color: #6b6b6b;
   text-transform: capitalize;
 }
 
@@ -1116,17 +1116,17 @@
 }
 
 .pulse-invite-status {
-  font-size: 0.62rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
   border-radius: 4px;
   padding: 0.15rem 0.4rem;
 }
 
 .pulse-invite-status.pending  { background: #fef3c7; color: #d97706; }
 .pulse-invite-status.used     { background: #f0fdf4; color: #16a34a; }
-.pulse-invite-status.expired  { background: #f1f5f9; color: #94a3b8; }
+.pulse-invite-status.expired  { background: #f4f4f4; color: #6b6b6b; }
 
 /* ── Responsive ──────────────────────────────────────────────────────────────*/
 
@@ -1164,7 +1164,7 @@
   border-radius: 10px;
   padding: 0.7rem 1rem;
   color: #7c3a0c;
-  font-size: 0.82rem;
+  font-size: 14px;
 }
 .pulse-demo-banner strong { color: #b4470c; }
 
@@ -1173,19 +1173,19 @@
 .pulse-survey-compose {
   display: flex;
   flex-direction: column;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 10px;
   padding: 1.1rem 1.2rem;
   margin-bottom: 1.25rem;
-  background: #faf7f4;
+  background: #fafafa;
 }
 
 .pulse-survey-label {
-  font-size: 0.6rem;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 600;
+  color: #6b6b6b;
+  text-transform: none;
+  letter-spacing: 0;
   margin: 0.9rem 0 0.35rem;
 }
 
@@ -1195,10 +1195,10 @@
   width: 100%;
   box-sizing: border-box;
   font-family: inherit;
-  font-size: 0.82rem;
-  color: #1a2b3c;
+  font-size: 14px;
+  color: #171717;
   background: white;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 7px;
   padding: 0.5rem 0.65rem;
 }
@@ -1225,14 +1225,14 @@
   text-align: left;
   font-family: inherit;
   background: white;
-  border: 1.5px solid #e8e3dd;
+  border: 1.5px solid #eaeaea;
   border-radius: 8px;
   padding: 0.55rem 0.7rem;
   cursor: pointer;
   transition: border-color 0.14s, background 0.14s;
 }
 
-.pulse-survey-format:hover { border-color: #c8c2bc; }
+.pulse-survey-format:hover { border-color: #8f8f8f; }
 
 .pulse-survey-format.selected {
   border-color: #f47421;
@@ -1240,15 +1240,15 @@
 }
 
 .pulse-survey-format-name {
-  font-size: 0.78rem;
+  font-size: 14px;
   font-weight: 600;
-  color: #1a2b3c;
+  color: #171717;
 }
 
 .pulse-survey-format-hint {
-  font-size: 0.65rem;
+  font-size: 13px;
   line-height: 1.35;
-  color: #94a3b8;
+  color: #6b6b6b;
 }
 
 /* ── Options ─────────────────────────────────────────────────────────────────*/
@@ -1269,8 +1269,8 @@
   flex-shrink: 0;
   background: none;
   border: none;
-  color: #94a3b8;
-  font-size: 0.7rem;
+  color: #6b6b6b;
+  font-size: 13px;
   cursor: pointer;
   padding: 0.3rem;
   border-radius: 5px;
@@ -1284,7 +1284,7 @@
   border: none;
   color: #f47421;
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   padding: 0.2rem 0;
@@ -1300,18 +1300,18 @@
 
 .pulse-survey-target {
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: 14px;
   font-weight: 600;
-  color: #475569;
+  color: #3f3f3f;
   background: white;
-  border: 1.5px solid #e8e3dd;
+  border: 1.5px solid #eaeaea;
   border-radius: 999px;
   padding: 0.3rem 0.7rem;
   cursor: pointer;
   transition: border-color 0.14s, background 0.14s, color 0.14s;
 }
 
-.pulse-survey-target:hover { border-color: #c8c2bc; }
+.pulse-survey-target:hover { border-color: #8f8f8f; }
 
 .pulse-survey-target.selected {
   border-color: #f47421;
@@ -1320,14 +1320,14 @@
 }
 
 .pulse-survey-note {
-  font-size: 0.66rem;
+  font-size: 13px;
   line-height: 1.45;
-  color: #94a3b8;
+  color: #6b6b6b;
   margin: 0.45rem 0 0;
 }
 
 .pulse-survey-error {
-  font-size: 0.72rem;
+  font-size: 14px;
   color: #dc2626;
   margin: 0.7rem 0 0;
 }
@@ -1336,8 +1336,8 @@
   margin-top: 1rem;
   padding: 0.6rem;
   font-family: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: white;
   background: #f47421;
   border: none;
@@ -1352,7 +1352,7 @@
 
 .pulse-survey-result {
   padding: 0.9rem 0;
-  border-bottom: 1px solid #f0ece8;
+  border-bottom: 1px solid #f2f2f2;
 }
 
 .pulse-survey-result:last-child { border-bottom: none; }
@@ -1366,15 +1366,15 @@
 }
 
 .pulse-survey-result-q {
-  font-size: 0.84rem;
+  font-size: 14px;
   font-weight: 600;
-  color: #1a2b3c;
+  color: #171717;
   margin: 0 0 0.25rem;
 }
 
 .pulse-survey-result-meta {
-  font-size: 0.68rem;
-  color: #94a3b8;
+  font-size: 13px;
+  color: #6b6b6b;
   margin: 0;
   display: flex;
   align-items: center;
@@ -1383,14 +1383,14 @@
 }
 
 .pulse-survey-status {
-  font-size: 0.58rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
   padding: 0.1rem 0.38rem;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #94a3b8;
+  background: #f4f4f4;
+  color: #6b6b6b;
 }
 
 .pulse-survey-status.live {
@@ -1401,11 +1401,11 @@
 .pulse-survey-close-btn {
   flex-shrink: 0;
   background: none;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 5px;
-  color: #94a3b8;
+  color: #6b6b6b;
   font-family: inherit;
-  font-size: 0.65rem;
+  font-size: 13px;
   font-weight: 600;
   padding: 0.2rem 0.5rem;
   cursor: pointer;
@@ -1428,8 +1428,8 @@
 }
 
 .pulse-survey-tally-label {
-  font-size: 0.74rem;
-  color: #334155;
+  font-size: 14px;
+  color: #3f3f3f;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1438,7 +1438,7 @@
 .pulse-survey-tally-track {
   height: 8px;
   border-radius: 4px;
-  background: #f4efe9;
+  background: #f2f2f2;
   overflow: hidden;
 }
 
@@ -1449,9 +1449,9 @@
 }
 
 .pulse-survey-tally-count {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #64748b;
+  font-size: 14px;
+  font-weight: 600;
+  color: #5c5c5c;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -1464,11 +1464,11 @@
 }
 
 .pulse-survey-text {
-  font-size: 0.76rem;
+  font-size: 14px;
   line-height: 1.5;
-  color: #334155;
-  background: #faf7f4;
-  border-left: 2px solid #e8e3dd;
+  color: #3f3f3f;
+  background: #fafafa;
+  border-left: 2px solid #eaeaea;
   border-radius: 0 6px 6px 0;
   padding: 0.45rem 0.65rem;
   margin: 0;
@@ -1484,8 +1484,8 @@
 .pulse-modal-tabs {
   display: flex;
   gap: 2px;
-  background: #f7f4f0;
-  border: 1px solid #e8e3dd;
+  background: #fafafa;
+  border: 1px solid #eaeaea;
   border-radius: 8px;
   padding: 3px;
   margin-bottom: 1.1rem;
@@ -1497,33 +1497,33 @@
   border: none;
   border-radius: 6px;
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 14px;
   font-weight: 600;
-  color: #94a3b8;
+  color: #6b6b6b;
   padding: 0.35rem 0.7rem;
   cursor: pointer;
 }
 
 .pulse-modal-tab.active {
   background: white;
-  color: #1a2b3c;
-  box-shadow: 0 1px 3px rgba(26, 43, 60, 0.1);
+  color: #171717;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
 .pulse-invite-hint {
-  font-size: 0.68rem;
+  font-size: 13px;
   line-height: 1.5;
-  color: #94a3b8;
+  color: #6b6b6b;
   margin: 0.6rem 0 0;
 }
 
 .pulse-invite-revoke-btn {
   background: none;
-  border: 1px solid #e8e3dd;
+  border: 1px solid #eaeaea;
   border-radius: 5px;
-  color: #94a3b8;
+  color: #6b6b6b;
   font-family: inherit;
-  font-size: 0.65rem;
+  font-size: 13px;
   font-weight: 600;
   padding: 0.2rem 0.5rem;
   cursor: pointer;
@@ -1534,16 +1534,16 @@
 /* Statuses. Revoked and expired read as inert rather than alarming: neither is
    an error, they are just invites that can no longer be used. */
 .pulse-invite-status.accepted { background: #f0fdf4; color: #16a34a; }
-.pulse-invite-status.revoked  { background: #f1f5f9; color: #94a3b8; }
-.pulse-invite-status.expired  { background: #f1f5f9; color: #94a3b8; }
+.pulse-invite-status.revoked  { background: #f4f4f4; color: #6b6b6b; }
+.pulse-invite-status.expired  { background: #f4f4f4; color: #6b6b6b; }
 
 .pulse-admin-badge {
   display: inline-block;
   margin-left: 0.45rem;
-  font-size: 0.58rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
   padding: 0.1rem 0.38rem;
   border-radius: 4px;
   background: rgba(244, 116, 33, 0.12);
@@ -1551,4 +1551,4 @@
   vertical-align: middle;
 }
 
-.pulse-admin-badge.self { background: #f1f5f9; color: #64748b; }
+.pulse-admin-badge.self { background: #f4f4f4; color: #5c5c5c; }

@@ -118,7 +118,9 @@ export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCost
               <span role="cell">
                 {r.eatenPct != null ? (
                   <span className="pulse-ops-eaten">
-                    <span className="pulse-ops-eaten-bar" style={{ width: `${Math.round(r.eatenPct * 100)}%` }} />
+                    <span className="pulse-ops-eaten-track">
+                      <span className="pulse-ops-eaten-bar" style={{ width: `${Math.round(r.eatenPct * 100)}%` }} />
+                    </span>
                     <span className="pulse-ops-eaten-pct">{Math.round(r.eatenPct * 100)}%</span>
                   </span>
                 ) : '—'}
