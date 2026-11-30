@@ -205,6 +205,31 @@ export function aggregateDishes(records, { hall = 'all', meal = 'all' } = {}) {
   }));
 }
 
+/** Menu stats per dish for the chosen hall and meal: times served, share picked. */
+export function aggregateMenu(records, { hall = 'all', meal = 'all' } = {}) {
+  if (!records) return null;
+  const byName = {};
+  for (const r of records) {
+    if (hall !== 'all' && r.hall !== hall) continue;
+    if (meal !== 'all' && r.meal !== meal) continue;
+    const e = byName[r.name] ??= { name: r.name, services: 0, plates: 0, picks: 0 };
+    e.services += r.services;
+    e.plates += r.plates;
+    e.picks += r.picks;
+  }
+  for (const e of Object.values(byName)) e.pickRate = e.plates > 0 ? e.picks / e.plates : null;
+  return byName;
+}
+
+// Served at least this often, to at least this many plates, and picked by
+// fewer than this share: Dining is cooking it for almost nobody.
+export const RARELY = { services: 6, plates: 50, rate: 0.05 };
+
+export function isRarelyChosen(m) {
+  return !!m && m.services >= RARELY.services && m.plates >= RARELY.plates
+    && m.pickRate != null && m.pickRate < RARELY.rate;
+}
+
 // Below this many measured servings a verdict is noise.
 const MIN_MEASURED = 10;
 
@@ -214,7 +239,15 @@ const MIN_MEASURED = 10;
  * portion or the recipe rather than the dish. Keep is everything students
  * finish and rate fairly.
  */
-export function dishVerdict(dish, rating) {
+export function dishVerdict(dish, rating, menu = null) {
+  // Checked first: a dish almost nobody takes has too few plate reports for
+  // the other signals, and its cost is in the kitchen, not on plates.
+  if (isRarelyChosen(menu)) {
+    return {
+      id: 'cut', label: 'Cut',
+      reason: `On the menu ${menu.services} times, picked on ${Math.round(menu.pickRate * 100)}% of plates. Likely cooked and thrown out.`,
+    };
+  }
   if ((dish.measured ?? 0) < MIN_MEASURED || dish.eatenPct == null) {
     return { id: 'thin', label: 'Too few reports', reason: 'Not enough students have reported on this dish yet.' };
   }

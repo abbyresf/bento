@@ -9,7 +9,8 @@
 import { useMemo, useState } from 'react';
 import { Card } from './PulseParts';
 import {
-  aggregateDishes, dishVerdict, dishDollars, categoryOf, CATEGORIES, dollars,
+  aggregateDishes, aggregateMenu, isRarelyChosen, RARELY, dishVerdict, dishDollars,
+  categoryOf, CATEGORIES, dollars,
 } from '../../lib/pulseFinance';
 import './PulseOperations.css';
 
@@ -43,19 +44,27 @@ function Pills({ value, options, onChange, label }) {
 
 // ── Dish decisions ───────────────────────────────────────────────────────────
 
-export function DishDecisions({ dishes, ratings, finance, days, onEditCosts, onExport }) {
+export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCosts, onExport }) {
   const [hall, setHall] = useState('all');
   const [meal, setMeal] = useState('all');
   const [verdict, setVerdict] = useState('all');
   const halls = hallsIn(dishes);
 
-  const rows = useMemo(() => aggregateDishes(dishes, { hall, meal })
-    .map(d => {
-      const rating = ratings?.byName?.[d.name] ?? null;
-      return { ...d, rating, verdict: dishVerdict(d, rating), dollars: dishDollars(d, finance), category: categoryOf(d.name, finance) };
-    })
-    .sort((a, b) => b.dollars - a.dollars || b.servings - a.servings),
-  [dishes, ratings, finance, hall, meal]);
+  const rows = useMemo(() => {
+    const menuBy = aggregateMenu(menu, { hall, meal });
+    return aggregateDishes(dishes, { hall, meal })
+      .map(d => {
+        const rating = ratings?.byName?.[d.name] ?? null;
+        const m = menuBy?.[d.name] ?? null;
+        return {
+          ...d, rating, menu: m,
+          verdict: dishVerdict(d, rating, m),
+          dollars: dishDollars(d, finance),
+          category: categoryOf(d.name, finance),
+        };
+      })
+      .sort((a, b) => b.dollars - a.dollars || b.servings - a.servings);
+  }, [dishes, menu, ratings, finance, hall, meal]);
 
   const counts = rows.reduce((c, r) => ({ ...c, [r.verdict.id]: (c[r.verdict.id] ?? 0) + 1 }), {});
   const shown = verdict === 'all' ? rows : rows.filter(r => r.verdict.id === verdict);
@@ -64,7 +73,7 @@ export function DishDecisions({ dishes, ratings, finance, days, onEditCosts, onE
   return (
     <Card
       title={`Dish decisions — last ${days} days`}
-      tip="Every dish students took, ranked by food cost left on plates. Cut: rated under 2.75 and most of it left. Fix: students leave 30% or more, or rate it under 3. Keep: finished and rated fairly. Dishes with fewer than 10 reported servings get no verdict."
+      tip="Every dish students took, ranked by food cost left on plates. Picked is the share of plates at that hall and meal that included the dish on days it was served. Cut: rated under 2.75 and most of it left, or served often and picked by under 5%. Fix: students leave 30% or more, or rate it under 3. Keep: finished and rated fairly. Dishes with fewer than 10 reported servings get no verdict."
       onExport={() => onExport(shown)}
     >
       <div className="pulse-ops-filters">
@@ -88,6 +97,7 @@ export function DishDecisions({ dishes, ratings, finance, days, onEditCosts, onE
           <div className="pulse-ops-tr pulse-ops-th" role="row">
             <span role="columnheader">Dish</span>
             <span role="columnheader">Served</span>
+            <span role="columnheader">Picked</span>
             <span role="columnheader">Eaten</span>
             <span role="columnheader">Rating</span>
             <span role="columnheader">Cost left</span>
@@ -100,6 +110,11 @@ export function DishDecisions({ dishes, ratings, finance, days, onEditCosts, onE
                 <small>{CATEGORY_LABEL[r.category]}</small>
               </span>
               <span role="cell" className="pulse-ops-num">{Math.round(r.servings).toLocaleString()}</span>
+              <span role="cell" className="pulse-ops-num"
+                title={r.menu ? `Picked on ${r.menu.picks.toLocaleString()} of ${r.menu.plates.toLocaleString()} plates across ${r.menu.services} services. A service is one hall, one meal, one day.` : 'Not in the menu log yet'}>
+                {r.menu?.pickRate != null ? `${Math.round(r.menu.pickRate * 100)}%` : '—'}
+                {r.menu && <small>{r.menu.services} services</small>}
+              </span>
               <span role="cell">
                 {r.eatenPct != null ? (
                   <span className="pulse-ops-eaten">
@@ -123,6 +138,62 @@ export function DishDecisions({ dishes, ratings, finance, days, onEditCosts, onE
         <span>{dollars(totalShown)} left on measured plates across {shown.length} dishes shown.</span>
         <button type="button" className="pulse-link-btn" onClick={onEditCosts}>Edit cost assumptions</button>
       </div>
+    </Card>
+  );
+}
+
+// ── Often served, rarely chosen ──────────────────────────────────────────────
+
+export function RarelyChosen({ menu, days }) {
+  const rows = useMemo(() => {
+    if (!menu) return null;
+    // Judged per hall, since a dish can be a staple at one hall and ignored at
+    // another, then grouped per dish so each name appears once with its halls.
+    const byName = {};
+    for (const hall of hallsIn(menu)) {
+      for (const m of Object.values(aggregateMenu(menu, { hall }))) {
+        if (!isRarelyChosen(m)) continue;
+        const e = byName[m.name] ??= { name: m.name, halls: [], services: 0, plates: 0, picks: 0 };
+        e.halls.push(hall);
+        e.services += m.services;
+        e.plates += m.plates;
+        e.picks += m.picks;
+      }
+    }
+    return Object.values(byName)
+      .map(e => ({ ...e, pickRate: e.picks / e.plates }))
+      .sort((a, b) => b.services - a.services || a.pickRate - b.pickRate);
+  }, [menu]);
+
+  return (
+    <Card
+      title="Often served, rarely chosen"
+      tip={`Dishes on the menu at least ${RARELY.services} times in the last ${days} days that fewer than ${RARELY.rate * 100}% of plates at that hall and meal included. Students rarely take them, so they barely show up as plate waste, but the kitchen still cooks them. This is the likeliest overproduction.`}
+    >
+      {rows == null ? (
+        <p className="pulse-empty">
+          Fills in once Bento's daily menu log is running. It needs about two weeks of menus to be useful.
+        </p>
+      ) : rows.length === 0 ? (
+        <p className="pulse-empty">No dish is served often and chosen rarely. Every regular dish finds takers.</p>
+      ) : (
+        <div className="pulse-ops-rare">
+          {rows.map(r => (
+            <div key={r.name} className="pulse-ops-rare-row">
+              <span className="pulse-ops-dish">
+                {r.name}
+                <small>{r.halls.join(', ')}</small>
+              </span>
+              <span className="pulse-ops-rare-stat">
+                picked on <strong>{Math.max(1, Math.round(r.pickRate * 100))}%</strong> of plates
+              </span>
+              <span className="pulse-ops-rare-stat">
+                <strong>{r.services}</strong> services
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
     </Card>
   );
 }

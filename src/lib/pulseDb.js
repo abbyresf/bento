@@ -230,6 +230,40 @@ function generateMockDishes(days) {
   return out;
 }
 
+// Dishes Dining serves often that students rarely take. They never reach a
+// plate in quantity, so they are absent from the waste list, which is exactly
+// why they need their own signal.
+const MOCK_RARELY_CHOSEN = [
+  // name,                     meal,     share of days on the menu, pick rate
+  ['Lentil Soup',              'lunch',  0.9, 0.018],
+  ['Beet and Farro Salad',     'lunch',  0.7, 0.024],
+  ['Stuffed Peppers',          'dinner', 0.5, 0.031],
+  ['Tofu Scramble',            'breakfast', 0.8, 0.027],
+];
+
+function generateMockMenu(days) {
+  const perDay = (MOCK_MEALS[days] ?? MOCK_MEALS[30]) / days;
+  const out = [];
+  const slotPlates = (hall, meal) => perDay * MOCK_HALL_SHARE[hall] * MOCK_MEAL_SHARE[meal];
+
+  // Dishes on the waste list: on the menu most days, picked in proportion to
+  // the servings the waste list says students took.
+  for (const d of generateMockDishes(days)) {
+    const share = d.name === 'Steamed White Rice' || d.name === 'Fresh Fruit Cup' ? 0.95 : 0.55;
+    const services = Math.max(1, Math.round(days * share));
+    const plates = Math.round(slotPlates(d.hall, d.meal) * services);
+    out.push({ name: d.name, hall: d.hall, meal: d.meal, services, plates, picks: Math.min(plates, Math.round(d.servings / 1.15)) });
+  }
+  for (const [name, meal, share, rate] of MOCK_RARELY_CHOSEN) {
+    for (const hall of Object.keys(MOCK_HALL_SHARE)) {
+      const services = Math.max(1, Math.round(days * share * (hall === 'Kosher' ? 0.4 : 1)));
+      const plates = Math.round(slotPlates(hall, meal) * services);
+      out.push({ name, hall, meal, services, plates, picks: Math.round(plates * rate) });
+    }
+  }
+  return out;
+}
+
 function generateMockForecast(days) {
   const shape = [0.48, 1.18, 1.14, 1.20, 1.05, 0.79, 0.44];
   const perDay = (MOCK_MEALS[days] ?? MOCK_MEALS[30]) / days;
@@ -555,6 +589,7 @@ export async function getMealAnalytics(university, days = 30) {
       dishes:     generateMockDishes(days),
       forecast:   generateMockForecast(days),
       traffic:    generateMockTraffic(days),
+      menu:       generateMockMenu(days),
       dayOfWeek:  generateMockDayOfWeek(days),
       halls:      generateMockHalls(days),
     };
@@ -565,11 +600,18 @@ export async function getMealAnalytics(university, days = 30) {
   const periodStart = new Date(Date.now() - days * 86400000).toISOString();
   const prevStart   = new Date(Date.now() - 2 * days * 86400000).toISOString();
   const userIds = await getUserIdsForUniversity(university);
-  const { data } = await supabase
-    .from('meal_history')
-    .select('confirmed_at, user_id, meal_type, dining_hall, items')
-    .gte('confirmed_at', prevStart)
-    .in('user_id', userIds);
+  const since = new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+  const [{ data }, appearances] = await Promise.all([
+    supabase
+      .from('meal_history')
+      .select('confirmed_at, meal_date, user_id, meal_type, dining_hall, items')
+      .gte('confirmed_at', prevStart)
+      .in('user_id', userIds),
+    // Null until migration 081 is live and the menu log has data. Operations
+    // shows its menu columns only when this is present.
+    supabase.rpc('pulse_menu_appearances', { p_university: university, p_since: since })
+      .then(({ data: d, error }) => (error ? null : d)),
+  ]);
 
   const all = data ?? [];
   const rows = all.filter(r => r.confirmed_at >= periodStart);
@@ -583,6 +625,7 @@ export async function getMealAnalytics(university, days = 30) {
     dishes:     buildDishes(rows),
     forecast:   buildForecast(rows, days),
     traffic:    buildTraffic(rows),
+    menu:       appearances?.length ? buildMenuStats(appearances, rows) : null,
     dayOfWeek:  buildDayOfWeek(rows, days),
     halls:      buildHalls(rows),
   };
@@ -793,6 +836,37 @@ function buildForecast(rows, days) {
   return Object.entries(counts).map(([key, n]) => {
     const [weekday, meal, hall] = key.split('|');
     return { weekday: Number(weekday), meal, hall, avgPlates: occurrences[weekday] ? n / occurrences[weekday] : 0 };
+  });
+}
+
+/**
+ * How often each dish was on the menu, and what share of plates picked it.
+ *
+ * For a dish at one hall and meal, `plates` counts every Bento plate at that
+ * hall and meal on the days the dish was served, and `picks` counts the ones
+ * that included it. Both sides are Bento users, so the share is fair even
+ * though Bento sees only part of the campus.
+ */
+function buildMenuStats(appearances, rows) {
+  const platesAt = {};
+  const picksAt = {};
+  for (const row of rows) {
+    const meal = mealOf(row);
+    if (!meal || !row.meal_date || !row.dining_hall) continue;
+    const slot = `${row.meal_date}|${row.dining_hall}|${meal}`;
+    platesAt[slot] = (platesAt[slot] ?? 0) + 1;
+    for (const name of new Set((row.items ?? []).map(i => i?.name).filter(Boolean))) {
+      picksAt[`${slot}|${name}`] = (picksAt[`${slot}|${name}`] ?? 0) + 1;
+    }
+  }
+  return appearances.map(a => {
+    let plates = 0, picks = 0;
+    for (const date of a.dates ?? []) {
+      const slot = `${date}|${a.hall}|${a.meal}`;
+      plates += platesAt[slot] ?? 0;
+      picks += picksAt[`${slot}|${a.item_name}`] ?? 0;
+    }
+    return { name: a.item_name, hall: a.hall, meal: a.meal, services: a.dates?.length ?? 0, plates, picks };
   });
 }
 

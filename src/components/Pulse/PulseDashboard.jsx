@@ -7,7 +7,7 @@ import {
 import SurveysCard from './SurveysCard';
 import { InfoTip, KPICard, Card } from './PulseParts';
 import PulseSummary, { CostSettings } from './PulseSummary';
-import { DishDecisions, ProductionForecast, TrafficByHour } from './PulseOperations';
+import { DishDecisions, RarelyChosen, ProductionForecast, TrafficByHour } from './PulseOperations';
 import {
   useFinanceSettings, dishDollars, totalDollars, dollars,
 } from '../../lib/pulseFinance';
@@ -646,6 +646,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                 and says what to do about each dish. */}
             <DishDecisions
               dishes={analytics?.dishes}
+              menu={analytics?.menu}
               ratings={ratings}
               finance={finance}
               days={days}
@@ -656,6 +657,8 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                   Dish: r.name,
                   Category: r.category,
                   'Servings Taken': Math.round(r.servings),
+                  'Times On Menu': r.menu?.services ?? '',
+                  'Picked': r.menu?.pickRate != null ? `${Math.round(r.menu.pickRate * 100)}%` : '',
                   'Eaten': r.eatenPct != null ? `${Math.round(r.eatenPct * 100)}%` : '',
                   'Rating': r.rating ? r.rating.avg.toFixed(1) : '',
                   'Est. Cost Left': r.dollars.toFixed(2),
@@ -664,6 +667,8 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                 }))
               )}
             />
+
+            <RarelyChosen menu={analytics?.menu} days={days} />
 
             {/* ── Planning ── replaces Demand by Day of Week and By Dining Hall. */}
             <ProductionForecast forecast={analytics?.forecast} finance={finance} days={days} />
