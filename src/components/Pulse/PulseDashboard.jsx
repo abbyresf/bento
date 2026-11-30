@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, useId, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   AreaChart, Area, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   CartesianGrid, PieChart, Pie, Cell, Legend,
@@ -9,6 +9,11 @@ import {
   getAdmins, setAdminActive, getAdminSuggestions,
 } from '../../lib/pulseDb';
 import SurveysCard from './SurveysCard';
+import { InfoTip, KPICard, Card } from './PulseParts';
+import PulseSummary, { CostSettings } from './PulseSummary';
+import {
+  useFinanceSettings, dishDollars, totalDollars, dollars, toSemester, SEMESTER_WEEKS,
+} from '../../lib/pulseFinance';
 import './PulseDashboard.css';
 
 const MEAL_COLORS  = ['#f47421', '#1a2b3c', '#64a8d1'];
@@ -28,37 +33,6 @@ const RANGES = [
   { label: '30d', value: 30 },
   { label: '90d', value: 90 },
 ];
-
-// Food cost per serving. Bento has no view of Dining's invoices, so this is an
-// assumption the dining team sets, kept per university in this browser. Every
-// dollar figure on the dashboard is servings left times this number, and says
-// so, so nobody mistakes an estimate for an accounting figure.
-const DEFAULT_COST_PER_SERVING = 1.5;
-const SEMESTER_WEEKS = 15;
-
-function readCost(key) {
-  const n = Number(typeof window !== 'undefined' ? window.localStorage.getItem(key) : NaN);
-  return Number.isFinite(n) && n > 0 ? n : DEFAULT_COST_PER_SERVING;
-}
-
-function useCostPerServing(university) {
-  const key = `pulse-cost-per-serving:${university}`;
-  const [state, setState] = useState(() => ({ key, cost: readCost(key) }));
-  // Re-read when the university changes, without an effect.
-  const cost = state.key === key ? state.cost : readCost(key);
-  const update = useCallback(n => {
-    setState({ key, cost: n });
-    if (Number.isFinite(n) && n > 0) window.localStorage.setItem(key, String(n));
-  }, [key]);
-  return [cost, update];
-}
-
-// Dollar figures only make sense for a positive cost. An empty or zero input
-// shows a dash rather than $0.00, which would read as "no waste".
-function dollars(n) {
-  if (!Number.isFinite(n) || n <= 0) return '—';
-  return n >= 10 ? `$${Math.round(n).toLocaleString()}` : `$${n.toFixed(2)}`;
-}
 
 function dietaryColor(name) {
   return DIETARY_COLORS[name] ?? '#94a3b8';
@@ -93,7 +67,7 @@ function downloadCSV(filename, rows) {
   URL.revokeObjectURL(url);
 }
 
-function exportAll({ university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, costPerServing }) {
+function exportAll({ university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, finance }) {
   const date  = asOfLabel();
   const lines = [];
   lines.push(`Bento Pulse Export — ${university} — as of ${date} — Last ${days} days`, '');
@@ -107,13 +81,13 @@ function exportAll({ university, days, overview, engagement, mealSplit, topItems
     lines.push(`Plate Eaten,${waste.eatenPct}%,`);
     lines.push(`Servings Left Uneaten,${waste.wastedServings},`);
     lines.push(`Calories Left Uneaten,${waste.wastedCalories},`);
-    lines.push(`Est. Food Cost Left Uneaten,${(waste.wastedServings * costPerServing).toFixed(2)},at $${costPerServing.toFixed(2)} per serving (estimate)`);
+    lines.push(`Est. Food Cost Left Uneaten,${totalDollars(waste.allItems ?? waste.items, finance).toFixed(2)},estimate from category costs`);
     lines.push(`Plates Measured,${waste.platesMeasured} of ${waste.platesTotal},${waste.responseRate}%`);
   }
   lines.push('');
   if (waste?.items?.length) {
     lines.push('=== PLATE WASTE BY DISH ===', 'Item,Servings Taken,Avg Eaten,Servings Left,Calories Left,Est. Cost Left');
-    waste.items.forEach(r => lines.push(`"${r.name}",${r.servings},${Math.round(r.avgEaten * 100)}%,${r.wastedServings},${r.wastedCalories},${(r.wastedServings * costPerServing).toFixed(2)}`));
+    waste.items.forEach(r => lines.push(`"${r.name}",${r.servings},${Math.round(r.avgEaten * 100)}%,${r.wastedServings},${r.wastedCalories},${dishDollars(r, finance).toFixed(2)}`));
     lines.push('');
   }
   if (halls?.length) {
@@ -154,186 +128,6 @@ function exportAll({ university, days, overview, engagement, mealSplit, topItems
   URL.revokeObjectURL(url);
 }
 
-// ── Sparkline ─────────────────────────────────────────────────────────────────
-
-function Sparkline({ values, color = '#f47421' }) {
-  const data = useMemo(() => {
-    if (!values?.length) return null;
-    const W = 72, H = 22, pad = 2;
-    const max = Math.max(...values);
-    const min = Math.min(...values);
-    const range = max - min || 1;
-    const xs = values.map((_, i) => pad + (i / (values.length - 1)) * (W - 2 * pad));
-    const ys = values.map(v => H - pad - ((v - min) / range) * (H - 2 * pad));
-    let path = `M ${xs[0].toFixed(1)} ${ys[0].toFixed(1)}`;
-    for (let i = 1; i < values.length; i++) {
-      const cx = ((xs[i] + xs[i - 1]) / 2).toFixed(1);
-      path += ` C ${cx} ${ys[i - 1].toFixed(1)}, ${cx} ${ys[i].toFixed(1)}, ${xs[i].toFixed(1)} ${ys[i].toFixed(1)}`;
-    }
-    const area = path + ` L ${xs[xs.length - 1].toFixed(1)} ${H - pad} L ${xs[0].toFixed(1)} ${H - pad} Z`;
-    return { path, area, lx: xs[xs.length - 1].toFixed(1), ly: ys[ys.length - 1].toFixed(1), W, H };
-  }, [values]);
-
-  if (!data) return null;
-  const gid = `spk-${color.replace('#', '')}`;
-  return (
-    <svg width={data.W} height={data.H} className="pulse-spark" style={{ overflow: 'visible' }}>
-      <defs>
-        <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%"   stopColor={color} stopOpacity={0.18} />
-          <stop offset="100%" stopColor={color} stopOpacity={0}    />
-        </linearGradient>
-      </defs>
-      <path d={data.area} fill={`url(#${gid})`} />
-      <path d={data.path} fill="none" stroke={color} strokeWidth="1.5" strokeLinejoin="round" />
-      <circle cx={data.lx} cy={data.ly} r="2.5" fill={color} />
-    </svg>
-  );
-}
-
-// ── Sub-components ────────────────────────────────────────────────────────────
-
-function ChangeTag({ pct }) {
-  if (pct == null) return null;
-  const up = pct >= 0;
-  return (
-    // "vs prior period" spelled out here took most of a narrow tile and pushed
-    // the tooltip marker onto a line of its own. The comparison is stated in
-    // the tile's own tooltip and in the hover title, so the tag carries the
-    // number alone.
-    <span
-      className={`pulse-kpi-change ${up ? 'up' : 'down'}`}
-      title={`${up ? 'Up' : 'Down'} ${Math.abs(pct)}% against the previous period of the same length`}
-    >
-      {up ? '↑' : '↓'} {Math.abs(pct)}%
-    </span>
-  );
-}
-
-/**
- * The "what does this actually mean" marker next to a metric.
- *
- * Positioned against the viewport rather than its own parent. The KPI row
- * clips its children to get rounded corners on the grid, and a card can sit
- * inside a scrolling column, so a normally positioned popover would be cut in
- * half by whichever ancestor happens to clip first. Fixed coordinates taken at
- * open time avoid every one of those cases, and closing on scroll or resize
- * keeps the popover from drifting away from the marker it belongs to.
- *
- * Opens on hover, on keyboard focus, and on tap, because a dining director
- * reading this on a phone has no hover state.
- */
-function InfoTip({ label, text }) {
-  const [pos, setPos] = useState(null);
-  const btnRef = useRef(null);
-  const id = useId();
-
-  const show = () => {
-    const r = btnRef.current?.getBoundingClientRect();
-    if (!r) return;
-    const width = Math.min(260, window.innerWidth - 24);
-    setPos({
-      width,
-      // Centre on the marker, then pull back inside whichever edge it crosses.
-      left: Math.min(Math.max(12, r.left + r.width / 2 - width / 2), window.innerWidth - width - 12),
-      top: r.bottom + 8,
-    });
-  };
-
-  const hide = () => setPos(null);
-
-  useEffect(() => {
-    if (!pos) return;
-    const onKey = e => { if (e.key === 'Escape') hide(); };
-    window.addEventListener('keydown', onKey);
-    window.addEventListener('resize', hide);
-    // Capture phase, so scrolling any ancestor closes it, not only the page.
-    window.addEventListener('scroll', hide, true);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', hide);
-      window.removeEventListener('scroll', hide, true);
-    };
-  }, [pos]);
-
-  return (
-    <>
-      <button
-        ref={btnRef}
-        type="button"
-        className="pulse-infotip-btn"
-        aria-label={`What does ${label} mean?`}
-        aria-expanded={pos != null}
-        aria-describedby={pos ? id : undefined}
-        onMouseEnter={show}
-        onMouseLeave={hide}
-        onFocus={show}
-        onBlur={hide}
-        onClick={() => (pos ? hide() : show())}
-      >
-        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-          <circle cx="6" cy="6" r="5.25" fill="none" stroke="currentColor" strokeWidth="1.2" />
-          <path d="M6 5.2v3.1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-          <circle cx="6" cy="3.5" r="0.75" fill="currentColor" />
-        </svg>
-      </button>
-      {pos && (
-        <span
-          id={id}
-          role="tooltip"
-          className="pulse-infotip-pop"
-          style={{ left: pos.left, top: pos.top, width: pos.width }}
-        >
-          {text}
-        </span>
-      )}
-    </>
-  );
-}
-
-function KPICard({ label, tip, value, change, note, sparkValues, sparkColor }) {
-  return (
-    <div className="pulse-kpi">
-      <div className="pulse-kpi-top">
-        <p className="pulse-kpi-label">
-          {label}
-          {tip && <InfoTip label={label} text={tip} />}
-        </p>
-        {change != null && <ChangeTag pct={change} />}
-      </div>
-      <p className="pulse-kpi-value">{value ?? '—'}</p>
-      {note && <p className="pulse-kpi-note">{note}</p>}
-      {sparkValues && (
-        <div className="pulse-kpi-spark-wrap">
-          <Sparkline values={sparkValues} color={sparkColor ?? '#f47421'} />
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Card({ title, tip, children, onExport, className = '' }) {
-  return (
-    <div className={`pulse-card ${className}`}>
-      <div className="pulse-card-header">
-        <h2 className="pulse-card-title">
-          {title}
-          {tip && <InfoTip label={title} text={tip} />}
-        </h2>
-        {onExport && (
-          <button className="pulse-export-btn" onClick={onExport}>
-            <svg width="11" height="11" viewBox="0 0 11 11" fill="none">
-              <path d="M5.5 1v6M3.5 5l2 2 2-2M1 8.5v.5a1 1 0 001 1h7a1 1 0 001-1v-.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            CSV
-          </button>
-        )}
-      </div>
-      {children}
-    </div>
-  );
-}
-
 function InsightBanner({ insights }) {
   const [open, setOpen] = useState(true);
   if (!insights?.length || !open) return null;
@@ -356,7 +150,7 @@ function InsightBanner({ insights }) {
   );
 }
 
-function generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls, costPerServing) {
+function generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls, finance) {
   const insights = [];
 
   // Waste leads, because it is the only line here attached to a dollar figure.
@@ -364,10 +158,10 @@ function generateInsights(overview, engagement, topItems, dietary, waste, dayOfW
     const worst = waste.items[0];
     insights.push(
       `"${worst.name}" is the most-left dish: students finished ${Math.round(worst.avgEaten * 100)}% ` +
-      `of what they took, leaving about ${worst.wastedServings} servings (about ${dollars(worst.wastedServings * costPerServing)} in food cost).`
+      `of what they took, leaving about ${worst.wastedServings} servings (about ${dollars(dishDollars(worst, finance))} in food cost).`
     );
     if (waste.eatenPct != null && waste.eatenPct < 80) {
-      insights.push(`Students ate ${waste.eatenPct}% of what they served themselves. Roughly ${waste.wastedServings.toLocaleString()} servings went uneaten, about ${dollars(waste.wastedServings * costPerServing)} in food cost.`);
+      insights.push(`Students ate ${waste.eatenPct}% of what they served themselves. Roughly ${waste.wastedServings.toLocaleString()} servings went uneaten, about ${dollars(totalDollars(waste.allItems ?? waste.items, finance))} in food cost.`);
     }
   }
 
@@ -678,7 +472,11 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
   const [showInvite, setShowInvite]   = useState(false);
   const [suggestions, setSuggestions] = useState([]);
   const [ratings, setRatings]         = useState(null);
-  const [costPerServing, setCostPerServing] = useCostPerServing(university);
+  const [finance, saveFinance, resetFinance] = useFinanceSettings(university);
+  const [showCosts, setShowCosts]     = useState(false);
+  // Summary is for leadership and opens first. Operations is the dining
+  // team's working view: every card that was here before.
+  const [view, setView]               = useState('summary');
 
   useEffect(() => { getPulseRatings(university).then(setRatings); }, [university]);
 
@@ -696,23 +494,23 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
     });
   }, [university, days]);
 
-  const { engagement, mealSplit, topItems, waste, dayOfWeek, halls } = analytics ?? {};
+  const { engagement, mealSplit, topItems, waste, prevWaste, dayOfWeek, halls } = analytics ?? {};
 
   const insights = (!loading && overview)
-    ? generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls, costPerServing)
+    ? generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls, finance)
     : [];
 
   const mealsSparkValues  = engagement?.map(d => d.meals);
   const usersSparkValues  = engagement?.map(d => d.users);
   const totalMeals        = mealSplit?.reduce((s, d) => s + d.value, 0) ?? 0;
   const universityLabel   = university.charAt(0).toUpperCase() + university.slice(1);
-  const exportData        = { university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, costPerServing };
+  const exportData        = { university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, finance };
   const topMax            = topItems?.[0]?.count ?? 1;
   const wasteMax          = waste?.items?.[0]?.wastedServings || 1;
   // Measured plates only. Scaling to the whole campus would need a response
   // rate assumption, and this figure is meant to be defensible as stated.
-  const costLeft          = waste?.wastedServings != null ? waste.wastedServings * costPerServing : null;
-  const costPerSemester   = costLeft != null ? (costLeft / days) * 7 * SEMESTER_WEEKS : null;
+  const costLeft          = waste ? totalDollars(waste.allItems ?? waste.items, finance) : null;
+  const costPerSemester   = costLeft != null ? toSemester(costLeft, days) : null;
 
   // Share of registered students who confirmed at least one meal this period.
   // A raw active count means nothing without the denominator next to it.
@@ -730,6 +528,18 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
             <img src="/bentopulse.png" alt="Bento Pulse" className="pulse-header-logo" />
             <span className="pulse-university-badge">{universityLabel}</span>
           </div>
+          <nav className="pulse-view-tabs" aria-label="Dashboard view">
+            {[['summary', 'Summary'], ['operations', 'Operations']].map(([id, label]) => (
+              <button
+                key={id}
+                className={`pulse-view-tab${view === id ? ' active' : ''}`}
+                aria-current={view === id ? 'page' : undefined}
+                onClick={() => setView(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
           <div className="pulse-header-right">
             <span className="pulse-asof">as of {asOfLabel()}</span>
             <div className="pulse-range-tabs">
@@ -760,6 +570,15 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
       </header>
 
       {showInvite && <InviteModal defaultUniversity={university} onClose={() => setShowInvite(false)} />}
+      {showCosts && (
+        <CostSettings
+          settings={finance}
+          items={waste?.allItems ?? []}
+          onSave={next => { saveFinance(next); setShowCosts(false); }}
+          onReset={resetFinance}
+          onClose={() => setShowCosts(false)}
+        />
+      )}
 
       <main className="pulse-main">
         {loading ? (
@@ -775,6 +594,20 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                 for demonstration and are not real students.
               </div>
             )}
+
+            {view === 'summary' ? (
+              <PulseSummary
+                days={days}
+                overview={overview}
+                waste={waste}
+                prevWaste={prevWaste}
+                halls={halls}
+                ratings={ratings}
+                suggestions={suggestions}
+                finance={finance}
+                onEditCosts={() => setShowCosts(true)}
+              />
+            ) : (<>
 
             {/* ── KPI row ──
                 Ordered for a dining director, not for us: what was served, who
@@ -979,7 +812,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                   'Avg Eaten': `${Math.round(r.avgEaten * 100)}%`,
                   'Servings Left': r.wastedServings,
                   'Calories Left': r.wastedCalories,
-                  'Est. Cost Left': (r.wastedServings * costPerServing).toFixed(2),
+                  'Est. Cost Left': dishDollars(r, finance).toFixed(2),
                 }))
               )}
             >
@@ -1001,26 +834,9 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                         <span className="pulse-waste-cost-label">per {SEMESTER_WEEKS}-week semester at this pace</span>
                       </div>
                     </div>
-                    <label className="pulse-waste-cost-input">
-                      <span>
-                        Cost per serving
-                        <InfoTip
-                          label="Cost per serving"
-                          text="Your average food cost for one standard portion. Bento does not see your invoices, so every dollar figure here is servings left times this number. Set it to match your own costs. It is saved in this browser."
-                        />
-                      </span>
-                      <span className="pulse-waste-cost-field">
-                        $
-                        <input
-                          type="number"
-                          min="0.05"
-                          step="0.05"
-                          value={costPerServing}
-                          onChange={e => setCostPerServing(Number(e.target.value))}
-                          aria-label="Food cost per serving in dollars"
-                        />
-                      </span>
-                    </label>
+                    <button type="button" className="pulse-link-btn" onClick={() => setShowCosts(true)}>
+                      Edit cost assumptions
+                    </button>
                   </div>
                   <div className="pulse-items-head pulse-waste-head">
                     <span>#</span>
@@ -1043,7 +859,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                       Cost
                       <InfoTip
                         label="Cost"
-                        text="Servings left times your cost per serving. An estimate, not an invoice figure."
+                        text="Servings left times the food cost for the dish's category. An estimate, not an invoice figure."
                       />
                     </span>
                   </div>
@@ -1066,7 +882,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                       >
                         {item.wastedServings}
                       </span>
-                      <span className="pulse-waste-dollars">{dollars(item.wastedServings * costPerServing)}</span>
+                      <span className="pulse-waste-dollars">{dollars(dishDollars(item, finance))}</span>
                     </div>
                   ))}
                 </>
@@ -1222,6 +1038,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
             {/* Asking is the other half of listening. Suggestions are what
                 students volunteer; this is what dining services wants to know. */}
             <SurveysCard university={university} />
+            </>)}
           </>
         )}
       </main>

@@ -1,0 +1,358 @@
+/* ── View switch (header) ────────────────────────────────────────────────────*/
+
+.pulse-view-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: auto;
+  margin-left: 1rem;
+}
+
+.pulse-view-tab {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #94a3b8;
+  padding: 0.4rem 0.6rem;
+  cursor: pointer;
+}
+
+.pulse-view-tab:hover { color: #475569; }
+
+.pulse-view-tab.active {
+  color: #1a2b3c;
+  border-bottom-color: #f47421;
+}
+
+.pulse-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #c2410c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ── Summary ─────────────────────────────────────────────────────────────────*/
+
+.pulse-sum {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pulse-sum-empty p {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin: 0.5rem 0 0;
+}
+
+.pulse-sum-fine {
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* Actions */
+
+.pulse-sum-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.85rem;
+}
+
+.pulse-sum-action {
+  border: 1px solid #e8e3dd;
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  background: #fffdfb;
+}
+
+.pulse-sum-action-top {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pulse-sum-rank {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1a2b3c;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pulse-sum-verdict {
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9a3412;
+  background: #ffedd5;
+  border-radius: 4px;
+  padding: 0.12rem 0.4rem;
+}
+
+.pulse-sum-dish {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin: 0.2rem 0 0;
+  color: #1a2b3c;
+}
+
+.pulse-sum-detail {
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #475569;
+  margin: 0;
+  flex: 1;
+}
+
+.pulse-sum-action-money {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.pulse-sum-action-value {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #1a2b3c;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.pulse-sum-action-label {
+  font-size: 0.66rem;
+  color: #64748b;
+}
+
+.pulse-sum-action-measured {
+  font-size: 0.66rem;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* Halls */
+
+.pulse-sum-halls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.pulse-sum-hall-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  margin-bottom: 0.3rem;
+}
+
+.pulse-sum-hall-name { font-weight: 600; }
+
+.pulse-sum-hall-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-sum-hall-share {
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.pulse-sum-bar-track {
+  height: 10px;
+  border-radius: 5px;
+  background: #f4efe9;
+  overflow: hidden;
+}
+
+.pulse-sum-bar {
+  height: 100%;
+  border-radius: 5px;
+  background: #f47421;
+}
+
+/* Sustainability and voice */
+
+.pulse-sum-eco {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.pulse-sum-eco-value {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: #1a2b3c;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.pulse-sum-eco-label {
+  display: block;
+  font-size: 0.66rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+.pulse-sum-out-of {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.pulse-sum-voice {
+  display: grid;
+  grid-template-columns: 0.8fr 1fr 1.6fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.pulse-sum-voice-item p {
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: #1a2b3c;
+  margin: 0.35rem 0 0;
+}
+
+.pulse-sum-voice-tag {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+
+.pulse-sum-votes {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+/* Coverage strip */
+
+.pulse-sum-coverage {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.8rem 1.1rem;
+  border: 1px dashed #d6cfc6;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+.pulse-sum-coverage strong { color: #1a2b3c; }
+.pulse-sum-coverage .pulse-link-btn { margin-left: auto; }
+
+/* ── Cost settings modal ─────────────────────────────────────────────────────*/
+
+.pulse-costs { max-width: 560px; }
+
+.pulse-costs-group {
+  border: 1px solid #e8e3dd;
+  border-radius: 10px;
+  padding: 0.75rem 1rem 0.5rem;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.pulse-costs-group legend {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #64748b;
+  padding: 0 0.3rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.pulse-costs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.78rem;
+  color: #1a2b3c;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #f4efe9;
+}
+
+.pulse-costs-row:last-child { border-bottom: none; }
+
+.pulse-costs-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-weight: 700;
+}
+
+.pulse-costs-row input,
+.pulse-costs-row select {
+  font-family: inherit;
+  font-size: 0.78rem;
+  color: #1a2b3c;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid #d6cfc6;
+  border-radius: 7px;
+  background: white;
+}
+
+.pulse-costs-row input { width: 6rem; font-variant-numeric: tabular-nums; }
+.pulse-costs-row select { max-width: 13rem; }
+
+.pulse-costs-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pulse-costs-actions .pulse-invite-btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Narrow screens ──────────────────────────────────────────────────────────*/
+
+@media (max-width: 860px) {
+  .pulse-sum-actions,
+  .pulse-sum-voice { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  /* The view switch drops to its own row under the brand and buttons, so
+     the header never runs past the screen. */
+  .pulse-header .pulse-header-inner { flex-wrap: wrap; height: auto; padding-top: 0.6rem; row-gap: 0; column-gap: 0.5rem; }
+  .pulse-header .pulse-header-logo { height: 26px; }
+  .pulse-header .pulse-header-right { margin-left: auto; gap: 0.4rem; }
+  .pulse-view-tabs { order: 3; width: 100%; margin: 0.2rem 0 0; }
+  .pulse-view-tab { flex: 1; padding: 0.55rem 0.4rem; }
+  .pulse-sum-eco { grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem; }
+  .pulse-sum-eco-value { font-size: 1.1rem; }
+  .pulse-sum-coverage .pulse-link-btn { margin-left: 0; }
+}

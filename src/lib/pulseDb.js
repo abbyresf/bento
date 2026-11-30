@@ -131,7 +131,17 @@ function generateMockDietary() {
 // Waste. The scale factor keeps every window internally consistent with the
 // meal counts above, so a demo viewer who divides one number by another gets an
 // answer that makes sense.
-function generateMockWaste(days) {
+// Mock waste split across halls in proportion to each hall's meals and how
+// much it leaves (see generateMockHalls), so the per-hall dollars agree with
+// the hall card's eaten percentages.
+const MOCK_HALL_WASTE = (() => {
+  const w = { Usdan: 0.44 * 0.28, Sherman: 0.39 * 0.19, Kosher: 0.17 * 0.15 };
+  const total = Object.values(w).reduce((a, b) => a + b, 0);
+  return Object.fromEntries(Object.entries(w).map(([h, v]) => [h, v / total]));
+})();
+
+// `drift` scales the waste only, for the prior-period comparison.
+function generateMockWaste(days, drift = 1) {
   const scale = ({ 7: 0.26, 30: 1, 90: 3.6 }[days] ?? 1) * MOCK_SCALE;
   const rows = [
     // name,                      takes, servings, avgEaten, kcal per serving
@@ -150,12 +160,13 @@ function generateMockWaste(days) {
   const items = rows.map(([name, takes, servings, avgEaten, kcal]) => {
     const t = Math.round(takes * scale);
     const s = Math.round(servings * scale);
-    const wastedServings = s * (1 - avgEaten);
+    const eaten = 1 - (1 - avgEaten) * drift;
+    const wastedServings = s * (1 - eaten);
     return {
       name,
       takes: t,
       servings: s,
-      avgEaten,
+      avgEaten: eaten,
       wastedServings: Math.round(wastedServings * 10) / 10,
       wastedCalories: Math.round(wastedServings * kcal),
     };
@@ -174,6 +185,11 @@ function generateMockWaste(days) {
     wastedServings: Math.round(wasted),
     wastedCalories: items.reduce((s, i) => s + i.wastedCalories, 0),
     items,
+    allItems: items,
+    hallItems: Object.fromEntries(Object.entries(MOCK_HALL_WASTE).map(([hall, share]) => [
+      hall,
+      Object.fromEntries(items.map(i => [i.name, i.wastedServings * share])),
+    ])),
   };
 }
 
@@ -218,7 +234,8 @@ function generateMockRatings() {
     { name: 'Steamed White Rice',       avg: 2.9, count: k(46) },
     { name: 'Quinoa Pilaf',             avg: 3.1, count: k(17) },
   ];
-  return { top, bottom, minCount: MIN_RATINGS };
+  const ranked = [...top, ...bottom];
+  return { top, bottom, minCount: MIN_RATINGS, ...ratingSummary(ranked) };
 }
 
 function generateMockSuggestions() {
@@ -448,7 +465,7 @@ export async function getPulseOverview(university, days = 30) {
  * waste, day-of-week and per-hall views would have made it seven round trips
  * over identical data. One fetch, then pure functions over the result.
  *
- * Returns { engagement, mealSplit, topItems, waste, dayOfWeek, halls }.
+ * Returns { engagement, mealSplit, topItems, waste, prevWaste, dayOfWeek, halls }.
  */
 export async function getMealAnalytics(university, days = 30) {
   if (isMockMode()) {
@@ -457,25 +474,34 @@ export async function getMealAnalytics(university, days = 30) {
       mealSplit:  generateMockMealSplit(days),
       topItems:   generateMockTopItems(days),
       waste:      generateMockWaste(days),
+      // Waste slightly lower last period: a demo should not imply Bento
+      // already cut it.
+      prevWaste:  generateMockWaste(days, 0.96),
       dayOfWeek:  generateMockDayOfWeek(days),
       halls:      generateMockHalls(days),
     };
   }
 
+  // Two windows in one read: the current one, and the one before it for the
+  // change figures on the Summary.
   const periodStart = new Date(Date.now() - days * 86400000).toISOString();
+  const prevStart   = new Date(Date.now() - 2 * days * 86400000).toISOString();
   const userIds = await getUserIdsForUniversity(university);
   const { data } = await supabase
     .from('meal_history')
     .select('confirmed_at, user_id, meal_type, dining_hall, items')
-    .gte('confirmed_at', periodStart)
+    .gte('confirmed_at', prevStart)
     .in('user_id', userIds);
 
-  const rows = data ?? [];
+  const all = data ?? [];
+  const rows = all.filter(r => r.confirmed_at >= periodStart);
+  const prevRows = all.filter(r => r.confirmed_at < periodStart);
   return {
     engagement: buildEngagement(rows),
     mealSplit:  buildMealSplit(rows),
     topItems:   buildTopItems(rows),
     waste:      buildWaste(rows),
+    prevWaste:  buildWaste(prevRows),
     dayOfWeek:  buildDayOfWeek(rows, days),
     halls:      buildHalls(rows),
   };
@@ -542,6 +568,7 @@ function buildTopItems(rows) {
  */
 function buildWaste(rows) {
   const byName = {};
+  const hallItems = {};   // hall -> dish -> servings left, for per-hall dollars
   let servingsTaken = 0, servingsWasted = 0, caloriesWasted = 0, platesMeasured = 0;
 
   for (const row of rows) {
@@ -565,6 +592,9 @@ function buildWaste(rows) {
       e.wastedServings += wasted;
       e.wastedCalories += wasted * kcal;
 
+      const hall = (hallItems[row.dining_hall ?? 'Unattributed'] ??= {});
+      hall[item.name] = (hall[item.name] ?? 0) + wasted;
+
       servingsTaken  += s;
       servingsWasted += wasted;
       caloriesWasted += wasted * kcal;
@@ -572,7 +602,7 @@ function buildWaste(rows) {
     if (measuredOnThisPlate) platesMeasured += 1;
   }
 
-  const items = Object.values(byName)
+  const allItems = Object.values(byName)
     .map(e => ({
       name: e.name,
       takes: e.takes,
@@ -581,8 +611,10 @@ function buildWaste(rows) {
       wastedServings: Math.round(e.wastedServings * 10) / 10,
       wastedCalories: Math.round(e.wastedCalories),
     }))
-    .sort((a, b) => b.wastedServings - a.wastedServings)
-    .slice(0, 12);
+    .sort((a, b) => b.wastedServings - a.wastedServings);
+  // The card lists twelve. Dollar totals need every dish, because each one is
+  // priced by its own category.
+  const items = allItems.slice(0, 12);
 
   return {
     platesMeasured,
@@ -593,6 +625,8 @@ function buildWaste(rows) {
     wastedServings: Math.round(servingsWasted),
     wastedCalories: Math.round(caloriesWasted),
     items,
+    allItems,
+    hallItems,
   };
 }
 
@@ -664,6 +698,18 @@ function buildHalls(rows) {
  * is withheld and counted, so the card can say how much it is not showing
  * rather than silently dropping it.
  */
+// Every dish over the rating floor by name, plus one rating-weighted average
+// for the Summary. Weighted, so forty ratings count forty times one.
+function ratingSummary(ranked) {
+  const count = ranked.reduce((n, r) => n + r.count, 0);
+  return {
+    byName: Object.fromEntries(ranked.map(r => [r.name, r])),
+    overall: count > 0
+      ? { avg: ranked.reduce((s, r) => s + r.avg * r.count, 0) / count, count, dishes: ranked.length }
+      : null,
+  };
+}
+
 export async function getPulseRatings(university) {
   if (isMockMode()) return generateMockRatings();
 
@@ -694,6 +740,7 @@ export async function getPulseRatings(university) {
     bottom: ranked.slice(Math.max(ranked.length - 5, mid)).reverse(),
     withheld: all.length - ranked.length,
     minCount: MIN_RATINGS,
+    ...ratingSummary(ranked),
   };
 }
 
