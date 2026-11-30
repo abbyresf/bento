@@ -37,6 +37,13 @@ export default function PulseSetPassword({ onSubmit, onDone }) {
       <div className="pulse-login-card">
         <img src="/bentopulse.png" alt="Bento Pulse" className="pulse-login-logo" />
 
+        {!done && (
+          <div className="pulse-login-head">
+            <h1>Set a new password</h1>
+            <p>At least 8 characters. You will sign in with it from now on.</p>
+          </div>
+        )}
+
         {done ? (
           <div className="pulse-login-sent">
             <p className="pulse-login-sent-title">Password updated</p>

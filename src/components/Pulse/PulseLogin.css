@@ -1,137 +1,179 @@
+/*
+ * Pulse sign-in, password reset and set-password screens.
+ * Same system as the dashboard (PulseTheme.css): neutral greys, Geist, black
+ * primary button, nothing under 13px.
+ */
+
 .pulse-login {
   min-height: 100vh;
-  background: #faf7f4;
+  background: #fafafa;
+  color: #171717;
+  font-family: 'Geist', -apple-system, 'Inter', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 24px;
 }
 
 .pulse-login-card {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 2.75rem 2.25rem;
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  border-radius: 12px;
+  padding: 40px;
   width: 100%;
-  max-width: 420px;
-  box-shadow: 0 1px 4px rgba(36, 59, 85, 0.06), 0 4px 24px rgba(36, 59, 85, 0.05);
+  max-width: 400px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
-/* Logo. No pill, no tint, no border: the PNG is transparent and belongs
-   directly on the card. */
+/* The PNG is transparent and sits directly on the card. */
 .pulse-login-logo {
   display: block;
-  height: 30px;
+  height: 28px;
   width: auto;
-  margin: 0 0 2rem;
+  margin: 0 0 32px;
+}
+
+.pulse-login-head { margin: 0 0 28px; }
+
+.pulse-login-head h1 {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.pulse-login-head p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #5c5c5c;
+  margin: 6px 0 0;
 }
 
 .pulse-login-form {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 18px;
 }
 
 .pulse-login-field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 8px;
 }
 
 .pulse-login-field label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 14px;
+  font-weight: 500;
+  color: #171717;
 }
 
 .pulse-login-field input {
-  background: #faf7f4;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 0.7rem 0.9rem;
-  font-size: 1rem;
-  color: #243b55;
+  height: 40px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #171717;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.pulse-login-field input::placeholder {
-  color: #cbd5e1;
-}
+.pulse-login-field input::placeholder { color: #a3a3a3; }
+
+.pulse-login-field input:hover { border-color: #cfcfcf; }
 
 .pulse-login-field input:focus {
-  border-color: #f47421;
-  box-shadow: 0 0 0 3px rgba(244, 116, 33, 0.08);
-  background: white;
+  border-color: #171717;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
 }
 
 .pulse-login-error {
-  font-size: 0.82rem;
-  color: #ef4444;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 10px 12px;
   margin: 0;
 }
 
 .pulse-login-btn {
-  background: #f47421;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 0.8rem;
-  font-size: 0.9rem;
-  font-weight: 700;
+  height: 40px;
+  background: #171717;
+  color: #ffffff;
+  border: 1px solid #171717;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s, box-shadow 0.15s;
-  margin-top: 0.4rem;
-  letter-spacing: 0.01em;
+  transition: background 0.15s;
+  margin-top: 6px;
 }
 
-.pulse-login-btn:hover:not(:disabled) {
-  background: #e06318;
-  box-shadow: 0 2px 8px rgba(244, 116, 33, 0.25);
-}
+.pulse-login-btn:hover:not(:disabled) { background: #383838; }
 
 .pulse-login-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-/* ── Password reset ─────────────────────────────────────────────────────────*/
+.pulse-login-btn:focus-visible,
+.pulse-login-linkbtn:focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 2px;
+}
+
+/* ── Secondary links and the "check your email" state ──────────────────────*/
 
 .pulse-login-linkbtn {
   background: none;
   border: none;
   font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #94a3b8;
+  font-size: 14px;
+  font-weight: 500;
+  color: #5c5c5c;
+  text-decoration: underline;
+  text-decoration-color: #d4d4d4;
+  text-underline-offset: 3px;
   cursor: pointer;
-  padding: 0.3rem;
+  padding: 4px;
   align-self: center;
 }
 
-.pulse-login-linkbtn:hover { color: #f47421; }
+.pulse-login-linkbtn:hover { color: #171717; text-decoration-color: #171717; }
 
-.pulse-login-sent { text-align: center; }
+.pulse-login-sent { text-align: left; }
 
 .pulse-login-sent-title {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #243b55;
-  margin: 0 0 0.4rem;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #171717;
+  margin: 0 0 8px;
 }
 
 .pulse-login-sent-body {
-  font-size: 0.84rem;
-  line-height: 1.5;
-  color: #64748b;
-  margin: 0 0 1.25rem;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5c5c5c;
+  margin: 0 0 20px;
 }
 
 .pulse-login-btn-link {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
-  text-align: center;
   box-sizing: border-box;
+}
+
+@media (max-width: 480px) {
+  .pulse-login { padding: 16px; align-items: flex-start; padding-top: 48px; }
+  .pulse-login-card { padding: 28px 24px; }
 }

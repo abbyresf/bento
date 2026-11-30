@@ -1,184 +1,209 @@
+/*
+ * Pulse invite acceptance. Same system as PulseLogin.css and the dashboard.
+ */
+
 .pulse-join {
   min-height: 100vh;
-  background: #faf7f4;
+  background: #fafafa;
+  color: #171717;
+  font-family: 'Geist', -apple-system, 'Inter', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem;
+  padding: 24px;
 }
 
 .pulse-join-card {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 2.75rem 2.25rem;
+  background: #ffffff;
+  border: 1px solid #eaeaea;
+  border-radius: 12px;
+  padding: 40px;
   width: 100%;
-  max-width: 400px;
-  box-shadow: 0 1px 4px rgba(36,59,85,0.06), 0 4px 24px rgba(36,59,85,0.05);
+  max-width: 420px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .pulse-join-logo {
-  height: 60px;
+  display: block;
+  height: 28px;
   width: auto;
   max-width: 100%;
-  margin-left: -5px;
-  margin-bottom: 1.5rem;
-  display: block;
+  margin: 0 0 32px;
 }
 
 .pulse-join-loading {
-  font-size: 0.85rem;
-  color: #94a3b8;
+  font-size: 14px;
+  color: #6b6b6b;
   margin: 0;
 }
 
+/* The page heading ("Set up your account"). Kept on the old class name. */
+.pulse-join-eyebrow {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #171717;
+  margin: 0 0 8px;
+}
+
 .pulse-join-sub {
-  font-size: 0.88rem;
-  color: #475569;
-  margin: 0 0 1.75rem;
-  line-height: 1.5;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5c5c5c;
+  margin: 0 0 28px;
 }
 
 .pulse-join-sub strong {
-  color: #243b55;
-  font-weight: 700;
+  color: #171717;
+  font-weight: 600;
   text-transform: capitalize;
 }
 
 .pulse-join-form {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 18px;
 }
 
 .pulse-join-field {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 8px;
 }
 
 .pulse-join-field label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #94a3b8;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
+  font-size: 14px;
+  font-weight: 500;
+  color: #171717;
 }
 
 .pulse-join-field input {
-  background: #faf7f4;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  padding: 0.7rem 0.9rem;
-  font-size: 1rem;
-  color: #243b55;
+  height: 40px;
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 15px;
+  color: #171717;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+.pulse-join-field input::placeholder { color: #a3a3a3; }
+
 .pulse-join-readonly {
-  color: #64748b !important;
+  background: #fafafa !important;
+  color: #5c5c5c !important;
   cursor: default;
 }
 
+.pulse-join-field input:not(.pulse-join-readonly):hover { border-color: #cfcfcf; }
+
 .pulse-join-field input:not(.pulse-join-readonly):focus {
-  border-color: #f47421;
-  box-shadow: 0 0 0 3px rgba(244,116,33,0.08);
-  background: white;
+  border-color: #171717;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
 }
 
+.pulse-join-hint {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b6b6b;
+  margin: 2px 0 0;
+}
+
+.pulse-join-hint strong { color: #171717; font-weight: 500; }
+
 .pulse-join-err {
-  font-size: 0.82rem;
-  color: #ef4444;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 10px 12px;
   margin: 0;
 }
 
 .pulse-join-btn {
-  background: #f47421;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  padding: 0.8rem;
-  font-size: 0.9rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s, box-shadow 0.15s;
-  margin-top: 0.4rem;
-  letter-spacing: 0.01em;
-  text-align: center;
-  display: block;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  background: #171717;
+  color: #ffffff;
+  border: 1px solid #171717;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
   text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+  margin-top: 6px;
 }
 
-.pulse-join-btn:hover:not(:disabled) {
-  background: #e06318;
-  box-shadow: 0 2px 8px rgba(244,116,33,0.25);
-}
+.pulse-join-btn:hover:not(:disabled) { background: #383838; }
 
 .pulse-join-btn:disabled {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
-.pulse-join-btn-link {
-  margin-top: 1rem;
+.pulse-join-btn:focus-visible,
+.pulse-join-linkbtn:focus-visible {
+  outline: 2px solid #171717;
+  outline-offset: 2px;
 }
 
-.pulse-join-error-state,
-.pulse-join-success {
-  margin-top: 0.5rem;
-}
+.pulse-join-btn-link { margin-top: 20px; }
 
 .pulse-join-error-title,
 .pulse-join-success-title {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #243b55;
-  margin: 0 0 0.4rem;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #171717;
+  margin: 0 0 8px;
 }
 
 .pulse-join-error-body,
 .pulse-join-success-body {
-  font-size: 0.85rem;
-  color: #64748b;
-  margin: 0 0 0.5rem;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5c5c5c;
+  margin: 0;
 }
 
 .pulse-join-alt {
-  font-size: 0.74rem;
-  line-height: 1.5;
-  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6b6b6b;
   text-align: center;
-  margin: 1rem 0 0;
+  margin: 20px 0 0;
 }
 
 .pulse-join-linkbtn {
   background: none;
   border: none;
   font-family: inherit;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: #f47421;
+  font-size: 14px;
+  font-weight: 500;
+  color: #171717;
+  text-decoration: underline;
+  text-decoration-color: #c4c4c4;
+  text-underline-offset: 3px;
   cursor: pointer;
   padding: 0;
-  text-decoration: underline;
 }
 
+.pulse-join-linkbtn:hover { text-decoration-color: #171717; }
 .pulse-join-linkbtn:disabled { opacity: 0.5; cursor: default; }
 
-.pulse-join-eyebrow {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  color: #f47421;
-  margin: 0 0 0.4rem;
+@media (max-width: 480px) {
+  .pulse-join { padding: 16px; align-items: flex-start; padding-top: 48px; }
+  .pulse-join-card { padding: 28px 24px; }
 }
-
-.pulse-join-hint {
-  font-size: 0.68rem;
-  color: #94a3b8;
-  margin: 0.3rem 0 0;
-}
-
-.pulse-join-hint strong { color: #64748b; font-weight: 600; }
