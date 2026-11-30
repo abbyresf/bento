@@ -105,9 +105,9 @@ export default function PulseJoin({ token }) {
 
         {invite && !done && (
           <>
-            <p className="pulse-join-eyebrow">
+            <h1 className="pulse-join-eyebrow">
               {invite.accountExists ? 'Accept invitation' : 'Set up your account'}
-            </p>
+            </h1>
             <p className="pulse-join-sub">
               You've been invited to manage dining analytics for{' '}
               <strong>{invite.university}</strong>.{' '}

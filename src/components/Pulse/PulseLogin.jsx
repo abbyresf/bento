@@ -65,6 +65,19 @@ export default function PulseLogin({ onAuth, denied }) {
             transparent PNG. The file was always transparent; the box was CSS. */}
         <img src="/bentopulse.png" alt="Bento Pulse" className="pulse-login-logo" />
 
+        {mode === 'signin' && (
+          <div className="pulse-login-head">
+            <h1>Sign in to Pulse</h1>
+            <p>Dining analytics for your campus team.</p>
+          </div>
+        )}
+        {mode === 'reset' && !resetSent && (
+          <div className="pulse-login-head">
+            <h1>Reset your password</h1>
+            <p>Enter your admin email and we will send a link to set a new one.</p>
+          </div>
+        )}
+
         {denied && (
           <p className="pulse-login-error">Your account doesn't have admin access.</p>
         )}

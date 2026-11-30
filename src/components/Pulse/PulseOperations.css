@@ -1,0 +1,260 @@
+/* ── Filters ─────────────────────────────────────────────────────────────────*/
+
+.pulse-ops-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: -0.3rem 0 0.9rem;
+}
+
+.pulse-ops-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: #fafafa;
+  border: 1px solid #eaeaea;
+  border-radius: 7px;
+  padding: 3px;
+}
+
+.pulse-ops-pill {
+  background: none;
+  border: none;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  color: #5c5c5c;
+  padding: 0.25rem 0.6rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pulse-ops-pill:hover { color: #171717; }
+
+.pulse-ops-pill.active {
+  background: white;
+  color: #171717;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Shared table bits ───────────────────────────────────────────────────────*/
+
+.pulse-ops-th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #6b6b6b;
+}
+
+.pulse-ops-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Dish decisions ──────────────────────────────────────────────────────────*/
+
+.pulse-ops-tr {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.4fr) 56px 64px 110px 48px 84px minmax(170px, 1.6fr);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #f2f2f2;
+  font-size: 14px;
+}
+
+.pulse-ops-tr.pulse-ops-th { padding-top: 0; }
+.pulse-ops-th > span:nth-child(2),
+.pulse-ops-th > span:nth-child(3),
+.pulse-ops-th > span:nth-child(5),
+.pulse-ops-th > span:nth-child(6) { text-align: right; }
+
+.pulse-ops-tr .pulse-ops-num small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b6b6b;
+}
+
+.pulse-ops-dish {
+  font-weight: 600;
+  color: #171717;
+}
+
+/* ── Rarely chosen ────────────────────────────────────────────────────────────*/
+
+.pulse-ops-rare-row {
+  display: grid;
+  grid-template-columns: 1fr 160px 100px;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #f2f2f2;
+  font-size: 14px;
+}
+
+.pulse-ops-rare-row:last-child { border-bottom: none; }
+
+.pulse-ops-rare-stat {
+  color: #5c5c5c;
+  font-size: 14px;
+  text-align: right;
+}
+
+.pulse-ops-rare-stat strong {
+  color: #171717;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pulse-ops-dish small,
+.pulse-ops-verdict-cell small,
+.pulse-ops-day small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6b6b6b;
+  margin-top: 0.1rem;
+}
+
+.pulse-ops-money { font-weight: 600; }
+
+.pulse-ops-eaten {
+  position: relative;
+  display: block;
+  height: 16px;
+  border-radius: 8px;
+  background: #f2f2f2;
+  overflow: hidden;
+}
+
+.pulse-ops-eaten-bar {
+  display: block;
+  height: 100%;
+  background: #77be3d;
+  border-radius: 8px;
+}
+
+.pulse-ops-eaten-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #171717;
+  text-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 3px rgba(255, 255, 255, 0.95);
+}
+
+.pulse-ops-verdict {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: 4px;
+  padding: 0.12rem 0.45rem;
+}
+
+.pulse-ops-verdict.cut  { background: #fee2e2; color: #b91c1c; }
+.pulse-ops-verdict.fix  { background: #ffedd5; color: #9a3412; }
+.pulse-ops-verdict.keep { background: #dcfce7; color: #166534; }
+.pulse-ops-verdict.thin { background: #f4f4f4; color: #5c5c5c; }
+
+.pulse-ops-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+  font-size: 13px;
+  color: #5c5c5c;
+}
+
+/* ── Forecast ────────────────────────────────────────────────────────────────*/
+
+.pulse-ops-fr {
+  display: grid;
+  grid-template-columns: 90px repeat(3, 1fr) 80px;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.pulse-ops-fr.pulse-ops-th > span:not(:first-child) { text-align: center; }
+.pulse-ops-fr.pulse-ops-th > span:last-child { text-align: right; }
+
+.pulse-ops-day { font-weight: 600; }
+
+/* Heat runs from cream to Bento orange. Text flips to white once the fill is
+   dark enough that navy would lose contrast. */
+.pulse-ops-heat {
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 0.55rem 0.3rem;
+  border-radius: 7px;
+  background: color-mix(in srgb, #f47421 calc(var(--heat) * 85%), #fafafa);
+  color: #171717;
+}
+
+.pulse-ops-total { font-weight: 600; }
+
+/* ── Traffic ─────────────────────────────────────────────────────────────────*/
+
+.pulse-ops-traffic { overflow-x: auto; margin-bottom: 0.6rem; }
+
+.pulse-ops-hr {
+  display: grid;
+  grid-template-columns: 80px repeat(15, minmax(22px, 1fr));
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 4px;
+  min-width: 520px;
+}
+
+.pulse-ops-hr.pulse-ops-th > span { text-align: center; }
+
+.pulse-ops-hall {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pulse-ops-tcell {
+  height: 30px;
+  border-radius: 5px;
+  background: color-mix(in srgb, #171717 calc(var(--heat) * 90%), #f2f2f2);
+}
+
+.pulse-ops-tcell.peak {
+  outline: 2px solid #f47421;
+  outline-offset: 1px;
+}
+
+/* ── Narrow screens ──────────────────────────────────────────────────────────*/
+
+@media (max-width: 860px) {
+  .pulse-ops-tr {
+    grid-template-columns: 1fr 52px 64px;
+    row-gap: 0.3rem;
+  }
+  /* On a phone each dish keeps name, cost and verdict. Served, eaten and
+     rating move into the verdict's reason line, which already states them. */
+  .pulse-ops-tr > :nth-child(2),
+  .pulse-ops-tr > :nth-child(3),
+  .pulse-ops-tr > :nth-child(4),
+  .pulse-ops-tr > :nth-child(5) { display: none; }
+  .pulse-ops-tr > :nth-child(7) { grid-column: 1 / -1; }
+  .pulse-ops-th > :nth-child(7) { display: none; }
+  .pulse-ops-tr > :nth-child(6) { grid-column: 2 / 4; }
+
+  .pulse-ops-rare-row { grid-template-columns: 1fr auto; }
+  .pulse-ops-rare-row > :nth-child(3) { grid-column: 1 / -1; text-align: left; }
+
+  .pulse-ops-fr { grid-template-columns: 56px repeat(3, 1fr) 52px; font-size: 14px; }
+}

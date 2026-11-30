@@ -28,6 +28,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { parse } from 'node-html-parser';
 import { parseBrandeisDoc } from '../src/services/brandeisParse.js';
+import { logMenu } from './_menuLog.js';
 
 // How long a cached copy counts as fresh, and how long it stays servable.
 //
@@ -58,6 +59,14 @@ const ALLOWED_SLUGS = new Set([
   'lower-usdan',
   'the-farm-table-at-sherman',
 ]);
+
+// The short hall names the app writes to meal_history.dining_hall (see
+// src/services/menuFetcher.js), so menu_log joins to students' plates.
+const HALL_BY_SLUG = {
+  'the-farm-table-at-sherman-2': 'Sherman',
+  'lower-usdan':                 'Usdan',
+  'the-farm-table-at-sherman':   'Kosher',
+};
 
 
 // Keep the cache to a couple of days. Nothing ever deleted from this table, so
@@ -153,9 +162,10 @@ export default async function handler(req, res) {
     const html = await upstream.text();
 
     // Parse here so neither the cache nor the client ever holds the raw page.
-    let payload;
+    let payload, parsed;
     try {
-      payload = JSON.stringify(parseBrandeisDoc(parse(html)));
+      parsed = parseBrandeisDoc(parse(html));
+      payload = JSON.stringify(parsed);
     } catch (err) {
       // A parse failure must not be cached, or one bad scrape poisons the menu
       // for everyone until it expires. Serve any stale copy instead.
@@ -179,6 +189,13 @@ export default async function handler(req, res) {
       if (cacheError) console.error('menu_cache write failed:', cacheError.message);
 
       await pruneOldCache(admin, 'brandeis');
+
+      // Pulse's record of what was served. Only on the hourly warm-menu-cache
+      // run (?bust=true), which scrapes every hall for today and tomorrow, so a
+      // student's request never waits on it. Bounded and never thrown.
+      if (bust && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+        await logMenu(admin, parsed, { university: 'brandeis', hall: HALL_BY_SLUG[slug], date: dateParam });
+      }
     }
 
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
