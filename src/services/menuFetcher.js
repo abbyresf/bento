@@ -395,6 +395,25 @@ export const BU_CONFIG = {
   parseLocationPage: buParseLocationPage,
 };
 
+// ── MIT config (Bon Appétit) ──────────────────────────────────────────────────
+
+// /api/bonappetit serves the same parsed JSON as /api/bu (see src/services/bonAppetitParse.js), so it is read
+// the same way. Off until it is turned on in data/universities.js and api/bonappetit.js. McCormick is left
+// out while it is closed for renovations (Dec 2026). It is the all-halal hall, so add it back when it reopens.
+export const MIT_CONFIG = {
+  locations: {
+    maseeh:    { id: 'maseeh',    slug: 'the-howard-dining-hall-at-maseeh', name: 'The Howard Dining Hall at Maseeh', shortName: 'Maseeh',     allItemsKosher: false },
+    baker:     { id: 'baker',     slug: 'baker',                            name: 'Baker Dining',                     shortName: 'Baker',      allItemsKosher: false },
+    newVassar: { id: 'newVassar', slug: 'new-vassar',                       name: 'New Vassar Dining',                shortName: 'New Vassar', allItemsKosher: false },
+    next:      { id: 'next',      slug: 'next',                             name: 'Next House Dining',                shortName: 'Next',       allItemsKosher: false },
+    simmons:   { id: 'simmons',   slug: 'simmons',                          name: 'Simmons Dining',                   shortName: 'Simmons',    allItemsKosher: false },
+  },
+  getDiningUrl(slug, dateStr) {
+    return `${API_BASE}/api/bonappetit?school=mit&slug=${slug}&date=${dateStr}`;
+  },
+  parseLocationPage: buParseLocationPage,
+};
+
 // ── University router ─────────────────────────────────────────────────────────
 
 // Locations a student can actually pick. Excludes any table that gets merged
@@ -418,6 +437,7 @@ export function getUniversityConfig(universityId) {
   switch (universityId) {
     case 'tufts':    return TUFTS_CONFIG;
     case 'bu':       return BU_CONFIG;
+    case 'mit':      return MIT_CONFIG;
     case 'brandeis':
     default:         return BRANDEIS_CONFIG;
   }

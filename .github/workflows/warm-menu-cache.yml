@@ -54,6 +54,11 @@ jobs:
           # gap between requests, so the halls are spaced 16 seconds apart.
           BU="warren marciano west granby"
 
+          # MIT (Bon Appétit). Built, not launched: fill in the halls to warm it, the same day MIT is turned on.
+          # Each page holds one date, so today and tomorrow are both requested.
+          # MIT="the-howard-dining-hall-at-maseeh baker new-vassar next simmons"
+          MIT=""
+
           slow=0
 
           # An explicit if, rather than `awk ... && slow=$((slow+1))`. Actions
@@ -81,6 +86,9 @@ jobs:
             done
             for SLUG in $TUFTS; do
               warm "$BASE/api/tufts?slug=$SLUG&date=$DATE" "$SLUG" "$DATE"
+            done
+            for SLUG in $MIT; do
+              warm "$BASE/api/bonappetit?school=mit&slug=$SLUG&date=$DATE" "mit/$SLUG" "$DATE"
             done
           done
 

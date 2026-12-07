@@ -23,6 +23,14 @@ const HALLS = [
     ['bu', 'West',     `/api/bu?slug=west`],
     ['bu', 'Granby',   `/api/bu?slug=granby`],
   ] : []),
+  // MIT, once it is switched on: PREFLIGHT_MIT=1 node scripts/preflight.mjs
+  ...(process.env.PREFLIGHT_MIT ? [
+    ['mit', 'Maseeh',     `/api/bonappetit?school=mit&slug=the-howard-dining-hall-at-maseeh`],
+    ['mit', 'Baker',      `/api/bonappetit?school=mit&slug=baker`],
+    ['mit', 'New Vassar', `/api/bonappetit?school=mit&slug=new-vassar`],
+    ['mit', 'Next',       `/api/bonappetit?school=mit&slug=next`],
+    ['mit', 'Simmons',    `/api/bonappetit?school=mit&slug=simmons`],
+  ] : []),
 ];
 
 // The client gives up on a location after 25s. Anything approaching that is a

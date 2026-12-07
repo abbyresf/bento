@@ -67,8 +67,16 @@ export const UNIVERSITIES = [
     name: 'Massachusetts Institute of Technology',
     abbreviation: 'MIT',
     location: 'Cambridge, MA',
+    // Built (Dec 2026), off until it is launched. The menu feed is Bon Appétit (mit.cafebonappetit.com), whose
+    // robots.txt allows it. To turn it on: set this true, set `live` for mit in api/bonappetit.js and MIT_LIVE in
+    // api/health.js, and fill in MIT in warm-menu-cache.yml. Migration 083 must be applied first.
     available: false,
-    aliases: ['mit', 'massachusetts', 'mass'],
+    aliases: ['mit', 'massachusetts institute of technology', 'massachusetts', 'mass', 'beavers'],
+    hasKosher: false,
+    labelHalal: true,
+    itemPrefix: 'mit_',
+    diningPartner: false,
+    diningTeamName: 'MIT Dining',
   },
   {
     id: 'wentworth',
@@ -95,6 +103,13 @@ export const UNIVERSITIES = [
     aliases: ['ucb', 'berkeley', 'cal', 'uc berkeley'],
   },
 ];
+
+// The school a menu item belongs to, from its id prefix (bu_, tu_, mit_...). Brandeis ids carry no fixed prefix,
+// so anything unmatched is Brandeis, as it always was.
+export function universityOfItem(itemId = '') {
+  const match = UNIVERSITIES.find((u) => u.itemPrefix && u.id !== 'brandeis' && String(itemId ?? '').startsWith(u.itemPrefix));
+  return match?.id ?? 'brandeis';
+}
 
 // A made-up campus for design work and App Store screenshots, so no real school is on show. It exists only in a
 // build made with VITE_UI_MOCK=true. Marker: BENTO_UI_MOCK_ACTIVE
