@@ -132,8 +132,17 @@ export const UNIVERSITIES = [
     name: 'UC Berkeley',
     abbreviation: 'UCB',
     location: 'Berkeley, CA',
+    // Built (Dec 2026), off until it is launched. Cal Dining's daily XML files (dining.berkeley.edu), whose
+    // robots.txt is empty. The first school outside the Eastern time zone. To turn it on: set this true,
+    // BERKELEY_LIVE in api/berkeley.js and api/health.js, and fill in BERKELEY in warm-menu-cache.yml.
+    // Migration 085 must be applied first.
     available: false,
-    aliases: ['ucb', 'berkeley', 'cal', 'uc berkeley'],
+    aliases: ['ucb', 'berkeley', 'cal', 'uc berkeley', 'university of california berkeley', 'golden bears'],
+    hasKosher: true,
+    labelHalal: true,
+    itemPrefix: 'ucb_',
+    diningPartner: false,
+    diningTeamName: 'Cal Dining',
   },
 ];
 

@@ -437,6 +437,24 @@ export const STONEHILL_CONFIG = {
   parseLocationPage: buParseLocationPage,
 };
 
+// ── UC Berkeley config ────────────────────────────────────────────────────────
+
+// /api/berkeley serves the same parsed JSON as /api/bu (see src/services/berkeleyParse.js). The four residential
+// dining commons. Café 3 has a kosher station, but not every dish there is kosher, so allItemsKosher stays off
+// and dishes carry Cal Dining's own kosher label.
+export const BERKELEY_CONFIG = {
+  locations: {
+    cafe3:      { id: 'cafe3',      slug: 'cafe-3',     name: 'Café 3',                       shortName: 'Café 3',     allItemsKosher: false },
+    crossroads: { id: 'crossroads', slug: 'crossroads', name: 'Crossroads',                   shortName: 'Crossroads', allItemsKosher: false },
+    clarkKerr:  { id: 'clarkKerr',  slug: 'clark-kerr', name: 'Clark Kerr Campus',            shortName: 'Clark Kerr', allItemsKosher: false },
+    foothill:   { id: 'foothill',   slug: 'foothill',   name: 'Foothill',                     shortName: 'Foothill',   allItemsKosher: false },
+  },
+  getDiningUrl(slug, dateStr) {
+    return `${API_BASE}/api/berkeley?slug=${slug}&date=${dateStr}`;
+  },
+  parseLocationPage: buParseLocationPage,
+};
+
 // ── University router ─────────────────────────────────────────────────────────
 
 // Locations a student can actually pick. Excludes any table that gets merged
@@ -463,6 +481,7 @@ export function getUniversityConfig(universityId) {
     case 'mit':      return MIT_CONFIG;
     case 'emerson':  return EMERSON_CONFIG;
     case 'stonehill': return STONEHILL_CONFIG;
+    case 'uc-berkeley': return BERKELEY_CONFIG;
     case 'brandeis':
     default:         return BRANDEIS_CONFIG;
   }

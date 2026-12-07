@@ -33,6 +33,13 @@ const HALLS = [
   ] : []),
   ...(process.env.PREFLIGHT_EMERSON ? [['emerson', 'Dining Center', `/api/bonappetit?school=emerson&slug=dining-center`]] : []),
   ...(process.env.PREFLIGHT_STONEHILL ? [['stonehill', 'Commons', `/api/bonappetit?school=stonehill&slug=commons`]] : []),
+  // UC Berkeley: dates here are Eastern, so late evening Eastern this asks for Berkeley's tomorrow. Fine for a check.
+  ...(process.env.PREFLIGHT_BERKELEY ? [
+    ['uc-berkeley', 'Café 3',     `/api/berkeley?slug=cafe-3`],
+    ['uc-berkeley', 'Crossroads', `/api/berkeley?slug=crossroads`],
+    ['uc-berkeley', 'Clark Kerr', `/api/berkeley?slug=clark-kerr`],
+    ['uc-berkeley', 'Foothill',   `/api/berkeley?slug=foothill`],
+  ] : []),
 ];
 
 // The client gives up on a location after 25s. Anything approaching that is a

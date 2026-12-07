@@ -45,6 +45,16 @@ const EMERSON_LIVE = false;
 const STONEHILL_LOCATIONS = [{ slug: 'commons', name: 'The Commons' }];
 const STONEHILL_LIVE = false;
 
+// UC Berkeley (migration 085). Checked from menu_cache too. Its day is Pacific, see todayPT below.
+const BERKELEY_LOCATIONS = [
+  { slug: 'cafe-3',     name: 'Café 3' },
+  { slug: 'crossroads', name: 'Crossroads' },
+  { slug: 'clark-kerr', name: 'Clark Kerr' },
+  { slug: 'foothill',   name: 'Foothill' },
+];
+const BERKELEY_LIVE = false;
+const todayPT = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner'];
 
 function getSupabaseAdmin() {
@@ -185,21 +195,22 @@ export default async function handler(req, res) {
 
   // Tufts is paused (13 Oct 2026, see data/universities.js), so its feed is not checked.
   const TUFTS_PAUSED = true;
-  const [brandeisResults, tuftsResults, buResults, mitResults, emersonResults, stonehillResults] = await Promise.all([
+  const [brandeisResults, tuftsResults, buResults, mitResults, emersonResults, stonehillResults, berkeleyResults] = await Promise.all([
     Promise.all(BRANDEIS_LOCATIONS.map(l => checkBrandeis(l.slug, l.name, dateStr))),
     TUFTS_PAUSED ? Promise.resolve([]) : Promise.all(TUFTS_LOCATIONS.map(l => checkTufts(l.slug, l.name, dateStr))),
     BU_LIVE ? Promise.all(BU_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'bu', l.slug, l.name, dateStr))) : Promise.resolve([]),
     MIT_LIVE ? Promise.all(MIT_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'mit', l.slug, l.name, dateStr))) : Promise.resolve([]),
     EMERSON_LIVE ? Promise.all(EMERSON_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'emerson', l.slug, l.name, dateStr))) : Promise.resolve([]),
     STONEHILL_LIVE ? Promise.all(STONEHILL_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'stonehill', l.slug, l.name, dateStr))) : Promise.resolve([]),
+    BERKELEY_LIVE ? Promise.all(BERKELEY_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'uc-berkeley', l.slug, l.name, todayPT()))) : Promise.resolve([]),
   ]);
 
-  const results = [...brandeisResults, ...tuftsResults, ...buResults, ...mitResults, ...emersonResults, ...stonehillResults];
+  const results = [...brandeisResults, ...tuftsResults, ...buResults, ...mitResults, ...emersonResults, ...stonehillResults, ...berkeleyResults];
 
   // A single dark hall is normal. Every hall at one school going dark on the
   // same day is far more likely to be a broken parser than a closed campus,
   // so escalate that case even though each location looked merely closed.
-  for (const university of ['brandeis', 'tufts', 'bu', 'mit', 'emerson', 'stonehill']) {
+  for (const university of ['brandeis', 'tufts', 'bu', 'mit', 'emerson', 'stonehill', 'uc-berkeley']) {
     const forUni = results.filter(r => r.university === university);
     if (forUni.length && forUni.every(r => r.status === 'closed')) {
       forUni.forEach(r => {
