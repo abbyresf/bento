@@ -31,6 +31,8 @@ const HALLS = [
     ['mit', 'Next',       `/api/bonappetit?school=mit&slug=next`],
     ['mit', 'Simmons',    `/api/bonappetit?school=mit&slug=simmons`],
   ] : []),
+  ...(process.env.PREFLIGHT_EMERSON ? [['emerson', 'Dining Center', `/api/bonappetit?school=emerson&slug=dining-center`]] : []),
+  ...(process.env.PREFLIGHT_STONEHILL ? [['stonehill', 'Commons', `/api/bonappetit?school=stonehill&slug=commons`]] : []),
 ];
 
 // The client gives up on a location after 25s. Anything approaching that is a

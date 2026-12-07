@@ -414,6 +414,29 @@ export const MIT_CONFIG = {
   parseLocationPage: buParseLocationPage,
 };
 
+// ── Emerson and Stonehill configs (Bon Appétit) ───────────────────────────────
+
+// One full dining hall each. Both are off, see api/bonappetit.js for why.
+export const EMERSON_CONFIG = {
+  locations: {
+    diningCenter: { id: 'diningCenter', slug: 'dining-center', name: 'Emerson Dining Center', shortName: 'Dining Center', allItemsKosher: false },
+  },
+  getDiningUrl(slug, dateStr) {
+    return `${API_BASE}/api/bonappetit?school=emerson&slug=${slug}&date=${dateStr}`;
+  },
+  parseLocationPage: buParseLocationPage,
+};
+
+export const STONEHILL_CONFIG = {
+  locations: {
+    commons: { id: 'commons', slug: 'commons', name: 'The Commons', shortName: 'Commons', allItemsKosher: false },
+  },
+  getDiningUrl(slug, dateStr) {
+    return `${API_BASE}/api/bonappetit?school=stonehill&slug=${slug}&date=${dateStr}`;
+  },
+  parseLocationPage: buParseLocationPage,
+};
+
 // ── University router ─────────────────────────────────────────────────────────
 
 // Locations a student can actually pick. Excludes any table that gets merged
@@ -438,6 +461,8 @@ export function getUniversityConfig(universityId) {
     case 'tufts':    return TUFTS_CONFIG;
     case 'bu':       return BU_CONFIG;
     case 'mit':      return MIT_CONFIG;
+    case 'emerson':  return EMERSON_CONFIG;
+    case 'stonehill': return STONEHILL_CONFIG;
     case 'brandeis':
     default:         return BRANDEIS_CONFIG;
   }

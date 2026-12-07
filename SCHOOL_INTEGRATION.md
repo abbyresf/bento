@@ -24,7 +24,7 @@ Before writing any code, answer every question here. Many downstream decisions d
 - [ ] What are the school's typical meal period times (breakfast/lunch/dinner windows)?
 - [ ] What is the school's academic calendar? When do menus go offline (summer, winter break)?
 - [ ] What item ID prefix will you use to namespace this school's items?
-  - Existing: `bh_` = Brandeis, `tu_` = Tufts, `bu_` = BU, `ru_` = Rutgers, `mit_` = MIT. Pick a new 2–4 letter prefix. Never reuse one.
+  - Existing: `bh_` = Brandeis, `tu_` = Tufts, `bu_` = BU, `ru_` = Rutgers, `mit_` = MIT, `em_` = Emerson, `sh_` = Stonehill. Pick a new 2–4 letter prefix. Never reuse one.
 - [ ] Has a dining admin contact been established? Do they know Bento exists?
 
 ---

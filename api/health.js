@@ -39,6 +39,12 @@ const MIT_LOCATIONS = [
 ];
 const MIT_LIVE = false;
 
+// Emerson and Stonehill (Bon Appétit, migration 084), the same way. Stonehill needs its dining team's yes first.
+const EMERSON_LOCATIONS = [{ slug: 'dining-center', name: 'Dining Center' }];
+const EMERSON_LIVE = false;
+const STONEHILL_LOCATIONS = [{ slug: 'commons', name: 'The Commons' }];
+const STONEHILL_LIVE = false;
+
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner'];
 
 function getSupabaseAdmin() {
@@ -179,19 +185,21 @@ export default async function handler(req, res) {
 
   // Tufts is paused (13 Oct 2026, see data/universities.js), so its feed is not checked.
   const TUFTS_PAUSED = true;
-  const [brandeisResults, tuftsResults, buResults, mitResults] = await Promise.all([
+  const [brandeisResults, tuftsResults, buResults, mitResults, emersonResults, stonehillResults] = await Promise.all([
     Promise.all(BRANDEIS_LOCATIONS.map(l => checkBrandeis(l.slug, l.name, dateStr))),
     TUFTS_PAUSED ? Promise.resolve([]) : Promise.all(TUFTS_LOCATIONS.map(l => checkTufts(l.slug, l.name, dateStr))),
     BU_LIVE ? Promise.all(BU_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'bu', l.slug, l.name, dateStr))) : Promise.resolve([]),
     MIT_LIVE ? Promise.all(MIT_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'mit', l.slug, l.name, dateStr))) : Promise.resolve([]),
+    EMERSON_LIVE ? Promise.all(EMERSON_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'emerson', l.slug, l.name, dateStr))) : Promise.resolve([]),
+    STONEHILL_LIVE ? Promise.all(STONEHILL_LOCATIONS.map(l => checkCached(getSupabaseAdmin(), 'stonehill', l.slug, l.name, dateStr))) : Promise.resolve([]),
   ]);
 
-  const results = [...brandeisResults, ...tuftsResults, ...buResults, ...mitResults];
+  const results = [...brandeisResults, ...tuftsResults, ...buResults, ...mitResults, ...emersonResults, ...stonehillResults];
 
   // A single dark hall is normal. Every hall at one school going dark on the
   // same day is far more likely to be a broken parser than a closed campus,
   // so escalate that case even though each location looked merely closed.
-  for (const university of ['brandeis', 'tufts', 'bu', 'mit']) {
+  for (const university of ['brandeis', 'tufts', 'bu', 'mit', 'emerson', 'stonehill']) {
     const forUni = results.filter(r => r.university === university);
     if (forUni.length && forUni.every(r => r.status === 'closed')) {
       forUni.forEach(r => {

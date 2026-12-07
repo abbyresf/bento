@@ -58,6 +58,10 @@ jobs:
           # Each page holds one date, so today and tomorrow are both requested.
           # MIT="the-howard-dining-hall-at-maseeh baker new-vassar next simmons"
           MIT=""
+          # Emerson and Stonehill (Bon Appétit), the same way. Stonehill waits on its dining team's yes.
+          # EMERSON="dining-center"   STONEHILL="commons"
+          EMERSON=""
+          STONEHILL=""
 
           slow=0
 
@@ -89,6 +93,12 @@ jobs:
             done
             for SLUG in $MIT; do
               warm "$BASE/api/bonappetit?school=mit&slug=$SLUG&date=$DATE" "mit/$SLUG" "$DATE"
+            done
+            for SLUG in $EMERSON; do
+              warm "$BASE/api/bonappetit?school=emerson&slug=$SLUG&date=$DATE" "emerson/$SLUG" "$DATE"
+            done
+            for SLUG in $STONEHILL; do
+              warm "$BASE/api/bonappetit?school=stonehill&slug=$SLUG&date=$DATE" "stonehill/$SLUG" "$DATE"
             done
           done
 

@@ -79,6 +79,39 @@ export const UNIVERSITIES = [
     diningTeamName: 'MIT Dining',
   },
   {
+    id: 'emerson',
+    name: 'Emerson College',
+    abbreviation: 'Emerson',
+    location: 'Boston, MA',
+    // Built (Dec 2026), off until it is launched. Bon Appétit (emerson.cafebonappetit.com), robots.txt allows it.
+    // Many Dining Center specials publish no nutrition and are left out, so the menu is thinner than MIT's.
+    // To turn it on: set this true, `live` for emerson in api/bonappetit.js, EMERSON_LIVE in api/health.js,
+    // and fill in EMERSON in warm-menu-cache.yml. Migration 084 must be applied first.
+    available: false,
+    aliases: ['emerson', 'emerson college', 'lions'],
+    hasKosher: false,
+    labelHalal: true,
+    itemPrefix: 'em_',
+    diningPartner: false,
+    diningTeamName: 'Emerson Dining',
+  },
+  {
+    id: 'stonehill',
+    name: 'Stonehill College',
+    abbreviation: 'Stonehill',
+    location: 'Easton, MA',
+    // Built (Dec 2026), off until Stonehill Dining agrees to Bento showing its menu. The feed
+    // (stonehill.cafebonappetit.com) disallows every crawler in robots.txt, the same as Tufts and Rutgers.
+    // To turn it on: the same four switches as Emerson, with STONEHILL in the workflow. Migration 084 first.
+    available: false,
+    aliases: ['stonehill', 'stonehill college', 'skyhawks', 'easton'],
+    hasKosher: false,
+    labelHalal: false,
+    itemPrefix: 'sh_',
+    diningPartner: false,
+    diningTeamName: 'Stonehill Dining',
+  },
+  {
     id: 'wentworth',
     name: 'Wentworth Institute of Technology',
     abbreviation: 'WIT',

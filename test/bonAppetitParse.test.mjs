@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
-  parseBonAppetitPage, readBamco, bonAppetitMealPeriod, bonAppetitStationKind, bonAppetitHours, titleCase,
+  parseBonAppetitPage, readBamco, bonAppetitMealPeriod, bonAppetitStationKind, bonAppetitHours, titleCase, buildBonAppetitItem,
 } from '../src/services/bonAppetitParse.js';
 import { passesHardRestrictions } from '../src/utils/mealOptimizer.js';
-import { getUniversityConfig, MIT_CONFIG } from '../src/services/menuFetcher.js';
+import { getUniversityConfig, MIT_CONFIG, EMERSON_CONFIG, STONEHILL_CONFIG } from '../src/services/menuFetcher.js';
 import { UNIVERSITIES, universityOfItem } from '../src/data/universities.js';
 import handler, { BON_APPETIT_SCHOOLS } from '../api/bonappetit.js';
 
@@ -158,4 +158,81 @@ test('ratings are filed under the school the dish came from', () => {
   assert.equal(universityOfItem('tu_pasta'), 'tufts');
   assert.equal(universityOfItem('lower-usdan-123'), 'brandeis');
   assert.equal(universityOfItem(undefined), 'brandeis');
+});
+
+// ── Emerson and Stonehill ─────────────────────────────────────────────────────
+
+// Cut-down copies of the real pages for 8 Dec 2026. Emerson has a Light Lunch daypart and whole pizzas listed
+// in slices. Stonehill uses Bon Appétit's branded station names.
+const emerson = fs.readFileSync(new URL('./fixtures/emerson-dining-center-2026-12-08.html', import.meta.url), 'utf8');
+const stonehill = fs.readFileSync(new URL('./fixtures/stonehill-commons-2026-12-08.html', import.meta.url), 'utf8');
+const em = parseBonAppetitPage(emerson, { prefix: 'em_' });
+const sh = parseBonAppetitPage(stonehill, { prefix: 'sh_' });
+
+test('a whole pizza listed in slices is read as one slice', () => {
+  const pizza = em.meals.dinner.find((d) => d.name === 'Cheese Pizza');
+  assert.equal(pizza.id, 'em_cheese_pizza');
+  assert.equal(pizza.nutrition.calories, Math.round(2380 / 8));
+  assert.equal(pizza.serving.label, '1 slice');
+  assert.equal(em.meals.dinner.filter((d) => d.name === 'Cheese Pizza').length, 1, 'the copy with no nutrition is dropped');
+  assert.equal(em.meals.dinner.find((d) => d.name === 'Garlic Knots').nutrition.calories, 170, 'a single item is not divided');
+  assert.equal(em.meals.dinner.find((d) => d.name === 'Cheese Pizza').station, 'pizza');
+});
+
+test('a dish with no ingredients and no allergen labels is kept from every allergy', () => {
+  const pizza = em.meals.dinner.find((d) => d.name === 'Sausage Pizza');
+  assert.equal(pizza.allergensUnverified, true);
+  for (const key of ['milk', 'eggs', 'wheat', 'soy', 'fish', 'shellfish', 'treeNuts', 'peanuts', 'sesame']) {
+    assert.equal(passesHardRestrictions(pizza, { [key]: true }), false, key);
+  }
+  assert.equal(passesHardRestrictions(pizza, {}), true, 'a student with no allergy still sees it');
+  // Diet labels alone do not count: the stew says gluten-free and halal, but nothing about milk or soy.
+  assert.equal(em.meals.lunch.find((d) => /curry stew/i.test(d.name)).allergensUnverified, true);
+  // An allergen label does count, even with no ingredient list.
+  const labeled = buildBonAppetitItem({ label: 'cheese pizza', ingredients: '', cor_icon: { 258: 'Milk', 257: 'Wheat/Gluten' }, nutrition_details: { calories: { value: '300' } } }, { prefix: 'em_', stationLabel: 'Wood & Stone', mealPeriod: 'dinner' });
+  assert.equal(labeled.allergensUnverified, undefined);
+  assert.deepEqual(labeled.allergens.sort(), ['milk', 'wheat']);
+  // So does an ingredient list with no allergen label.
+  const fruit = buildBonAppetitItem({ label: 'fruit salad', ingredients: 'cantaloupe, grapes', cor_icon: { 4: 'Vegan' }, nutrition_details: { calories: { value: '50' } } }, { prefix: 'em_', stationLabel: 'salad bar', mealPeriod: 'lunch' });
+  assert.deepEqual(fruit.allergens, []);
+});
+
+test("Emerson's gluten-free label and halal tag carry over, Light Lunch is skipped", () => {
+  const stew = em.meals.lunch.find((d) => /curry stew/i.test(d.name));
+  assert.deepEqual(stew.tags.sort(), ['glutenFree', 'halal']);
+  assert.equal(stew.station, 'allgood');
+  assert.ok(!Object.values(em.meals).flat().some((d) => d.name === 'Steamed White Rice'), 'only on Light Lunch');
+  assert.deepEqual(em.hours.lunch, { start: 11.5, end: 14.5 });
+});
+
+test("Stonehill's branded stations map to the planner's kinds", () => {
+  const kind = (name) => Object.values(sh.meals).flat().find((d) => d.name === name).station;
+  assert.equal(kind('Blueberry Muffin Oatmeal'), 'soup');
+  assert.equal(kind('Cheerios'), 'breakfast');
+  assert.equal(kind('Cilantro Rice'), 'allgood');
+  assert.equal(kind('Chicken Ceasar Wrap'), 'deli');
+  assert.equal(kind('Lettuce'), 'salad');
+  assert.equal(kind('Ultimate Grilled Cheese'), 'grill');
+  assert.equal(kind('Chocolate Ice Cream'), 'bakery');
+  assert.ok(!Object.values(sh.meals).flat().some((d) => d.name === 'Hot Sauce'), 'condiments');
+  assert.equal(bonAppetitStationKind('Blend & Fuel'), 'beverage');
+  assert.equal(bonAppetitStationKind('Wood & Stone'), 'pizza');
+});
+
+test('Emerson and Stonehill are wired in and switched off', async () => {
+  for (const [id, config, prefix, slug] of [['emerson', EMERSON_CONFIG, 'em_', 'dining-center'], ['stonehill', STONEHILL_CONFIG, 'sh_', 'commons']]) {
+    const u = UNIVERSITIES.find((x) => x.id === id);
+    assert.equal(u.available, false, id);
+    assert.equal(u.itemPrefix, prefix);
+    assert.equal(BON_APPETIT_SCHOOLS[id].prefix, prefix);
+    assert.equal(BON_APPETIT_SCHOOLS[id].live, false);
+    assert.equal(getUniversityConfig(id), config);
+    assert.deepEqual(Object.values(config.locations).map((l) => l.slug), [slug]);
+    assert.ok(BON_APPETIT_SCHOOLS[id].slugs.has(slug));
+    assert.match(config.getDiningUrl(slug, '2026-12-08'), new RegExp(`/api/bonappetit\\?school=${id}&slug=${slug}&date=2026-12-08$`));
+    assert.equal(universityOfItem(`${prefix}cheese_pizza`), id);
+  }
+  // Every school's prefix is its own.
+  const prefixes = UNIVERSITIES.map((u) => u.itemPrefix).filter(Boolean);
+  assert.equal(new Set(prefixes).size, prefixes.length);
 });
