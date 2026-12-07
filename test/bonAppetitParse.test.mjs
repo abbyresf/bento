@@ -143,10 +143,10 @@ test('MIT is wired in and switched on', async () => {
   assert.match(MIT_CONFIG.getDiningUrl('baker', '2026-12-08'), /\/api\/bonappetit\?school=mit&slug=baker&date=2026-12-08$/);
   assert.equal(MIT_CONFIG.parseLocationPage(JSON.stringify(parse(maseeh))).isOpen, true);
 
-  // A school that is off (Stonehill) is refused before anything is fetched.
+  // An unknown school is refused before anything is fetched.
   let status = null;
   const res = { status(s) { status = s; return this; }, json() { return this; }, setHeader() {}, send() { return this; } };
-  await handler({ url: '/api/bonappetit?school=stonehill&slug=commons&date=2026-12-08' }, res);
+  await handler({ url: '/api/bonappetit?school=harvard&slug=commons&date=2026-12-08' }, res);
   assert.equal(status, 404);
   await handler({ url: '/api/bonappetit?school=__proto__&slug=baker' }, res);
   assert.equal(status, 404);
@@ -219,8 +219,8 @@ test("Stonehill's branded stations map to the planner's kinds", () => {
   assert.equal(bonAppetitStationKind('Wood & Stone'), 'pizza');
 });
 
-test('Emerson is on, Stonehill is wired in and off', async () => {
-  for (const [id, config, prefix, slug, on] of [['emerson', EMERSON_CONFIG, 'em_', 'dining-center', true], ['stonehill', STONEHILL_CONFIG, 'sh_', 'commons', false]]) {
+test('Emerson and Stonehill are wired in and switched on', async () => {
+  for (const [id, config, prefix, slug, on] of [['emerson', EMERSON_CONFIG, 'em_', 'dining-center', true], ['stonehill', STONEHILL_CONFIG, 'sh_', 'commons', true]]) {
     const u = UNIVERSITIES.find((x) => x.id === id);
     assert.equal(u.available, on, id);
     assert.equal(u.itemPrefix, prefix);

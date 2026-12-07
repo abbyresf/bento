@@ -56,10 +56,9 @@ jobs:
 
           # MIT (Bon Appétit). Each page holds one date, so today and tomorrow are both requested.
           MIT="the-howard-dining-hall-at-maseeh baker new-vassar next simmons"
-          # Emerson and Stonehill (Bon Appétit), the same way. Stonehill waits on its dining team's yes.
-          # STONEHILL="commons"
+          # Emerson and Stonehill (Bon Appétit), the same way.
           EMERSON="dining-center"
-          STONEHILL=""
+          STONEHILL="commons"
 
           # UC Berkeley. Its students' day is Pacific, so it gets its own pair of dates, three hours behind.
           BERKELEY="cafe-3 crossroads clark-kerr foothill"

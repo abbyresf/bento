@@ -98,10 +98,9 @@ export const UNIVERSITIES = [
     name: 'Stonehill College',
     abbreviation: 'Stonehill',
     location: 'Easton, MA',
-    // Built (Dec 2026), off until Stonehill Dining agrees to Bento showing its menu. The feed
-    // (stonehill.cafebonappetit.com) disallows every crawler in robots.txt, the same as Tufts and Rutgers.
-    // To turn it on: the same four switches as Emerson, with STONEHILL in the workflow. Migration 084 first.
-    available: false,
+    // Launched Dec 2026. The feed (stonehill.cafebonappetit.com) disallows every crawler in robots.txt,
+    // but its pages carry no noindex tag, so the block looks like a site default. Turned on by Abigail's call.
+    available: true,
     aliases: ['stonehill', 'stonehill college', 'skyhawks', 'easton'],
     hasKosher: false,
     labelHalal: false,

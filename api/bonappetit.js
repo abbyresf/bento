@@ -35,13 +35,13 @@ export const BON_APPETIT_SCHOOLS = {
     slugs: new Set(['dining-center']),
     live: true,
   },
-  // Stonehill: robots.txt disallows every crawler (`User-agent: *` / `Disallow: /`), the same as Tufts and
-  // Rutgers. Stays off until Stonehill Dining agrees to Bento showing its menu.
+  // Stonehill: robots.txt disallows every crawler (`User-agent: *` / `Disallow: /`), but its pages carry no
+  // noindex tag, so the block looks like a site default. Launched Dec 2026 on Abigail's call.
   stonehill: {
     host: 'stonehill.cafebonappetit.com',
     prefix: 'sh_',
     slugs: new Set(['commons']),
-    live: false,
+    live: true,
   },
 };
 

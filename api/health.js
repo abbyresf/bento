@@ -39,11 +39,11 @@ const MIT_LOCATIONS = [
 ];
 const MIT_LIVE = true;
 
-// Emerson and Stonehill (Bon Appétit, migration 084), the same way. Stonehill needs its dining team's yes first.
+// Emerson and Stonehill (Bon Appétit, migration 084), the same way.
 const EMERSON_LOCATIONS = [{ slug: 'dining-center', name: 'Dining Center' }];
 const EMERSON_LIVE = true;
 const STONEHILL_LOCATIONS = [{ slug: 'commons', name: 'The Commons' }];
-const STONEHILL_LIVE = false;
+const STONEHILL_LIVE = true;
 
 // UC Berkeley (migration 085). Checked from menu_cache too. Its day is Pacific, see todayPT below.
 const BERKELEY_LOCATIONS = [
