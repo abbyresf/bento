@@ -132,21 +132,21 @@ test('MIT allergens work with the restrictions filter', () => {
   }
 });
 
-test('MIT is wired in and switched off', async () => {
+test('MIT is wired in and switched on', async () => {
   const mit = UNIVERSITIES.find((u) => u.id === 'mit');
   assert.equal(mit.itemPrefix, 'mit_');
-  assert.equal(mit.available, false);
-  assert.equal(BON_APPETIT_SCHOOLS.mit.live, false);
+  assert.equal(mit.available, true);
+  assert.equal(BON_APPETIT_SCHOOLS.mit.live, true);
   assert.equal(getUniversityConfig('mit'), MIT_CONFIG);
   assert.ok(!('mccormick' in MIT_CONFIG.locations), 'McCormick is closed for renovations');
   for (const loc of Object.values(MIT_CONFIG.locations)) assert.ok(BON_APPETIT_SCHOOLS.mit.slugs.has(loc.slug), loc.slug);
   assert.match(MIT_CONFIG.getDiningUrl('baker', '2026-12-08'), /\/api\/bonappetit\?school=mit&slug=baker&date=2026-12-08$/);
   assert.equal(MIT_CONFIG.parseLocationPage(JSON.stringify(parse(maseeh))).isOpen, true);
 
-  // While it is off, the route refuses before it fetches anything.
+  // A school that is off (Stonehill) is refused before anything is fetched.
   let status = null;
   const res = { status(s) { status = s; return this; }, json() { return this; }, setHeader() {}, send() { return this; } };
-  await handler({ url: '/api/bonappetit?school=mit&slug=baker&date=2026-12-08' }, res);
+  await handler({ url: '/api/bonappetit?school=stonehill&slug=commons&date=2026-12-08' }, res);
   assert.equal(status, 404);
   await handler({ url: '/api/bonappetit?school=__proto__&slug=baker' }, res);
   assert.equal(status, 404);
@@ -219,13 +219,13 @@ test("Stonehill's branded stations map to the planner's kinds", () => {
   assert.equal(bonAppetitStationKind('Wood & Stone'), 'pizza');
 });
 
-test('Emerson and Stonehill are wired in and switched off', async () => {
-  for (const [id, config, prefix, slug] of [['emerson', EMERSON_CONFIG, 'em_', 'dining-center'], ['stonehill', STONEHILL_CONFIG, 'sh_', 'commons']]) {
+test('Emerson is on, Stonehill is wired in and off', async () => {
+  for (const [id, config, prefix, slug, on] of [['emerson', EMERSON_CONFIG, 'em_', 'dining-center', true], ['stonehill', STONEHILL_CONFIG, 'sh_', 'commons', false]]) {
     const u = UNIVERSITIES.find((x) => x.id === id);
-    assert.equal(u.available, false, id);
+    assert.equal(u.available, on, id);
     assert.equal(u.itemPrefix, prefix);
     assert.equal(BON_APPETIT_SCHOOLS[id].prefix, prefix);
-    assert.equal(BON_APPETIT_SCHOOLS[id].live, false);
+    assert.equal(BON_APPETIT_SCHOOLS[id].live, on, id);
     assert.equal(getUniversityConfig(id), config);
     assert.deepEqual(Object.values(config.locations).map((l) => l.slug), [slug]);
     assert.ok(BON_APPETIT_SCHOOLS[id].slugs.has(slug));

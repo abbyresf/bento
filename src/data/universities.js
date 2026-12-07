@@ -67,10 +67,9 @@ export const UNIVERSITIES = [
     name: 'Massachusetts Institute of Technology',
     abbreviation: 'MIT',
     location: 'Cambridge, MA',
-    // Built (Dec 2026), off until it is launched. The menu feed is Bon Appétit (mit.cafebonappetit.com), whose
-    // robots.txt allows it. To turn it on: set this true, set `live` for mit in api/bonappetit.js and MIT_LIVE in
-    // api/health.js, and fill in MIT in warm-menu-cache.yml. Migration 083 must be applied first.
-    available: false,
+    // Launched Dec 2026. The menu feed is Bon Appétit (mit.cafebonappetit.com), whose robots.txt allows it.
+    // Its switches: this, `live` for mit in api/bonappetit.js, MIT_LIVE in api/health.js, MIT in warm-menu-cache.yml.
+    available: true,
     aliases: ['mit', 'massachusetts institute of technology', 'massachusetts', 'mass', 'beavers'],
     hasKosher: false,
     labelHalal: true,
@@ -83,11 +82,10 @@ export const UNIVERSITIES = [
     name: 'Emerson College',
     abbreviation: 'Emerson',
     location: 'Boston, MA',
-    // Built (Dec 2026), off until it is launched. Bon Appétit (emerson.cafebonappetit.com), robots.txt allows it.
-    // Many Dining Center specials publish no nutrition and are left out, so the menu is thinner than MIT's.
-    // To turn it on: set this true, `live` for emerson in api/bonappetit.js, EMERSON_LIVE in api/health.js,
-    // and fill in EMERSON in warm-menu-cache.yml. Migration 084 must be applied first.
-    available: false,
+    // Launched Dec 2026. Bon Appétit (emerson.cafebonappetit.com), robots.txt allows it. Many Dining Center
+    // specials publish no nutrition and are left out, so the menu is thinner than MIT's. Its switches: this,
+    // `live` for emerson in api/bonappetit.js, EMERSON_LIVE in api/health.js, EMERSON in warm-menu-cache.yml.
+    available: true,
     aliases: ['emerson', 'emerson college', 'lions'],
     hasKosher: false,
     labelHalal: true,
@@ -132,11 +130,10 @@ export const UNIVERSITIES = [
     name: 'UC Berkeley',
     abbreviation: 'UCB',
     location: 'Berkeley, CA',
-    // Built (Dec 2026), off until it is launched. Cal Dining's daily XML files (dining.berkeley.edu), whose
-    // robots.txt is empty. The first school outside the Eastern time zone. To turn it on: set this true,
-    // BERKELEY_LIVE in api/berkeley.js and api/health.js, and fill in BERKELEY in warm-menu-cache.yml.
-    // Migration 085 must be applied first.
-    available: false,
+    // Launched Dec 2026. Cal Dining's daily XML files (dining.berkeley.edu), whose robots.txt is empty. The
+    // first school outside the Eastern time zone. Its switches: this, BERKELEY_LIVE in api/berkeley.js and
+    // api/health.js, BERKELEY in warm-menu-cache.yml.
+    available: true,
     aliases: ['ucb', 'berkeley', 'cal', 'uc berkeley', 'university of california berkeley', 'golden bears'],
     hasKosher: true,
     labelHalal: true,

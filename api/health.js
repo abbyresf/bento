@@ -37,11 +37,11 @@ const MIT_LOCATIONS = [
   { slug: 'next',                             name: 'Next' },
   { slug: 'simmons',                          name: 'Simmons' },
 ];
-const MIT_LIVE = false;
+const MIT_LIVE = true;
 
 // Emerson and Stonehill (Bon Appétit, migration 084), the same way. Stonehill needs its dining team's yes first.
 const EMERSON_LOCATIONS = [{ slug: 'dining-center', name: 'Dining Center' }];
-const EMERSON_LIVE = false;
+const EMERSON_LIVE = true;
 const STONEHILL_LOCATIONS = [{ slug: 'commons', name: 'The Commons' }];
 const STONEHILL_LIVE = false;
 
@@ -52,7 +52,7 @@ const BERKELEY_LOCATIONS = [
   { slug: 'clark-kerr', name: 'Clark Kerr' },
   { slug: 'foothill',   name: 'Foothill' },
 ];
-const BERKELEY_LIVE = false;
+const BERKELEY_LIVE = true;
 const todayPT = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 const MEAL_TYPES = ['breakfast', 'lunch', 'dinner'];

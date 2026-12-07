@@ -7,8 +7,8 @@
 // answers 404, served here as a closed day and never cached, since the file may still appear. Parsed JSON is
 // cached in menu_cache the same way as api/bu.js and api/bonappetit.js.
 //
-// robots.txt on dining.berkeley.edu is empty (Dec 2026). Off until `BERKELEY_LIVE` is true, together with
-// `available` in src/data/universities.js, BERKELEY_LIVE in api/health.js and the halls in warm-menu-cache.yml.
+// robots.txt on dining.berkeley.edu is empty (Dec 2026). Launched Dec 2026. `BERKELEY_LIVE` goes with `available`
+// in src/data/universities.js, BERKELEY_LIVE in api/health.js and the halls in warm-menu-cache.yml.
 
 import { createClient } from '@supabase/supabase-js';
 import { parseBerkeleyMenu } from '../src/services/berkeleyParse.js';
@@ -16,7 +16,7 @@ import { parseBerkeleyMenu } from '../src/services/berkeleyParse.js';
 const CACHE_FRESH_SECONDS = 6 * 3600;
 const CACHE_STALE_SECONDS = 36 * 3600;
 const UNIVERSITY = 'uc-berkeley';
-export const BERKELEY_LIVE = false;
+export const BERKELEY_LIVE = true;
 
 // Bento's hall slug to the name in Cal Dining's file names. The four residential dining commons only.
 export const BERKELEY_FILES = {

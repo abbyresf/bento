@@ -107,11 +107,11 @@ test('station kinds', () => {
   assert.equal(berkeleyStationKind('Kosher Station'), 'entree');
 });
 
-test('UC Berkeley is wired in and switched off', async () => {
+test('UC Berkeley is wired in and switched on', async () => {
   const ucb = UNIVERSITIES.find((u) => u.id === 'uc-berkeley');
-  assert.equal(ucb.available, false);
+  assert.equal(ucb.available, true);
   assert.equal(ucb.itemPrefix, 'ucb_');
-  assert.equal(BERKELEY_LIVE, false);
+  assert.equal(BERKELEY_LIVE, true);
   assert.equal(getUniversityConfig('uc-berkeley'), BERKELEY_CONFIG);
   for (const loc of Object.values(BERKELEY_CONFIG.locations)) assert.ok(Object.hasOwn(BERKELEY_FILES, loc.slug), loc.slug);
   assert.match(BERKELEY_CONFIG.getDiningUrl('cafe-3', '2026-12-08'), /\/api\/berkeley\?slug=cafe-3&date=2026-12-08$/);
@@ -120,6 +120,8 @@ test('UC Berkeley is wired in and switched off', async () => {
 
   let status = null;
   const res = { status(s) { status = s; return this; }, json() { return this; }, setHeader() {}, send() { return this; } };
-  await handler({ url: '/api/berkeley?slug=cafe-3&date=2026-12-08' }, res);
-  assert.equal(status, 404, 'refuses before fetching anything while off');
+  await handler({ url: '/api/berkeley?slug=dwinelle&date=2026-12-08' }, res);
+  assert.equal(status, 400, 'only the four dining commons');
+  await handler({ url: '/api/berkeley?slug=__proto__&date=2026-12-08' }, res);
+  assert.equal(status, 400);
 });

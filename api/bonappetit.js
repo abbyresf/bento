@@ -25,7 +25,7 @@ export const BON_APPETIT_SCHOOLS = {
     host: 'mit.cafebonappetit.com',
     prefix: 'mit_',
     slugs: new Set(['the-howard-dining-hall-at-maseeh', 'baker', 'new-vassar', 'next', 'simmons']),
-    live: false,
+    live: true,
   },
   // Emerson: robots.txt allows the menus. The Dining Center is the only hall that posts them, Cutler-Winn
   // Commons is grab-and-go with no menu. Many daily specials come with no nutrition and are left out.
@@ -33,7 +33,7 @@ export const BON_APPETIT_SCHOOLS = {
     host: 'emerson.cafebonappetit.com',
     prefix: 'em_',
     slugs: new Set(['dining-center']),
-    live: false,
+    live: true,
   },
   // Stonehill: robots.txt disallows every crawler (`User-agent: *` / `Disallow: /`), the same as Tufts and
   // Rutgers. Stays off until Stonehill Dining agrees to Bento showing its menu.
