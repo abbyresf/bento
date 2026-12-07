@@ -67,8 +67,46 @@ export const UNIVERSITIES = [
     name: 'Massachusetts Institute of Technology',
     abbreviation: 'MIT',
     location: 'Cambridge, MA',
-    available: false,
-    aliases: ['mit', 'massachusetts', 'mass'],
+    // Launched Dec 2026. The menu feed is Bon Appétit (mit.cafebonappetit.com), whose robots.txt allows it.
+    // Its switches: this, `live` for mit in api/bonappetit.js, MIT_LIVE in api/health.js, MIT in warm-menu-cache.yml.
+    available: true,
+    aliases: ['mit', 'massachusetts institute of technology', 'massachusetts', 'mass', 'beavers'],
+    hasKosher: false,
+    labelHalal: true,
+    itemPrefix: 'mit_',
+    diningPartner: false,
+    diningTeamName: 'MIT Dining',
+  },
+  {
+    id: 'emerson',
+    name: 'Emerson College',
+    abbreviation: 'Emerson',
+    location: 'Boston, MA',
+    // Launched Dec 2026. Bon Appétit (emerson.cafebonappetit.com), robots.txt allows it. Many Dining Center
+    // specials publish no nutrition and are left out, so the menu is thinner than MIT's. Its switches: this,
+    // `live` for emerson in api/bonappetit.js, EMERSON_LIVE in api/health.js, EMERSON in warm-menu-cache.yml.
+    available: true,
+    aliases: ['emerson', 'emerson college', 'lions'],
+    hasKosher: false,
+    labelHalal: true,
+    itemPrefix: 'em_',
+    diningPartner: false,
+    diningTeamName: 'Emerson Dining',
+  },
+  {
+    id: 'stonehill',
+    name: 'Stonehill College',
+    abbreviation: 'Stonehill',
+    location: 'Easton, MA',
+    // Launched Dec 2026. The feed (stonehill.cafebonappetit.com) disallows every crawler in robots.txt,
+    // but its pages carry no noindex tag, so the block looks like a site default. Turned on by Abigail's call.
+    available: true,
+    aliases: ['stonehill', 'stonehill college', 'skyhawks', 'easton'],
+    hasKosher: false,
+    labelHalal: false,
+    itemPrefix: 'sh_',
+    diningPartner: false,
+    diningTeamName: 'Stonehill Dining',
   },
   {
     id: 'wentworth',
@@ -91,10 +129,25 @@ export const UNIVERSITIES = [
     name: 'UC Berkeley',
     abbreviation: 'UCB',
     location: 'Berkeley, CA',
-    available: false,
-    aliases: ['ucb', 'berkeley', 'cal', 'uc berkeley'],
+    // Launched Dec 2026. Cal Dining's daily XML files (dining.berkeley.edu), whose robots.txt is empty. The
+    // first school outside the Eastern time zone. Its switches: this, BERKELEY_LIVE in api/berkeley.js and
+    // api/health.js, BERKELEY in warm-menu-cache.yml.
+    available: true,
+    aliases: ['ucb', 'berkeley', 'cal', 'uc berkeley', 'university of california berkeley', 'golden bears'],
+    hasKosher: true,
+    labelHalal: true,
+    itemPrefix: 'ucb_',
+    diningPartner: false,
+    diningTeamName: 'Cal Dining',
   },
 ];
+
+// The school a menu item belongs to, from its id prefix (bu_, tu_, mit_...). Brandeis ids carry no fixed prefix,
+// so anything unmatched is Brandeis, as it always was.
+export function universityOfItem(itemId = '') {
+  const match = UNIVERSITIES.find((u) => u.itemPrefix && u.id !== 'brandeis' && String(itemId ?? '').startsWith(u.itemPrefix));
+  return match?.id ?? 'brandeis';
+}
 
 // A made-up campus for design work and App Store screenshots, so no real school is on show. It exists only in a
 // build made with VITE_UI_MOCK=true. Marker: BENTO_UI_MOCK_ACTIVE

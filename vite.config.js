@@ -4,6 +4,34 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 // Dev-only middleware that replicates api/tufts.js for local testing.
 // In production, the Vercel serverless function handles /api/tufts.
+/* Runs the real serverless handlers for the newer schools under `vite` dev, so the app can be tried locally.
+   Without SUPABASE_SERVICE_ROLE_KEY they skip menu_cache and fetch the dining site directly. */
+function apiDevPlugin() {
+  const ROUTES = { '/api/bonappetit': './api/bonappetit.js', '/api/berkeley': './api/berkeley.js' };
+  return {
+    name: 'api-dev',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        const route = Object.keys(ROUTES).find((r) => req.url === r || req.url?.startsWith(`${r}?`));
+        if (!route) return next();
+        try {
+          const { default: handler } = await server.ssrLoadModule(ROUTES[route]);
+          const shim = {
+            status(code) { res.statusCode = code; return shim; },
+            setHeader(k, v) { res.setHeader(k, v); return shim; },
+            json(body) { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(body)); return shim; },
+            send(body) { res.end(body); return shim; },
+          };
+          await handler(req, shim);
+        } catch (err) {
+          res.statusCode = 500;
+          res.end(JSON.stringify({ error: err.message }));
+        }
+      });
+    },
+  };
+}
+
 function tuftsDevPlugin() {
   const ALLOWED = new Set(['carmichael-dining-hall', 'dewick-dining']);
   const MEALS   = ['breakfast', 'lunch', 'dinner'];
@@ -87,6 +115,7 @@ export default defineConfig(({ isSsrBuild, mode }) => ({
   plugins: [
     isSsrBuild && stubSupabaseForPrerender(),
     tuftsDevPlugin(),
+    apiDevPlugin(),
     react(),
     VitePWA({
       // `vite build --mode native` is what feeds the iOS shell. The service

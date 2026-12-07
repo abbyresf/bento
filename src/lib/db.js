@@ -8,6 +8,7 @@ import { clearWidget } from './widget';
 import { readQueue, removeEntry, updateEntry, bumpAttempts, isOfflineError } from './pendingConfirms';
 import { readRatingQueue, queueRating, dropQueuedRating, flushRatingQueue } from './pendingRatings';
 import { track, setPerson } from './analytics';
+import { universityOfItem } from '../data/universities';
 
 // ── Auth helpers ───────────────────────────────────────────────────────────
 
@@ -629,7 +630,7 @@ async function sendRating(id, item, rating, diningHall) {
     const { error } = await supabase.from('item_ratings').delete().eq('user_id', id).eq('item_id', item.id);
     return !error;
   }
-  const university = item.id?.startsWith('tu_') ? 'tufts' : item.id?.startsWith('bu_') ? 'bu' : 'brandeis';
+  const university = universityOfItem(item.id);
   const { error } = await supabase.from('item_ratings').upsert({
     user_id:     id,
     item_id:     item.id,

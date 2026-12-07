@@ -395,6 +395,66 @@ export const BU_CONFIG = {
   parseLocationPage: buParseLocationPage,
 };
 
+// ── MIT config (Bon Appétit) ──────────────────────────────────────────────────
+
+// /api/bonappetit serves the same parsed JSON as /api/bu (see src/services/bonAppetitParse.js), so it is read
+// the same way. Off until it is turned on in data/universities.js and api/bonappetit.js. McCormick is left
+// out while it is closed for renovations (Dec 2026). It is the all-halal hall, so add it back when it reopens.
+export const MIT_CONFIG = {
+  locations: {
+    maseeh:    { id: 'maseeh',    slug: 'the-howard-dining-hall-at-maseeh', name: 'The Howard Dining Hall at Maseeh', shortName: 'Maseeh',     allItemsKosher: false },
+    baker:     { id: 'baker',     slug: 'baker',                            name: 'Baker Dining',                     shortName: 'Baker',      allItemsKosher: false },
+    newVassar: { id: 'newVassar', slug: 'new-vassar',                       name: 'New Vassar Dining',                shortName: 'New Vassar', allItemsKosher: false },
+    next:      { id: 'next',      slug: 'next',                             name: 'Next House Dining',                shortName: 'Next',       allItemsKosher: false },
+    simmons:   { id: 'simmons',   slug: 'simmons',                          name: 'Simmons Dining',                   shortName: 'Simmons',    allItemsKosher: false },
+  },
+  getDiningUrl(slug, dateStr) {
+    return `${API_BASE}/api/bonappetit?school=mit&slug=${slug}&date=${dateStr}`;
+  },
+  parseLocationPage: buParseLocationPage,
+};
+
+// ── Emerson and Stonehill configs (Bon Appétit) ───────────────────────────────
+
+// One full dining hall each. Both are off, see api/bonappetit.js for why.
+export const EMERSON_CONFIG = {
+  locations: {
+    diningCenter: { id: 'diningCenter', slug: 'dining-center', name: 'Emerson Dining Center', shortName: 'Dining Center', allItemsKosher: false },
+  },
+  getDiningUrl(slug, dateStr) {
+    return `${API_BASE}/api/bonappetit?school=emerson&slug=${slug}&date=${dateStr}`;
+  },
+  parseLocationPage: buParseLocationPage,
+};
+
+export const STONEHILL_CONFIG = {
+  locations: {
+    commons: { id: 'commons', slug: 'commons', name: 'The Commons', shortName: 'Commons', allItemsKosher: false },
+  },
+  getDiningUrl(slug, dateStr) {
+    return `${API_BASE}/api/bonappetit?school=stonehill&slug=${slug}&date=${dateStr}`;
+  },
+  parseLocationPage: buParseLocationPage,
+};
+
+// ── UC Berkeley config ────────────────────────────────────────────────────────
+
+// /api/berkeley serves the same parsed JSON as /api/bu (see src/services/berkeleyParse.js). The four residential
+// dining commons. Café 3 has a kosher station, but not every dish there is kosher, so allItemsKosher stays off
+// and dishes carry Cal Dining's own kosher label.
+export const BERKELEY_CONFIG = {
+  locations: {
+    cafe3:      { id: 'cafe3',      slug: 'cafe-3',     name: 'Café 3',                       shortName: 'Café 3',     allItemsKosher: false },
+    crossroads: { id: 'crossroads', slug: 'crossroads', name: 'Crossroads',                   shortName: 'Crossroads', allItemsKosher: false },
+    clarkKerr:  { id: 'clarkKerr',  slug: 'clark-kerr', name: 'Clark Kerr Campus',            shortName: 'Clark Kerr', allItemsKosher: false },
+    foothill:   { id: 'foothill',   slug: 'foothill',   name: 'Foothill',                     shortName: 'Foothill',   allItemsKosher: false },
+  },
+  getDiningUrl(slug, dateStr) {
+    return `${API_BASE}/api/berkeley?slug=${slug}&date=${dateStr}`;
+  },
+  parseLocationPage: buParseLocationPage,
+};
+
 // ── University router ─────────────────────────────────────────────────────────
 
 // Locations a student can actually pick. Excludes any table that gets merged
@@ -418,6 +478,10 @@ export function getUniversityConfig(universityId) {
   switch (universityId) {
     case 'tufts':    return TUFTS_CONFIG;
     case 'bu':       return BU_CONFIG;
+    case 'mit':      return MIT_CONFIG;
+    case 'emerson':  return EMERSON_CONFIG;
+    case 'stonehill': return STONEHILL_CONFIG;
+    case 'uc-berkeley': return BERKELEY_CONFIG;
     case 'brandeis':
     default:         return BRANDEIS_CONFIG;
   }

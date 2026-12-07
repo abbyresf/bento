@@ -54,6 +54,17 @@ jobs:
           # gap between requests, so the halls are spaced 16 seconds apart.
           BU="warren marciano west granby"
 
+          # MIT (Bon Appétit). Each page holds one date, so today and tomorrow are both requested.
+          MIT="the-howard-dining-hall-at-maseeh baker new-vassar next simmons"
+          # Emerson and Stonehill (Bon Appétit), the same way.
+          EMERSON="dining-center"
+          STONEHILL="commons"
+
+          # UC Berkeley. Its students' day is Pacific, so it gets its own pair of dates, three hours behind.
+          BERKELEY="cafe-3 crossroads clark-kerr foothill"
+          TODAY_PT=$(TZ=America/Los_Angeles date +%F)
+          TOMORROW_PT=$(TZ=America/Los_Angeles date -d '+1 day' +%F)
+
           slow=0
 
           # An explicit if, rather than `awk ... && slow=$((slow+1))`. Actions
@@ -81,6 +92,21 @@ jobs:
             done
             for SLUG in $TUFTS; do
               warm "$BASE/api/tufts?slug=$SLUG&date=$DATE" "$SLUG" "$DATE"
+            done
+            for SLUG in $MIT; do
+              warm "$BASE/api/bonappetit?school=mit&slug=$SLUG&date=$DATE" "mit/$SLUG" "$DATE"
+            done
+            for SLUG in $EMERSON; do
+              warm "$BASE/api/bonappetit?school=emerson&slug=$SLUG&date=$DATE" "emerson/$SLUG" "$DATE"
+            done
+            for SLUG in $STONEHILL; do
+              warm "$BASE/api/bonappetit?school=stonehill&slug=$SLUG&date=$DATE" "stonehill/$SLUG" "$DATE"
+            done
+          done
+
+          for DATE in "$TODAY_PT" "$TOMORROW_PT"; do
+            for SLUG in $BERKELEY; do
+              warm "$BASE/api/berkeley?slug=$SLUG&date=$DATE" "berkeley/$SLUG" "$DATE"
             done
           done
 
