@@ -20,6 +20,52 @@ const TZ = (() => {
   catch { return 'America/New_York'; }
 })();
 
+// ── Date windows ─────────────────────────────────────────────────────────────
+//
+// Pulse shows either the last `days` days up to now, or a custom range the
+// admin picks. A custom range is { days, start, end, from, to }: start is
+// local midnight on the first day, end is local midnight after the last day
+// (exclusive), and from/to are the YYYY-MM-DD strings the picker holds.
+// Every query below takes the range as an optional last argument. Without
+// one it behaves as it always has.
+
+const DAY_MS = 86400000;
+export const MAX_RANGE_DAYS = 366;
+
+const ymdToLocal = ymd => {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(y, m - 1, d);
+};
+
+export function customRange(from, to) {
+  if (!from || !to) return null;
+  if (from > to) [from, to] = [to, from];
+  const start = ymdToLocal(from);
+  const endDay = ymdToLocal(to);
+  const end = new Date(endDay.getFullYear(), endDay.getMonth(), endDay.getDate() + 1);
+  // Rounded, because a range across a clock change is a day plus or minus an hour.
+  const days = Math.round((end - start) / DAY_MS);
+  if (days < 1 || days > MAX_RANGE_DAYS) return null;
+  return { days, start: start.getTime(), end: end.getTime(), from, to };
+}
+
+// Start, end and the start of the comparison window before it, in ms.
+function windowOf(days, range) {
+  const end = range?.end ?? Date.now();
+  const start = range?.start ?? end - days * DAY_MS;
+  return { start, end, prev: start - (end - start), last: end - 1 };
+}
+
+// The RPC arguments for a custom range. Empty for a preset, so a preset call
+// is the same call as before migration 086.
+const rangeArgs = range => (range?.start != null
+  ? { p_start: new Date(range.start).toISOString(), p_end: new Date(range.end).toISOString() }
+  : {});
+
+// Mock figures exist for 7, 30 and 90 days. A custom demo range borrows the
+// closest one.
+const mockDays = days => (days <= 14 ? 7 : days <= 55 ? 30 : 90);
+
 // A dish needs this many ratings before Pulse will rank it. Without a floor the
 // "highest rated" list is whatever one student gave five stars to once, which
 // is worse than showing nothing: it invites a menu decision based on a sample
@@ -572,10 +618,12 @@ export async function updatePulsePassword(newPassword) {
 
 // ── Data queries ──────────────────────────────────────────────────────────────
 
-export async function getPulseOverview(university, days = 30) {
-  if (isMockMode()) return generateMockOverview(days);
+export async function getPulseOverview(university, days = 30, range = null) {
+  if (isMockMode()) return generateMockOverview(mockDays(days));
 
-  const { data: o, error } = await supabase.rpc('pulse_overview', { p_university: university, p_days: days });
+  const { data: o, error } = await supabase.rpc('pulse_overview', {
+    p_university: university, p_days: days, ...rangeArgs(range),
+  });
   if (!error && o) {
     const pct = (a, b) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
     return {
@@ -592,9 +640,10 @@ export async function getPulseOverview(university, days = 30) {
   }
   if (error && !MISSING_FN(error)) console.error('pulse_overview failed, reading rows instead:', error.message);
 
-  const now = Date.now();
-  const periodStart   = new Date(now - days * 86400000).toISOString();
-  const prevPeriodStart = new Date(now - days * 2 * 86400000).toISOString();
+  const win = windowOf(days, range);
+  const periodStart     = new Date(win.start).toISOString();
+  const periodEnd       = new Date(win.end).toISOString();
+  const prevPeriodStart = new Date(win.prev).toISOString();
 
   const userIds = await getUserIdsForUniversity(university);
 
@@ -603,8 +652,8 @@ export async function getPulseOverview(university, days = 30) {
     // Home-screen installs. iOS delivers web push only to an installed app, so
     // this is the ceiling on how many students a notification can ever reach.
     profilesFor(university, 'id', { count: 'exact', head: true }, (q) => q.eq('is_installed', true)),
-    supabase.from('meal_history').select('user_id').gte('confirmed_at', periodStart).in('user_id', userIds),
-    supabase.from('meal_history').select('id', { count: 'exact', head: true }).gte('confirmed_at', periodStart).in('user_id', userIds),
+    supabase.from('meal_history').select('user_id').gte('confirmed_at', periodStart).lt('confirmed_at', periodEnd).in('user_id', userIds),
+    supabase.from('meal_history').select('id', { count: 'exact', head: true }).gte('confirmed_at', periodStart).lt('confirmed_at', periodEnd).in('user_id', userIds),
     supabase.from('meal_history').select('user_id').gte('confirmed_at', prevPeriodStart).lt('confirmed_at', periodStart).in('user_id', userIds),
     supabase.from('meal_history').select('id', { count: 'exact', head: true }).gte('confirmed_at', prevPeriodStart).lt('confirmed_at', periodStart).in('user_id', userIds),
   ]);
@@ -640,8 +689,9 @@ export async function getPulseOverview(university, days = 30) {
  *
  * Returns { engagement, mealSplit, topItems, waste, prevWaste, dayOfWeek, halls }.
  */
-export async function getMealAnalytics(university, days = 30) {
+export async function getMealAnalytics(university, days = 30, range = null) {
   if (isMockMode()) {
+    days = mockDays(days);
     return {
       engagement: generateMockEngagement(days),
       mealSplit:  generateMockMealSplit(days),
@@ -660,27 +710,34 @@ export async function getMealAnalytics(university, days = 30) {
   }
 
   const { data: server, error: rpcError } = await supabase.rpc('pulse_meal_analytics', {
-    p_university: university, p_days: days, p_tz: TZ,
+    p_university: university, p_days: days, p_tz: TZ, ...rangeArgs(range),
   });
-  if (!rpcError && server) return fromServer(server, days);
+  const win = windowOf(days, range);
+  if (!rpcError && server) return fromServer(server, days, win.last);
   if (rpcError && !MISSING_FN(rpcError)) console.error('pulse_meal_analytics failed, reading rows instead:', rpcError.message);
 
   // Fallback, before migration 082. Two windows in one read: the current
   // one, and the one before it for the change figures on the Summary.
-  const periodStart = new Date(Date.now() - days * 86400000).toISOString();
-  const prevStart   = new Date(Date.now() - 2 * days * 86400000).toISOString();
+  const periodStart = new Date(win.start).toISOString();
+  const periodEnd   = new Date(win.end).toISOString();
+  const prevStart   = new Date(win.prev).toISOString();
   const userIds = await getUserIdsForUniversity(university);
-  const since = localDate(new Date(Date.now() - days * 86400000).toISOString());
+  const since = localDate(periodStart);
+  const until = localDate(new Date(win.last).toISOString());
   const [{ data }, appearances] = await Promise.all([
     supabase
       .from('meal_history')
       .select('confirmed_at, meal_date, user_id, meal_type, dining_hall, items')
       .gte('confirmed_at', prevStart)
+      .lt('confirmed_at', periodEnd)
       .in('user_id', userIds),
     // Null until migration 081 is live and the menu log has data. Operations
     // shows its menu columns only when this is present.
     supabase.rpc('pulse_menu_appearances', { p_university: university, p_since: since })
-      .then(({ data: d, error }) => (error ? null : d)),
+      // The function reads up to today. Drop days after a custom range.
+      .then(({ data: d, error }) => (error ? null : (d ?? [])
+        .map(a => ({ ...a, dates: (a.dates ?? []).filter(x => x <= until) }))
+        .filter(a => a.dates.length))),
   ]);
 
   const all = data ?? [];
@@ -693,10 +750,10 @@ export async function getMealAnalytics(university, days = 30) {
     waste:      buildWaste(rows),
     prevWaste:  buildWaste(prevRows),
     dishes:     buildDishes(rows),
-    forecast:   buildForecast(rows, days),
+    forecast:   buildForecast(rows, days, win.last),
     traffic:    buildTraffic(rows),
     menu:       appearances?.length ? buildMenuStats(appearances, rows) : null,
-    dayOfWeek:  buildDayOfWeek(rows, days),
+    dayOfWeek:  buildDayOfWeek(rows, days, win.last),
     halls:      buildHalls(rows),
   };
 }
@@ -789,12 +846,13 @@ export async function getDietaryBreakdown(university) {
     .sort((a, b) => b.count - a.count);
 }
 
-export async function getAdminSuggestions(university, days = null) {
+export async function getAdminSuggestions(university, days = null, range = null) {
   if (isMockMode()) return generateMockSuggestions();
 
   const { data } = await supabase.rpc('get_admin_suggestions', {
     p_university: university,
     p_days: days,
+    ...rangeArgs(range),
   });
   return data ?? [];
 }

@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   getPulseOverview, getMealAnalytics, getDietaryBreakdown,
   getPulseRatings, sendInvite, getInvites, revokeInvite, inviteStatus,
-  getAdmins, setAdminActive, getAdminSuggestions,
+  getAdmins, setAdminActive, getAdminSuggestions, customRange, MAX_RANGE_DAYS,
 } from '../../lib/pulseDb';
 import SurveysCard from './SurveysCard';
 import { InfoTip, KPICard, Card } from './PulseParts';
@@ -30,6 +30,104 @@ const RANGES = [
   { label: '30 days', value: 30 },
   { label: '90 days', value: 90 },
 ];
+
+// ── Date range ────────────────────────────────────────────────────────────────
+
+const pad2 = n => String(n).padStart(2, '0');
+const toYmd = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+
+function shortDate(ymd, withYear) {
+  const [y, m, d] = ymd.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', {
+    month: 'short', day: 'numeric', ...(withYear ? { year: 'numeric' } : {}),
+  });
+}
+
+// How the window reads in copy. `short` fills "…, last 30 days" and `in`
+// fills "… in the last 30 days".
+function periodOf(days, range) {
+  if (!range) return { short: `last ${days} days`, in: `in the last ${days} days`, title: `Last ${days} Days` };
+  const thisYear = String(new Date().getFullYear());
+  const withYear = range.from.slice(0, 4) !== thisYear || range.to.slice(0, 4) !== thisYear;
+  const label = range.from === range.to
+    ? shortDate(range.from, withYear)
+    : `${shortDate(range.from, withYear)} to ${shortDate(range.to, withYear)}`;
+  return { short: label, in: range.from === range.to ? `on ${label}` : `from ${label}`, title: label };
+}
+
+// The Custom option in the range control. Opens a small panel with two date
+// fields. Nothing reloads until Apply.
+function CustomRange({ range, onApply }) {
+  const [open, setOpen] = useState(false);
+  const today = toYmd(new Date());
+  const [from, setFrom] = useState(() => range?.from ?? (() => {
+    const d = new Date(); d.setDate(d.getDate() - 13); return toYmd(d);
+  })());
+  const [to, setTo]     = useState(range?.to ?? today);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = e => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const onKey  = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  const next = customRange(from, to);
+  const error = !from || !to ? 'Pick both dates.'
+    : from > to ? 'The start date is after the end date.'
+    : !next ? `Pick a range of ${MAX_RANGE_DAYS} days or fewer.`
+    : null;
+
+  return (
+    <div className="pulse-range-custom" ref={ref}>
+      <button
+        className={`pulse-range-tab${range ? ' active' : ''}`}
+        aria-pressed={!!range}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        onClick={() => {
+          if (!open && range) { setFrom(range.from); setTo(range.to); }
+          setOpen(o => !o);
+        }}
+      >
+        {range ? periodOf(range.days, range).short : 'Custom'}
+      </button>
+      {open && (
+        <div className="pulse-range-pop" role="dialog" aria-label="Custom date range">
+          <div className="pulse-range-fields">
+            <label className="pulse-range-field">
+              <span>From</span>
+              <input type="date" value={from} max={to || today} onChange={e => setFrom(e.target.value)} />
+            </label>
+            <label className="pulse-range-field">
+              <span>To</span>
+              <input type="date" value={to} min={from} max={today} onChange={e => setTo(e.target.value)} />
+            </label>
+          </div>
+          {error
+            ? <p className="pulse-range-error" role="alert">{error}</p>
+            : <p className="pulse-range-hint">{next.days} {next.days === 1 ? 'day' : 'days'}, compared with the {next.days} before</p>}
+          <div className="pulse-range-actions">
+            <button className="pulse-range-cancel" onClick={() => setOpen(false)}>Cancel</button>
+            <button
+              className="pulse-range-apply"
+              disabled={!!error}
+              onClick={() => { onApply(next); setOpen(false); }}
+            >
+              Apply
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const VIEWS = [
   { id: 'summary',    label: 'Summary',    desc: 'What food left on plates costs, which dishes drive it, and how far to trust the numbers.' },
@@ -64,10 +162,10 @@ function downloadCSV(filename, rows) {
   URL.revokeObjectURL(url);
 }
 
-function exportAll({ university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, finance }) {
+function exportAll({ university, period, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, finance }) {
   const date  = asOfLabel();
   const lines = [];
-  lines.push(`Bento Pulse Export — ${university} — as of ${date} — Last ${days} days`, '');
+  lines.push(`Bento Pulse Export — ${university} — as of ${date} — ${period.title}`, '');
   lines.push('=== AT A GLANCE ===', 'Metric,Value,Change vs Prior Period');
   if (overview) {
     lines.push(`Meals Confirmed,${overview.mealsThisPeriod},${overview.changeMeals != null ? overview.changeMeals + '%' : ''}`);
@@ -455,6 +553,10 @@ function InviteModal({ defaultUniversity, onClose }) {
 
 export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) {
   const [days, setDays]               = useState(30);
+  // Null for the 7, 30 and 90 day tabs. Set, it overrides `days`' window.
+  const [range, setRange]             = useState(null);
+  const period = periodOf(days, range);
+  const rangeKey = range ? `${range.from}~${range.to}` : days;
   const [overview, setOverview]       = useState(null);
   const [analytics, setAnalytics]     = useState(null);
   const [dietary, setDietary]         = useState(null);
@@ -473,19 +575,21 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
 
   useEffect(() => { getPulseRatings(university).then(setRatings); }, [university]);
 
-  const loading = loadedKey !== `${university}|${days}`;
+  const loading = loadedKey !== `${university}|${rangeKey}`;
 
   useEffect(() => {
     Promise.all([
-      getPulseOverview(university, days),
-      getMealAnalytics(university, days),
+      getPulseOverview(university, days, range),
+      getMealAnalytics(university, days, range),
       getDietaryBreakdown(university),
-      getAdminSuggestions(university, days),
+      getAdminSuggestions(university, days, range),
     ]).then(([ov, an, diet, suggs]) => {
       setOverview(ov); setAnalytics(an); setDietary(diet);
-      setSuggestions(suggs); setLoadedKey(`${university}|${days}`);
+      setSuggestions(suggs); setLoadedKey(`${university}|${rangeKey}`);
     });
-  }, [university, days]);
+    // rangeKey stands in for range: same dates, same fetch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [university, rangeKey]);
 
   const { engagement, mealSplit, topItems, waste, prevWaste, dayOfWeek, halls } = analytics ?? {};
 
@@ -496,7 +600,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
   const mealsSparkValues  = engagement?.map(d => d.meals);
   const usersSparkValues  = engagement?.map(d => d.users);
   const universityLabel   = university.charAt(0).toUpperCase() + university.slice(1);
-  const exportData        = { university, days, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, finance };
+  const exportData        = { university, period, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, finance };
   // Measured plates only. Scaling to the whole campus would need a response
   // rate assumption, and this figure is meant to be defensible as stated.
   const costLeft          = waste ? totalDollars(waste.allItems ?? waste.items, finance) : null;
@@ -563,13 +667,14 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
               {RANGES.map(r => (
                 <button
                   key={r.value}
-                  className={`pulse-range-tab${days === r.value ? ' active' : ''}`}
-                  aria-pressed={days === r.value}
-                  onClick={() => setDays(r.value)}
+                  className={`pulse-range-tab${!range && days === r.value ? ' active' : ''}`}
+                  aria-pressed={!range && days === r.value}
+                  onClick={() => { setRange(null); setDays(r.value); }}
                 >
                   {r.label}
                 </button>
               ))}
+              <CustomRange range={range} onApply={r => { setRange(r); setDays(r.days); }} />
             </div>
             <button className="pulse-export-all-btn" disabled={loading} onClick={() => exportAll(exportData)}>
               <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -597,6 +702,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
             {view === 'summary' ? (
               <PulseSummary
                 days={days}
+                period={period}
                 overview={overview}
                 waste={waste}
                 prevWaste={prevWaste}
@@ -666,7 +772,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
               menu={analytics?.menu}
               ratings={ratings}
               finance={finance}
-              days={days}
+              period={period}
               onEditCosts={() => setShowCosts(true)}
               onExport={rows => downloadCSV(
                 `pulse-dishes-${university}.csv`,
@@ -685,11 +791,11 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
               )}
             />
 
-            <RarelyChosen menu={analytics?.menu} days={days} />
+            <RarelyChosen menu={analytics?.menu} period={period} />
 
             {/* ── Planning ── replaces Demand by Day of Week and By Dining Hall. */}
-            <ProductionForecast forecast={analytics?.forecast} finance={finance} days={days} />
-            <TrafficByHour traffic={analytics?.traffic} days={days} />
+            <ProductionForecast forecast={analytics?.forecast} finance={finance} days={days} period={period} />
+            <TrafficByHour traffic={analytics?.traffic} period={period} />
 
             {/* ── Diets + student voice ── */}
             <div className="pulse-row">
@@ -721,7 +827,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                 )}
               </Card>
 
-              <Card title={`Student Suggestions — Last ${days} Days`}
+              <Card title={`Student Suggestions — ${period.title}`}
                 tip="Written requests from students, ranked by how many others agreed with them.">
                 {suggestions.length === 0 ? (
                   <p className="pulse-empty">No suggestions yet.</p>

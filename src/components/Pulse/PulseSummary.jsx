@@ -19,7 +19,7 @@ import './PulseSummary.css';
 const LBS_PER_MEAL = 1.2;   // USDA / Feeding America meal-equivalent
 
 export default function PulseSummary({
-  days, overview, waste, prevWaste, ratings, suggestions, finance, onEditCosts,
+  days, period, overview, waste, prevWaste, ratings, suggestions, finance, onEditCosts,
 }) {
   const items     = useMemo(() => waste?.allItems ?? waste?.items ?? [], [waste]);
   const measured  = totalDollars(items, finance);
@@ -74,13 +74,13 @@ export default function PulseSummary({
           value={dollars(measured)}
           change={change}
           lowerIsBetter
-          note={`${waste.platesMeasured.toLocaleString()} measured plates, last ${days} days`}
+          note={`${waste.platesMeasured.toLocaleString()} measured plates, ${period.short}`}
         />
         <KPICard
           label="Campus-wide estimate"
           tip={`The measured figure scaled to every meal on campus: ${finance.mealsPerWeek.toLocaleString()} meals a week, an estimate until Dining shares swipe counts. Assumes students who do not use Bento waste at the same rate as those who do.`}
           value={dollars(campus)}
-          note={`last ${days} days, if all meals waste at this rate`}
+          note={`${period.short}, if all meals waste at this rate`}
         />
         <KPICard
           label="Semester pace"
@@ -123,7 +123,7 @@ export default function PulseSummary({
                   <span className="pulse-sum-action-label">per semester, campus-wide est.</span>
                 </div>
                 <p className="pulse-sum-action-measured">
-                  {dollars(a.dollars)} measured, last {days} days
+                  {dollars(a.dollars)} measured, {period.short}
                 </p>
                 {a.early && (
                   <p className="pulse-sum-action-early">

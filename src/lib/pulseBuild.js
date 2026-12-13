@@ -154,7 +154,7 @@ export const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
  * 30-day window contains four or five of each and an unaveraged bar chart
  * would show a spike on whichever day happened to land five times.
  */
-export function buildDayOfWeek(rows, days) {
+export function buildDayOfWeek(rows, days, lastMs = Date.now()) {
   const totals = WEEKDAYS.map(day => ({ day, meals: 0 }));
   for (const row of rows) {
     const d = new Date(row.confirmed_at);
@@ -162,11 +162,7 @@ export function buildDayOfWeek(rows, days) {
   }
 
   // How many of each weekday the window actually covers.
-  const occurrences = new Array(7).fill(0);
-  const start = new Date(Date.now() - (days - 1) * 86400000);
-  for (let i = 0; i < days; i++) {
-    occurrences[new Date(start.getTime() + i * 86400000).getDay()] += 1;
-  }
+  const occurrences = weekdayOccurrences(days, lastMs);
 
   return totals.map((t, i) => ({
     ...t,
@@ -210,10 +206,8 @@ export function buildDishes(rows) {
  * the window holds. The Operations forecast scales this pattern to Dining's
  * meals per week, so only the shape matters here, not Bento's volume.
  */
-export function buildForecast(rows, days) {
-  const occurrences = new Array(7).fill(0);
-  const start = new Date(Date.now() - (days - 1) * 86400000);
-  for (let i = 0; i < days; i++) occurrences[new Date(start.getTime() + i * 86400000).getDay()] += 1;
+export function buildForecast(rows, days, lastMs = Date.now()) {
+  const occurrences = weekdayOccurrences(days, lastMs);
 
   const counts = {};
   for (const row of rows) {
@@ -307,9 +301,11 @@ export function buildHalls(rows) {
 
 // ── From the database ────────────────────────────────────────────────────────
 
-function weekdayOccurrences(days) {
+// How many of each weekday fall in the `days` days ending on the day that
+// holds `lastMs`. Defaults to a window ending today.
+function weekdayOccurrences(days, lastMs = Date.now()) {
   const occurrences = new Array(7).fill(0);
-  const start = new Date(Date.now() - (days - 1) * 86400000);
+  const start = new Date(lastMs - (days - 1) * 86400000);
   for (let i = 0; i < days; i++) occurrences[new Date(start.getTime() + i * 86400000).getDay()] += 1;
   return occurrences;
 }
@@ -354,8 +350,8 @@ function wasteFromServer(w) {
  * build* functions above produce from rows, so nothing downstream can tell
  * which path ran.
  */
-export function fromServer(j, days) {
-  const occ = weekdayOccurrences(days);
+export function fromServer(j, days, lastMs = Date.now()) {
+  const occ = weekdayOccurrences(days, lastMs);
   const split = j.mealSplit ?? {};
 
   const traffic = {};
