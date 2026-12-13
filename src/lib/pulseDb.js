@@ -100,6 +100,7 @@ function generateMockOverview(days) {
     totalStudents:      k(287),
     installedStudents:  k(181),
     installRate:        63,
+    registeredAsOfEnd:  true,
     activeThisPeriod:   s.active,
     mealsThisPeriod:    s.meals,
     prevActiveStudents: s.prevActive,
@@ -630,6 +631,8 @@ export async function getPulseOverview(university, days = 30, range = null) {
       totalStudents:      o.totalStudents,
       installedStudents:  o.installedStudents,
       installRate:        o.totalStudents > 0 ? Math.round((o.installedStudents / o.totalStudents) * 100) : null,
+      // From migration 087 on, the registered count is as of the window's end.
+      registeredAsOfEnd:  !!o.registeredAsOfEnd,
       activeThisPeriod:   o.active,
       mealsThisPeriod:    o.meals,
       prevActiveStudents: o.prevActive,
@@ -670,6 +673,8 @@ export async function getPulseOverview(university, days = 30, range = null) {
     totalStudents:      total,
     installedStudents:  installed,
     installRate:        total > 0 ? Math.round((installed / total) * 100) : null,
+    // The browser cannot see signup dates, so this count is always today's.
+    registeredAsOfEnd:  false,
     activeThisPeriod:   active,
     mealsThisPeriod:    meals,
     prevActiveStudents: prevActive,

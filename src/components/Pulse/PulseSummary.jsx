@@ -19,7 +19,7 @@ import './PulseSummary.css';
 const LBS_PER_MEAL = 1.2;   // USDA / Feeding America meal-equivalent
 
 export default function PulseSummary({
-  days, period, overview, waste, prevWaste, ratings, suggestions, finance, onEditCosts,
+  days, period, registeredNote = '', overview, waste, prevWaste, ratings, suggestions, finance, onEditCosts,
 }) {
   const items     = useMemo(() => waste?.allItems ?? waste?.items ?? [], [waste]);
   const measured  = totalDollars(items, finance);
@@ -227,7 +227,7 @@ export default function PulseSummary({
       <section className="pulse-sum-coverage" aria-label="Data coverage">
         <div>
           <strong>{overview?.activeThisPeriod?.toLocaleString() ?? '—'}</strong> active students
-          {overview?.totalStudents ? ` of ${overview.totalStudents.toLocaleString()} registered` : ''}
+          {overview?.totalStudents ? ` of ${overview.totalStudents.toLocaleString()} registered${registeredNote}` : ''}
         </div>
         <div>
           <strong>{waste.responseRate}%</strong> of plates measured
