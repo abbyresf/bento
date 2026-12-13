@@ -33,6 +33,7 @@ await db.exec(`
 `);
 await db.exec(readFileSync(`${repo}/supabase/migrations/081_menu_log.sql`, 'utf8'));
 await db.exec(readFileSync(`${repo}/supabase/migrations/082_pulse_scale.sql`, 'utf8'));
+await db.exec(readFileSync(`${repo}/supabase/migrations/086_pulse_custom_range.sql`, 'utf8'));
 
 const admin = randomUUID(), outsider = randomUUID();
 await db.query(`insert into admin_users values ($1, 'brandeis', false, true), ($2, 'tufts', false, true)`, [admin, outsider]);
@@ -114,17 +115,31 @@ const close = (a, b, path) => {
 };
 const by = (...keys) => (x, y) => { for (const k of keys) { const c = String(x[k]).localeCompare(String(y[k])); if (c) return c; } return 0; };
 
-for (const days of [7, 30, 90]) {
-  const j = (await call(admin, `select public.pulse_meal_analytics('brandeis', $1) as j`, [days])).j;
-  const S = B.fromServer(j, days);
+// A custom range (migration 086): local midnight 40 days ago up to local
+// midnight 20 days ago, as the dashboard's picker sends it.
+const midnight = ago => { const d = new Date(now); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ago); return d.getTime(); };
+const custom = { days: 20, start: midnight(40), end: midnight(20) };
 
-  const start = now - days * 86400000, prev = now - 2 * days * 86400000;
-  const scoped = rows.filter(r => r.uni === 'brandeis' && !r.cohort && Date.parse(r.confirmed_at) >= prev);
+for (const win of [{ days: 7 }, { days: 30 }, { days: 90 }, custom]) {
+  const { days } = win;
+  const label = win.start ? 'custom' : `d${days}`;
+  const j = win.start
+    ? (await call(admin, `select public.pulse_meal_analytics('brandeis', $1, 'America/New_York', $2, $3) as j`,
+        [days, new Date(win.start).toISOString(), new Date(win.end).toISOString()])).j
+    : (await call(admin, `select public.pulse_meal_analytics('brandeis', $1) as j`, [days])).j;
+  const end = win.end ?? now;
+  const start = win.start ?? now - days * 86400000;
+  const prev = start - (end - start);
+  const last = end - 1;
+  const S = B.fromServer(j, days, last);
+
+  const scoped = rows.filter(r => r.uni === 'brandeis' && !r.cohort
+    && Date.parse(r.confirmed_at) >= prev && Date.parse(r.confirmed_at) < end);
   const cur = scoped.filter(r => Date.parse(r.confirmed_at) >= start);
   const prv = scoped.filter(r => Date.parse(r.confirmed_at) < start);
 
-  const since = localDate(new Date(now - days * 86400000).toISOString());
-  const today = localDate(new Date(now).toISOString());
+  const since = localDate(new Date(start).toISOString());
+  const today = localDate(new Date(last).toISOString());
   const appear = {};
   for (const m of menuRows) {
     if (m.date < since || m.date > today) continue;
@@ -138,10 +153,10 @@ for (const days of [7, 30, 90]) {
     waste: B.buildWaste(cur),
     prevWaste: B.buildWaste(prv),
     dishes: B.buildDishes(cur),
-    forecast: B.buildForecast(cur, days),
+    forecast: B.buildForecast(cur, days, last),
     traffic: B.buildTraffic(cur),
     menu: B.buildMenuStats(Object.values(appear), cur),
-    dayOfWeek: B.buildDayOfWeek(cur, days),
+    dayOfWeek: B.buildDayOfWeek(cur, days, last),
     halls: B.buildHalls(cur),
   };
 
@@ -158,10 +173,10 @@ for (const days of [7, 30, 90]) {
   });
   // topItems: JS keeps the first 10 by count; ties at the cut can differ, so compare counts only.
   const a = norm(S), b = norm(J);
-  close(a.topItems.map(t => t.count), b.topItems.map(t => t.count), `d${days}.topItems`);
+  close(a.topItems.map(t => t.count), b.topItems.map(t => t.count), `${label}.topItems`);
   delete a.topItems; delete b.topItems;
-  close(a, b, `d${days}`);
-  console.log(`days=${days}: ok  plates=${cur.length} measured=${S.waste.platesMeasured} dishes=${S.dishes.length} menu=${S.menu.length}`);
+  close(a, b, label);
+  console.log(`${label}: ok  plates=${cur.length} measured=${S.waste.platesMeasured} dishes=${S.dishes.length} menu=${S.menu.length}`);
 }
 
 // Overview and dietary.
@@ -175,6 +190,20 @@ assert.equal(ov.meals, cur.length);
 assert.equal(ov.active, new Set(cur.map(r => r.user_id)).size);
 assert.equal(ov.prevMeals, prv.length);
 assert.equal(ov.prevActive, new Set(prv.map(r => r.user_id)).size);
+const ovc = (await call(admin, `select public.pulse_overview('brandeis', 1, $1, $2) as j`,
+  [new Date(custom.start).toISOString(), new Date(custom.end).toISOString()])).j;
+{
+  const span = custom.end - custom.start;
+  const c = r30.filter(r => Date.parse(r.confirmed_at) >= custom.start && Date.parse(r.confirmed_at) < custom.end);
+  const p = r30.filter(r => Date.parse(r.confirmed_at) >= custom.start - span && Date.parse(r.confirmed_at) < custom.start);
+  assert.equal(ovc.meals, c.length);
+  assert.equal(ovc.active, new Set(c.map(r => r.user_id)).size);
+  assert.equal(ovc.prevMeals, p.length);
+  assert.equal(ovc.prevActive, new Set(p.map(r => r.user_id)).size);
+  await assert.rejects(call(admin, `select public.pulse_overview('brandeis', 1, $2, $1) as j`,
+    [new Date(custom.start).toISOString(), new Date(custom.end).toISOString()]), /invalid window/);
+  console.log('custom overview: ok', ovc);
+}
 const diet = (await call(admin, `select public.pulse_dietary('brandeis') as j`)).j;
 assert.ok(diet.total > 0 && diet.total <= mine.length);
 console.log('overview + dietary: ok', ov, diet.total);

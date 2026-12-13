@@ -45,7 +45,7 @@ function Pills({ value, options, onChange, label }) {
 
 // ── Dish decisions ───────────────────────────────────────────────────────────
 
-export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCosts, onExport }) {
+export function DishDecisions({ dishes, menu, ratings, finance, period, onEditCosts, onExport }) {
   const [hall, setHall] = useState('all');
   const [meal, setMeal] = useState('all');
   const [verdict, setVerdict] = useState('all');
@@ -85,7 +85,7 @@ export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCost
 
   return (
     <Card
-      title={`Dish decisions — last ${days} days`}
+      title={`Dish decisions — ${period.short}`}
       tip="The ten dishes leaving the most food cost on plates. Search to see any other dish. Picked is the share of plates at that hall and meal that included the dish on days it was served. Cut: rated under 2.75 and most of it left, or served often and picked by under 5%. Fix: students leave 30% or more, or rate it under 3. Keep: finished and rated fairly. Dishes with fewer than 10 reported servings get no verdict."
       onExport={() => onExport(searching ? shown : filtered)}
     >
@@ -176,7 +176,7 @@ export function DishDecisions({ dishes, menu, ratings, finance, days, onEditCost
 
 // ── Often served, rarely chosen ──────────────────────────────────────────────
 
-export function RarelyChosen({ menu, days }) {
+export function RarelyChosen({ menu, period }) {
   const rows = useMemo(() => {
     if (!menu) return null;
     // Judged per hall, since a dish can be a staple at one hall and ignored at
@@ -200,7 +200,7 @@ export function RarelyChosen({ menu, days }) {
   return (
     <Card
       title="Often served, rarely chosen"
-      tip={`Dishes on the menu at least ${RARELY.services} times in the last ${days} days that fewer than ${RARELY.rate * 100}% of plates at that hall and meal included. Students rarely take them, so they barely show up as plate waste, but the kitchen still cooks them. This is the likeliest overproduction.`}
+      tip={`Dishes on the menu at least ${RARELY.services} times ${period.in} that fewer than ${RARELY.rate * 100}% of plates at that hall and meal included. Students rarely take them, so they barely show up as plate waste, but the kitchen still cooks them. This is the likeliest overproduction.`}
     >
       {rows == null ? (
         <p className="pulse-empty">
@@ -232,7 +232,7 @@ export function RarelyChosen({ menu, days }) {
 
 // ── Production forecast ──────────────────────────────────────────────────────
 
-export function ProductionForecast({ forecast, finance, days }) {
+export function ProductionForecast({ forecast, finance, days, period }) {
   const [hall, setHall] = useState('all');
   const halls = hallsIn(forecast);
 
@@ -262,7 +262,7 @@ export function ProductionForecast({ forecast, finance, days }) {
   return (
     <Card
       title="Expected plates, next 7 days"
-      tip={`Bento's demand pattern by weekday, meal and hall over the last ${days} days, scaled so a full week equals ${finance.mealsPerWeek.toLocaleString()} campus meals. The pattern comes from Bento users. The volume comes from your meals-per-week figure, so swap in swipe counts for a sharper forecast.`}
+      tip={`Bento's demand pattern by weekday, meal and hall ${period.in}, scaled so a full week equals ${finance.mealsPerWeek.toLocaleString()} campus meals. The pattern comes from Bento users. The volume comes from your meals-per-week figure, so swap in swipe counts for a sharper forecast.`}
     >
       {!hasData ? (
         <p className="pulse-empty">The forecast fills in once students have confirmed meals for a week.</p>
@@ -294,8 +294,10 @@ export function ProductionForecast({ forecast, finance, days }) {
               </div>
             ))}
           </div>
-          {days === 7 && (
-            <p className="pulse-sum-fine">Based on one week. Switch to 30 or 90 days for a steadier pattern.</p>
+          {days < 14 && (
+            <p className="pulse-sum-fine">
+              Based on {days === 7 ? 'one week' : `${days} ${days === 1 ? 'day' : 'days'}`}. Pick 30 or 90 days for a steadier pattern.
+            </p>
           )}
         </>
       )}
@@ -308,14 +310,14 @@ export function ProductionForecast({ forecast, finance, days }) {
 const HOURS = Array.from({ length: 15 }, (_, i) => i + 7);   // 7am to 9pm
 const hourLabel = h => (h === 12 ? '12p' : h > 12 ? `${h - 12}p` : `${h}a`);
 
-export function TrafficByHour({ traffic, days }) {
+export function TrafficByHour({ traffic, period }) {
   const halls = Object.keys(traffic ?? {}).filter(h => h !== 'Unattributed').sort();
   const max = Math.max(1, ...halls.flatMap(h => HOURS.map(x => traffic[h]?.[x] ?? 0)));
 
   return (
     <Card
       title="Busiest hours, by hall"
-      tip={`Meals confirmed in each hour over the last ${days} days. Students confirm at the table or on the way out, so this tracks traffic closely, a little behind the door count. Use it to place staff and time production runs.`}
+      tip={`Meals confirmed in each hour ${period.in}. Students confirm at the table or on the way out, so this tracks traffic closely, a little behind the door count. Use it to place staff and time production runs.`}
     >
       {halls.length === 0 ? (
         <p className="pulse-empty">No hall-tagged meals yet.</p>
