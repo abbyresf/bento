@@ -26,7 +26,8 @@ await db.exec(`
   create role anon; create role authenticated;
   create schema auth;
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
-  create table public.profiles (id uuid primary key, university text, research_cohort boolean not null default false, is_installed boolean);
+  create table public.profiles (id uuid primary key, university text, research_cohort boolean not null default false, is_installed boolean, installed_at timestamptz);
+  create table auth.users (id uuid primary key, created_at timestamptz not null);
   create table public.admin_users (user_id uuid, university text, is_super_admin boolean, is_active boolean);
   create table public.meal_history (id bigserial primary key, user_id uuid, confirmed_at timestamptz, meal_date date, meal_type text, dining_hall text, items jsonb);
   create table public.dietary_restrictions (user_id uuid, vegan boolean, vegetarian boolean, gluten_free boolean, dairy_free boolean, nut_free boolean, halal boolean, kosher boolean);
@@ -34,6 +35,7 @@ await db.exec(`
 await db.exec(readFileSync(`${repo}/supabase/migrations/081_menu_log.sql`, 'utf8'));
 await db.exec(readFileSync(`${repo}/supabase/migrations/082_pulse_scale.sql`, 'utf8'));
 await db.exec(readFileSync(`${repo}/supabase/migrations/086_pulse_custom_range.sql`, 'utf8'));
+await db.exec(readFileSync(`${repo}/supabase/migrations/087_pulse_registered_by.sql`, 'utf8'));
 
 const admin = randomUUID(), outsider = randomUUID();
 await db.query(`insert into admin_users values ($1, 'brandeis', false, true), ($2, 'tufts', false, true)`, [admin, outsider]);
@@ -49,8 +51,15 @@ for (let i = 0; i < 400; i++) {
   const id = randomUUID();
   const uni = i < 360 ? 'brandeis' : 'tufts';
   const cohort = i % 37 === 0;
-  students.push({ id, uni, cohort });
-  await db.query(`insert into profiles values ($1,$2,$3,$4)`, [id, uni, cohort, rnd() < 0.5]);
+  // Signed up somewhere in the last 100 days; installed some time after, or
+  // installed with no time recorded (counts throughout).
+  const joined = now - rnd() * 100 * 86400000;
+  const installed = rnd() < 0.5;
+  const installedAt = installed && rnd() < 0.8 ? joined + rnd() * (now - joined) : null;
+  students.push({ id, uni, cohort, joined, installed, installedAt });
+  await db.query(`insert into auth.users values ($1,$2)`, [id, new Date(joined).toISOString()]);
+  await db.query(`insert into profiles values ($1,$2,$3,$4,$5)`,
+    [id, uni, cohort, installed, installedAt && new Date(installedAt).toISOString()]);
   if (rnd() < 0.7) await db.query(`insert into dietary_restrictions values ($1,$2,$3,$4,$5,$6,$7,$8)`,
     [id, rnd() < .1, rnd() < .3, rnd() < .1, rnd() < .1, rnd() < .05, rnd() < .05, rnd() < .2]);
 }
@@ -186,6 +195,7 @@ const st = now - 30 * 86400000, pv = now - 60 * 86400000;
 const r30 = rows.filter(r => r.uni === 'brandeis' && !r.cohort);
 const cur = r30.filter(r => Date.parse(r.confirmed_at) >= st), prv = r30.filter(r => Date.parse(r.confirmed_at) >= pv && Date.parse(r.confirmed_at) < st);
 assert.equal(ov.totalStudents, mine.length);
+assert.equal(ov.installedStudents, mine.filter(x => x.installed).length);
 assert.equal(ov.meals, cur.length);
 assert.equal(ov.active, new Set(cur.map(r => r.user_id)).size);
 assert.equal(ov.prevMeals, prv.length);
@@ -200,6 +210,12 @@ const ovc = (await call(admin, `select public.pulse_overview('brandeis', 1, $1, 
   assert.equal(ovc.active, new Set(c.map(r => r.user_id)).size);
   assert.equal(ovc.prevMeals, p.length);
   assert.equal(ovc.prevActive, new Set(p.map(r => r.user_id)).size);
+  // 087: registered and installed as of the range's end.
+  const reg = mine.filter(x => x.joined < custom.end);
+  assert.ok(reg.length < mine.length, 'test data should have students who joined after the range');
+  assert.equal(ovc.totalStudents, reg.length);
+  assert.equal(ovc.installedStudents, reg.filter(x => x.installed && (x.installedAt == null || x.installedAt < custom.end)).length);
+  assert.equal(ovc.registeredAsOfEnd, true);
   await assert.rejects(call(admin, `select public.pulse_overview('brandeis', 1, $2, $1) as j`,
     [new Date(custom.start).toISOString(), new Date(custom.end).toISOString()]), /invalid window/);
   console.log('custom overview: ok', ovc);

@@ -46,13 +46,24 @@ function shortDate(ymd, withYear) {
 // How the window reads in copy. `short` fills "…, last 30 days" and `in`
 // fills "… in the last 30 days".
 function periodOf(days, range) {
-  if (!range) return { short: `last ${days} days`, in: `in the last ${days} days`, title: `Last ${days} Days` };
+  if (!range) return { short: `last ${days} days`, in: `in the last ${days} days`, title: `Last ${days} Days`, end: null };
   const thisYear = String(new Date().getFullYear());
   const withYear = range.from.slice(0, 4) !== thisYear || range.to.slice(0, 4) !== thisYear;
   const label = range.from === range.to
     ? shortDate(range.from, withYear)
     : `${shortDate(range.from, withYear)} to ${shortDate(range.to, withYear)}`;
-  return { short: label, in: range.from === range.to ? `on ${label}` : `from ${label}`, title: label };
+  return {
+    short: label, in: range.from === range.to ? `on ${label}` : `from ${label}`, title: label,
+    end: shortDate(range.to, withYear),
+  };
+}
+
+// What the registered-student count is as of. Nothing for 7, 30 and 90 days,
+// which end today. For a custom range, its last day, unless the count came
+// from the browser fallback, which only knows today's.
+function registeredSuffix(period, overview) {
+  if (!period.end) return '';
+  return overview?.registeredAsOfEnd ? ` by ${period.end}` : ' today';
 }
 
 // The Custom option in the range control. Opens a small panel with two date
@@ -170,7 +181,7 @@ function exportAll({ university, period, overview, engagement, mealSplit, topIte
   if (overview) {
     lines.push(`Meals Confirmed,${overview.mealsThisPeriod},${overview.changeMeals != null ? overview.changeMeals + '%' : ''}`);
     lines.push(`Active Students,${overview.activeThisPeriod},${overview.changeActive != null ? overview.changeActive + '%' : ''}`);
-    lines.push(`Registered Students,${overview.totalStudents},`);
+    lines.push(`Registered Students${registeredSuffix(period, overview)},${overview.totalStudents},`);
   }
   if (waste?.eatenPct != null) {
     lines.push(`Plate Eaten,${waste.eatenPct}%,`);
@@ -703,6 +714,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
               <PulseSummary
                 days={days}
                 period={period}
+                registeredNote={registeredSuffix(period, overview)}
                 overview={overview}
                 waste={waste}
                 prevWaste={prevWaste}
@@ -734,10 +746,10 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
               />
               <KPICard
                 label="Active Students"
-                tip="Students who confirmed at least one meal in this window. The share shown below is out of every student registered at your university."
+                tip="Students who confirmed at least one meal in this window. The share below is out of students registered at your university by the end of the window. Deleted accounts are not counted, so for a past range the total can run slightly low."
                 value={overview?.activeThisPeriod?.toLocaleString()}
                 note={participation != null
-                  ? `${participation}% of ${overview.totalStudents.toLocaleString()} registered`
+                  ? `${participation}% of ${overview.totalStudents.toLocaleString()} registered${registeredSuffix(period, overview)}`
                   : null}
                 change={overview?.changeActive}
                 sparkValues={usersSparkValues}
