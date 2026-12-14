@@ -10,6 +10,7 @@ import ThreeChoice from '../Loud/ThreeChoice';
 const LOUD = loudOn();
 import DragSlider from '../common/DragSlider';
 import './RatingSheet.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* Post-confirmation sheet: how good was it, and how much of it did you eat.
  *
@@ -95,8 +96,9 @@ export default function RatingSheet({ meal, items, diningHall, historyRowId, onD
   const anythingToSave = anyRated || answered.size > 0;
 
   return (
+    <SheetPortal onClose={onClose}>
     <div className="rating-sheet-overlay" onClick={onClose}>
-      <div className={`rating-sheet${LOUD ? ' loud' : ''}`} onClick={e => e.stopPropagation()}>
+      <div className={`rating-sheet${LOUD ? ' loud' : ''}`} role="dialog" aria-modal="true" aria-label="Rate your meal" onClick={e => e.stopPropagation()}>
         <div className="rating-sheet-handle" />
 
         <div className="rating-sheet-header">
@@ -169,5 +171,6 @@ export default function RatingSheet({ meal, items, diningHall, historyRowId, onD
         </div>
       </div>
     </div>
+    </SheetPortal>
   );
 }

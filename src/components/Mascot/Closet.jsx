@@ -9,6 +9,7 @@ import { getStreak, getVoiceStats, getQuestsClaimed } from '../../lib/db';
 import { getGiftPieces } from '../../lib/gifts';
 import { haptics } from '../../lib/haptics';
 import './Closet.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* Bento's closet: a sheet with the mascot on top and a grid of pieces below.
  * Earned pieces can be tapped to wear, locked ones say what unlocks them.
@@ -82,6 +83,7 @@ export default function Closet({ onClose }) {
   };
 
   return (
+    <SheetPortal onClose={onClose}>
     <div className="closet-overlay" onClick={onClose}>
       <div className="closet" ref={sheetRef} onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Bento's closet"
         onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd}>
@@ -146,5 +148,6 @@ export default function Closet({ onClose }) {
         <button className="closet-done" onClick={onClose}>Done</button>
       </div>
     </div>
+    </SheetPortal>
   );
 }

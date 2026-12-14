@@ -3,6 +3,7 @@ import { redeemInvite, setDisplayName } from '../../lib/duo';
 import { refreshFriends, useFriends } from '../../lib/friendsStore';
 import { nameProblem, formatCode, NAME_MAX } from '../../data/duo';
 import './Friends.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* Opened by an invite link. Asks before it does anything, and says which account
  * is signed in, so a person on the wrong account sees it before accepting
@@ -34,6 +35,7 @@ export default function JoinSheet({ code, onClose }) {
 
   const done = result?.kind === 'ok';
   return (
+    <SheetPortal onClose={onClose}>
     <div className="fr-overlay" onClick={onClose}>
       <div className="fr-sheet" role="dialog" aria-modal="true" aria-label="Buddy invite" onClick={(e) => e.stopPropagation()}>
         <div className="fr-head">
@@ -63,5 +65,6 @@ export default function JoinSheet({ code, onClose }) {
         {done && <div className="fr-actions"><button className="fr-btn" onClick={onClose}>Done</button></div>}
       </div>
     </div>
+    </SheetPortal>
   );
 }

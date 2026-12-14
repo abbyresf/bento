@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { submitSurveyResponse } from '../../lib/db';
 import './SurveyPopup.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* One question from dining services, shown once.
  *
@@ -59,6 +60,7 @@ export default function SurveyPopup({ survey, onDone }) {
   }, [submitting]);
 
   return (
+    <SheetPortal>
     <div
       className={`survey-overlay${closing ? ' closing' : ''}`}
       onClick={e => { if (e.target === e.currentTarget && !submitting) dismiss(); }}
@@ -146,5 +148,6 @@ export default function SurveyPopup({ survey, onDone }) {
         <p className="survey-foot">Anonymous. Your name is never attached to this.</p>
       </div>
     </div>
+    </SheetPortal>
   );
 }

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { pushSupport, subscribeToPush, getPushEnabled } from '../../lib/push';
 import './NotifPrompt.css';
+import SheetPortal from '../common/SheetPortal';
 
 // A short campaign asking students to turn reminders on, running on Monday and
 // Tuesday only (both inside the beta window). Notification permission is the one prompt a browser will not let you
@@ -71,8 +72,9 @@ export default function NotifPrompt() {
   if (!show) return null;
 
   return (
+    <SheetPortal onClose={dismiss}>
     <div className="notif-prompt-overlay" onClick={dismiss}>
-      <div className="notif-prompt" onClick={e => e.stopPropagation()}>
+      <div className="notif-prompt" role="dialog" aria-modal="true" aria-label="Meal reminders" onClick={e => e.stopPropagation()}>
         <div className="notif-prompt-icon" aria-hidden="true">🔔</div>
         <h3>Never think about lunch again</h3>
         <p>
@@ -88,5 +90,6 @@ export default function NotifPrompt() {
         </button>
       </div>
     </div>
+    </SheetPortal>
   );
 }

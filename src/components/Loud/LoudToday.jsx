@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
+import SheetPortal, { SheetClose } from '../common/SheetPortal';
 import { formatClock } from '../../utils/mealHours';
 import Mascot from '../Mascot/Mascot';
 import { haptics } from '../../lib/haptics';
@@ -155,14 +155,16 @@ export default function LoudToday({
           <span className="chev" aria-hidden="true">›</span>
         </button>
       )}
-      {logging && createPortal(
+      {logging && (
+        <SheetPortal onClose={() => setLogging(false)}>
         <LogSheet
           meals={next ? missed : meals.filter((m) => m.active && !m.confirmed)}
           confirming={confirming}
           onConfirm={(meal) => { setLogging(false); onConfirm(meal); }}
           onChangeDishes={(meal) => { setLogging(false); onChangeDishes(meal, { thenLog: true }); }}
           onClose={() => setLogging(false)}
-        />, document.body,
+        />
+        </SheetPortal>
       )}
     </section>
   );
@@ -174,8 +176,9 @@ export default function LoudToday({
 function LogSheet({ meals, confirming, onConfirm, onChangeDishes, onClose }) {
   return (
     <div className="loud-log-overlay" onClick={onClose}>
-      <div className="loud-log-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Log a meal">
+      <div className="loud-log-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Log a meal">
         <i className="loud-log-grab" />
+        <SheetClose onClose={onClose} />
         <h2>Log a meal</h2>
         {meals.length === 0 && <p className="loud-log-empty">Every meal today is logged.</p>}
         {meals.map((m) => (

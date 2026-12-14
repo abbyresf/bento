@@ -3,6 +3,7 @@ import { getMyRatings } from '../../lib/db';
 import { nominatePick } from '../../lib/duo';
 import BuddyPick from './BuddyPick';
 import './Friends.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* Pick of the week: name your favorite, from the dishes you rated 4 or 5 stars. Your buddy rates it, and you rate theirs.
  * Only the dish name goes to your buddy, never your other ratings. */
@@ -43,6 +44,7 @@ export default function NominateSheet({ friends, friend0 = null, onClose, onDone
   const shown = (favorites ?? []).filter((d) => !query.trim() || d.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
+    <SheetPortal>
     <div className="fr-overlay" onClick={onClose}>
       <div className="fr-sheet" role="dialog" aria-modal="true" aria-label="Pick of the week" onClick={(e) => e.stopPropagation()}>
         <div className="fr-head">
@@ -100,5 +102,6 @@ export default function NominateSheet({ friends, friend0 = null, onClose, onDone
         )}
       </div>
     </div>
+    </SheetPortal>
   );
 }

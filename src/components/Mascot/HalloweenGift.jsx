@@ -6,6 +6,7 @@ import { isOnboardingComplete } from '../../lib/db';
 import { setOutfit } from '../../lib/mascotOutfit';
 import { haptics } from '../../lib/haptics';
 import './HalloweenGift.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* The Halloween 2026 launch gift: one free piece for the closet, chosen once.
  *
@@ -61,6 +62,7 @@ export default function HalloweenGift() {
   };
 
   return (
+    <SheetPortal>
     <div className="hg-overlay" role="dialog" aria-modal="true" aria-label="Launch week gift">
       <div className="hg-card">
         <p className="hg-kicker">Launch week gift</p>
@@ -88,5 +90,6 @@ export default function HalloweenGift() {
         <button type="button" className="hg-later" onClick={() => setDismissed(true)}>Not now</button>
       </div>
     </div>
+    </SheetPortal>
   );
 }

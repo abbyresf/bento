@@ -90,3 +90,12 @@ textarea::placeholder {
   background: var(--selection-bg);
   color: var(--selection-fg);
 }
+
+/* The close button on every sheet (SheetClose in common/SheetPortal.jsx). 44px, top right of the sheet. */
+.sheet-x {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .6; cursor: pointer;
+}
+.sheet-x:hover, .sheet-x:focus-visible { opacity: 1; }
+.lf-sheet, .loud-log-sheet { position: relative; }

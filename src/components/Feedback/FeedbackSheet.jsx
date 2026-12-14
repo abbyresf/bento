@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { sendFeedback } from '../../lib/db';
 import './FeedbackSheet.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* Feedback from inside the app.
  *
@@ -62,6 +63,7 @@ export default function FeedbackSheet({ onClose, initialTopic = null, initialMes
   };
 
   return (
+    <SheetPortal>
     <div className="fb-overlay" onClick={onClose}>
       <div
         className="fb-sheet"
@@ -141,5 +143,6 @@ export default function FeedbackSheet({ onClose, initialTopic = null, initialMes
         )}
       </div>
     </div>
+    </SheetPortal>
   );
 }

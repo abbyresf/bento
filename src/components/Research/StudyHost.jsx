@@ -8,6 +8,7 @@ import { peekStartCode, forgetStartCode } from '../../lib/startLink';
 import { msUntil, START_TITLE, FINAL_TITLE, FINAL_NOTE, FINAL_BUTTON } from '../../data/research';
 import '../Friends/Friends.css';
 import './Research.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* The study's part of the running app, in the iOS app and the web app on Android.
  * It renders nothing unless something is waiting, and nothing at all anywhere
@@ -103,6 +104,7 @@ export default function StudyHost() {
   if (start) {
     const done = () => { forgetStartCode(); setStart(''); };
     return (
+      <SheetPortal onClose={done}>
       <div className="fr-overlay" onClick={done}>
         <div className="fr-sheet" role="dialog" aria-modal="true" aria-label={START_TITLE} onClick={(e) => e.stopPropagation()}>
           <div className="fr-head">
@@ -112,6 +114,7 @@ export default function StudyHost() {
           <StudyStart initialCode={start} onStarted={() => { forgetStartCode(); check(); }} onLater={() => setStart('')} />
         </div>
       </div>
+      </SheetPortal>
     );
   }
 
@@ -127,6 +130,7 @@ export default function StudyHost() {
 
   if (final) {
     return (
+      <SheetPortal onClose={() => setFinal(null)}>
       <div className="fr-overlay" onClick={() => setFinal(null)}>
         <div className="fr-sheet" role="dialog" aria-modal="true" aria-label={FINAL_TITLE} onClick={(e) => e.stopPropagation()}>
           <div className="fr-head">
@@ -140,6 +144,7 @@ export default function StudyHost() {
           </div>
         </div>
       </div>
+      </SheetPortal>
     );
   }
 

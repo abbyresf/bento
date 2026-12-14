@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import SheetPortal, { SheetClose } from '../common/SheetPortal';
 import { useRatings } from '../../context/RatingsContext';
 import { getUserProfile, getCampusPosts, getMyVotes, castVote, toggleEmphasize, getReplies, submitReply, flagReply,
   flagSuggestion, submitSuggestion, getPostsByIds, getMyReposts, getMyFlags, toggleRepost, submitQuote } from '../../lib/db';
@@ -203,19 +204,26 @@ export default function LoudFeed() {
       <button type="button" className="lf-fab" onClick={() => setComposing(true)}>+ Post</button>
 
       {/* Sheets render on the page itself, above the tab bar: the feed's own layer is isolated for the glows. */}
-      {composing && createPortal(
-        <Compose
-          schoolName={schoolName}
-          onPolicy={() => setShowPolicy(true)}
-          onClose={() => setComposing(false)}
-          onPosted={() => { setComposing(false); setView('new'); load(); }}
-        />, document.body,
+      {composing && (
+        <SheetPortal onClose={() => setComposing(false)}>
+          <Compose
+            schoolName={schoolName}
+            onPolicy={() => setShowPolicy(true)}
+            onClose={() => setComposing(false)}
+            onPosted={() => { setComposing(false); setView('new'); load(); }}
+          />
+        </SheetPortal>
       )}
-      {thread && createPortal(<Thread post={thread} enabled={full} onClose={() => { setThread(null); load(); }} />, document.body)}
+      {thread && (
+        <SheetPortal onClose={() => { setThread(null); load(); }}>
+          <Thread post={thread} enabled={full} onClose={() => { setThread(null); load(); }} />
+        </SheetPortal>
+      )}
       {repostMenu && createPortal(
         <div className="lf-overlay" onClick={() => setRepostMenu(null)}>
-          <div className="lf-sheet loud lf-menu" onClick={(e) => e.stopPropagation()}>
+          <div className="lf-sheet loud lf-menu" role="dialog" aria-modal="true" aria-label="Repost" onClick={(e) => e.stopPropagation()}>
             <i className="lf-grab" />
+            <SheetClose onClose={() => setRepostMenu(null)} />
             <button type="button" onClick={() => repost(repostMenu)}>
               <RepostIcon /><span><b>{reposted.has(repostMenu.id) ? 'Undo repost' : 'Repost'}</b><small>Boost it on Campus. Nobody sees who reposted.</small></span>
             </button>
@@ -225,14 +233,16 @@ export default function LoudFeed() {
           </div>
         </div>, document.body,
       )}
-      {quoting && createPortal(
-        <Compose
-          schoolName={schoolName}
-          quote={quoting}
-          onPolicy={() => setShowPolicy(true)}
-          onClose={() => setQuoting(null)}
-          onPosted={() => { setQuoting(null); setView('new'); load(); }}
-        />, document.body,
+      {quoting && (
+        <SheetPortal onClose={() => setQuoting(null)}>
+          <Compose
+            schoolName={schoolName}
+            quote={quoting}
+            onPolicy={() => setShowPolicy(true)}
+            onClose={() => setQuoting(null)}
+            onPosted={() => { setQuoting(null); setView('new'); load(); }}
+          />
+        </SheetPortal>
       )}
       {showRules && createPortal(
         <RulesSheet
@@ -258,8 +268,9 @@ function Compose({ schoolName, quote = null, onPolicy, onClose, onPosted }) {
   };
   return (
     <div className="lf-overlay" onClick={onClose}>
-      <div className="lf-sheet loud" onClick={(e) => e.stopPropagation()}>
+      <div className="lf-sheet loud" role="dialog" aria-modal="true" aria-label={quote ? 'Quote post' : 'New post'} onClick={(e) => e.stopPropagation()}>
         <i className="lf-grab" />
+        <SheetClose onClose={onClose} />
         <h2>{quote ? 'Quote post' : `Post to ${schoolName}`}</h2>
         <textarea value={text} maxLength={300} rows={quote ? 3 : 4} autoFocus placeholder={quote ? 'Add your take' : 'What is good at the hall today?'} onChange={(e) => setText(e.target.value)} />
         {quote && <QuotedPost post={quote} />}
@@ -289,8 +300,9 @@ function Thread({ post, enabled, onClose }) {
   };
   return (
     <div className="lf-overlay" onClick={onClose}>
-      <div className="lf-sheet loud is-tall" onClick={(e) => e.stopPropagation()}>
+      <div className="lf-sheet loud is-tall" role="dialog" aria-modal="true" aria-label="Replies" onClick={(e) => e.stopPropagation()}>
         <i className="lf-grab" />
+        <SheetClose onClose={onClose} />
         <p className="lf-op">{post.content}</p>
         <div className="lf-replies">
           {replies === null && <p className="lf-empty">Loading…</p>}
