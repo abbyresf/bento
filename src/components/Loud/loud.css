@@ -71,7 +71,9 @@
 .loud-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid rgba(20,20,24,.14); }
 .loud-row:first-child { border-top: 0; }
 .loud-hero.is-or .loud-row { border-color: rgba(20,20,24,.16); }
-.loud-row b { flex: 1; font-family: var(--disp); font-weight: 800; font-size: 18px; font-stretch: 84%; text-transform: uppercase; letter-spacing: -.01em; line-height: 1.05; }
+/* Dish names are set in Geist bold, in the menu's own case. In condensed capitals, a list of them read as one block
+ * and long names were hard to tell apart (13 Dec 2026). Headings, buttons and buddy names keep the display type. */
+.loud-row b { flex: 1; font-family: var(--sans); font-weight: 700; font-size: 15px; line-height: 1.25; }
 .loud-row span { font-size: 13px; font-weight: 700; opacity: .85; white-space: nowrap; }
 .loud-empty { padding: 14px 0; font-size: 14px; font-weight: 600; opacity: .85; }
 
@@ -114,7 +116,7 @@
 .rating-sheet.loud .rating-sheet-header h3 { font-family: var(--disp); font-weight: 800; font-stretch: 76%; font-size: 40px; line-height: .9; text-transform: uppercase; letter-spacing: -.03em; color: var(--tx); }
 .rating-sheet.loud .rating-sheet-sub { color: var(--mu); font-size: 13px; font-weight: 600; }
 .rating-sheet.loud .rating-sheet-item { border-color: var(--ln); }
-.rating-sheet.loud .rating-sheet-item-name { font-family: var(--disp); font-weight: 800; font-size: 17px; font-stretch: 84%; text-transform: uppercase; color: var(--tx); }
+.rating-sheet.loud .rating-sheet-item-name { font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--tx); }
 .rating-sheet.loud .rating-sheet-item-top { flex-direction: column; align-items: stretch; gap: 8px; }
 .loud-react { display: flex; gap: 6px; }
 .loud-react button { flex: 1; border: 0; cursor: pointer; font-family: var(--disp); font-weight: 800; font-size: 13px; text-transform: uppercase; padding: 11px 4px; border-radius: 14px; background: var(--s1); color: var(--mu); box-shadow: inset 0 0 0 1px var(--ln); }
@@ -163,7 +165,7 @@
 .loud-rated { padding: 12px 0; border-bottom: 1px solid var(--ln); }
 .loud-rated-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .loud-rated > .loud-rated-name { display: block; margin-bottom: 8px; }
-.loud-rated-name { font-family: var(--disp); font-weight: 800; font-size: 16px; font-stretch: 84%; text-transform: uppercase; color: var(--tx); }
+.loud-rated-name { font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--tx); }
 .loud-rated-remove { background: none; border: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--mu); cursor: pointer; padding: 4px; }
 
 /* Shorter setup (pilot). The wizard keeps its own light page, so these use fixed colors that read on it. */
@@ -278,7 +280,7 @@
 
 /* Staples and foods you like, on tokens */
 .loud-onb .mro-item { border-color: var(--ln); }
-.loud-onb .mro-item-name { font-family: var(--disp); font-weight: 800; font-stretch: 84%; text-transform: uppercase; font-size: 16px; color: var(--tx); }
+.loud-onb .mro-item-name { font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--tx); }
 .loud-onb .loud-mro .loud-react button { background: var(--s1); color: var(--mu); box-shadow: inset 0 0 0 1px var(--ln); }
 .loud-onb .loud-mro .loud-react button[aria-pressed="true"] { color: #141418; }
 .loud-onb .loud-like-add button { background: var(--or); color: #141418; }
@@ -475,3 +477,4 @@ html.loud-app .loud-datenav { margin-top: 48px; }
 .loud-onb .auth-btn:hover:not(:disabled), .loud-onb .btn-primary:hover:not(:disabled) { background: var(--li); filter: brightness(1.04); }
 .loud-onb .btn-primary:disabled, .loud-onb .auth-btn:disabled, .loud-onb .mro-submit:disabled { background: var(--s2); color: var(--fa); opacity: 1; }
 .loud-onb .auth-show-pw { min-width: 44px; min-height: 44px; display: grid; place-items: center; right: 4px; padding: 0 6px; }
+

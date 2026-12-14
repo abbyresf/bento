@@ -282,3 +282,8 @@ html.loud-app .settings input:not([type=checkbox]):not([type=radio]), html.loud-
   background: var(--s1); border: 1.5px solid transparent; color: var(--tx); border-radius: 14px; min-height: 48px;
 }
 html.loud-app .settings input:focus, html.loud-app .settings select:focus { border-color: var(--li); outline: none; }
+
+/* A past meal you did not log is marked by a faded header, not a faded card. Fading the whole card let the pink and
+ * violet background glows show through it, so its Bento's Pick pill read pink while the next meal's read cream. */
+html.loud-app .meal-card.past:not(.confirmed) { opacity: 1; }
+html.loud-app .meal-card.past:not(.confirmed) .meal-card-header { opacity: .6; }
