@@ -11,7 +11,7 @@ html.loud-app .loud-glow { position: fixed; }
 
 /* ---------- Header buttons (help, settings) ---------- */
 html.loud-app .help-btn, html.loud-app .settings-fab {
-  background: var(--gl); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+  background: var(--gl); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
   box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 0 0 1px var(--gl-rim); border: 0; color: var(--tx);
 }
 /* The date row leaves room for the two round buttons pinned top right. */
@@ -21,7 +21,7 @@ html.loud-app .loud-top { padding-right: 116px; flex-wrap: wrap; row-gap: 4px; }
 html.loud-app .bottom-nav {
   left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: auto;
   border-radius: 999px; border: 0; padding: 6px;
-  background: var(--gl); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  background: var(--gl); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
   box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 0 0 1px var(--gl-rim), 0 16px 32px -16px rgba(0,0,0,.6);
 }
 html.loud-app .bottom-nav-tab { color: var(--fa); border-radius: 999px; padding: 6px 4px; }
@@ -244,3 +244,41 @@ html.loud-app .confirm-later { color: var(--mu); }
  * keep for controls only. */
 html.loud-app .food-source { background: none; border: 0; padding: 0; color: var(--mu); }
 html.loud-app .food-source + .food-serving::before { content: "· "; }
+
+/* ---------- Settings in the Loud style ----------
+ * It was the last screen in the old look: orange accents, title case, grey outlined chips. Now it matches the rest:
+ * condensed display headings, lime for what is on and for Save, sentence-case labels in Geist. */
+html.loud-app .settings { background: var(--bg); color: var(--tx); }
+html.loud-app .settings-header { border-bottom: 0; }
+html.loud-app .settings-header h2 {
+  font-family: var(--disp); font-weight: 800; font-stretch: 78%; text-transform: uppercase; letter-spacing: -.02em; font-size: 26px;
+}
+html.loud-app .settings-back { color: var(--tx); font-weight: 700; min-height: 44px; }
+html.loud-app .settings .close-btn { min-width: 44px; min-height: 44px; color: var(--tx); }
+html.loud-app .settings-menu { background: var(--s1); border: 0; border-radius: 22px; }
+html.loud-app .settings-menu-row { min-height: 64px; border-color: var(--ln); }
+html.loud-app .settings-menu-label { font-family: var(--disp); font-weight: 800; font-stretch: 85%; font-size: 18px; color: var(--tx); }
+html.loud-app .settings-menu-hint { color: var(--mu); }
+html.loud-app .settings-section h3 {
+  font-family: var(--disp); font-weight: 800; font-stretch: 80%; text-transform: uppercase; font-size: 20px; color: var(--tx);
+}
+html.loud-app .restriction-section h4, html.loud-app .setting-item label {
+  font-family: var(--sans); font-weight: 700; font-size: 13px; color: var(--mu); text-transform: none; letter-spacing: 0;
+}
+html.loud-app .section-note, html.loud-app .allergen-section-desc, html.loud-app .allergen-contact-note { color: var(--mu); }
+html.loud-app .allergen-contact-link { color: var(--tx); text-decoration: underline; text-underline-offset: 3px; }
+html.loud-app .dietary-toggle, html.loud-app .allergen-toggle {
+  background: var(--s1); border: 0; color: var(--tx); font-weight: 700; min-height: 44px; border-radius: 999px;
+}
+html.loud-app .allergen-toggle { border-radius: 14px; justify-content: center; }
+html.loud-app .dietary-toggle.active, html.loud-app .allergen-toggle.active { background: var(--li); color: var(--ink); }
+html.loud-app .settings-footer { background: linear-gradient(to top, var(--bg) 70%, transparent); border-top: 0; }
+html.loud-app .settings-footer .btn-primary, html.loud-app .settings .btn-primary {
+  background: var(--li); color: var(--ink); border: 0; border-radius: 999px; box-shadow: 0 4px 0 #7E9C12;
+  font-family: var(--disp); font-weight: 800; text-transform: uppercase; min-height: 48px;
+}
+html.loud-app .settings .btn-secondary { background: var(--s2); color: var(--tx); border: 0; border-radius: 999px; min-height: 48px; font-weight: 700; }
+html.loud-app .settings input:not([type=checkbox]):not([type=radio]), html.loud-app .settings select {
+  background: var(--s1); border: 1.5px solid transparent; color: var(--tx); border-radius: 14px; min-height: 48px;
+}
+html.loud-app .settings input:focus, html.loud-app .settings select:focus { border-color: var(--li); outline: none; }
