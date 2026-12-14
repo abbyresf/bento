@@ -70,7 +70,7 @@ export default function LoudToday({
 
   return (
     <section className="loud loud-today" aria-label="Today">
-      <span className="loud-glow" style={{ background: 'var(--or)', width: 240, height: 240, left: 120, top: 60 }} />
+      <span className="loud-glow" style={{ background: 'var(--glow-top)', width: 240, height: 240, left: 120, top: 60 }} />
       <span className="loud-glow" style={{ background: 'var(--lc)', width: 220, height: 220, left: -60, top: 380 }} />
       <span className="loud-glow" style={{ background: 'var(--pk)', width: 200, height: 200, left: 200, top: 520 }} />
 

@@ -28,6 +28,10 @@
 
   --bg: var(--l-bg); --s1: var(--l-s1); --s2: var(--l-s2); --tx: var(--l-tx); --mu: var(--l-mu); --fa: var(--l-fa); --ln: var(--l-ln);
   --gl: var(--l-gl); --gl-hi: var(--l-gl-hi); --gl-rim: var(--l-gl-rim); --gl-sh: var(--l-gl-sh); --glow: var(--l-glow);
+  /* The open meal card and the glow above it: orange in light. Dark mode swaps to sky, since orange on black read as Halloween. */
+  --hero-open: linear-gradient(160deg, #FF8A3D, #FF5A0A);
+  --glow-top: var(--or);
+  --open-btn-bg: var(--li); --open-btn-fg: var(--ink); --open-btn-sh: 0 4px 0 #7E9C12;
   --sheet-edge: transparent;  /* top edge of bottom sheets: none in light, a light rim in dark where sheet and page are both black */
   --lpk: #B0287A;    /* pink dark enough for small text on cream (5.3:1) */
   --lacc: #A84A0A;   /* orange dark enough for small text on cream (5.0:1 on cream, 4.5:1 on the darker surface. #B8500C measured 4.38:1, 13 Dec 2026) */
@@ -41,6 +45,7 @@
     --lacc: var(--li);
     --lpk: var(--pk);
     --sheet-edge: rgba(247, 241, 230, .16);
+    --hero-open: linear-gradient(160deg, #A3E6FF, #7FD8FF); --glow-top: var(--sk); --open-btn-bg: var(--ink); --open-btn-fg: var(--li); --open-btn-sh: 0 4px 0 rgba(0,0,0,.4);
   }
 }
 :root[data-theme="dark"] .loud, :root.loud-app[data-theme="dark"] {
@@ -49,6 +54,7 @@
   --lacc: var(--li);
   --lpk: var(--pk);
   --sheet-edge: rgba(247, 241, 230, .16);
+  --hero-open: linear-gradient(160deg, #A3E6FF, #7FD8FF); --glow-top: var(--sk); --open-btn-bg: var(--ink); --open-btn-fg: var(--li); --open-btn-sh: 0 4px 0 rgba(0,0,0,.4);
 }
 
 /* The page ground while the pilot is on. */
@@ -66,7 +72,8 @@
 .loud-streak::before { content: ""; width: 10px; height: 13px; background: var(--or); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
 
 .loud-hero { border-radius: 30px; padding: 16px; margin-top: 12px; color: var(--ink); }
-.loud-hero.is-or { background: linear-gradient(160deg, #FF8A3D, #FF5A0A); color: var(--ink); }  /* ink, per the rule above: white measured 2.35 to 3.1:1 here */
+.loud-hero.is-or { background: var(--hero-open); color: var(--ink); }  /* ink, per the rule above: white measured 2.35 to 3.1:1 here */
+.loud-hero.is-or .loud-primary.is-li { background: var(--open-btn-bg); color: var(--open-btn-fg); box-shadow: var(--open-btn-sh); }
 .loud-hero.is-sk { background: var(--sk); }
 .loud-hero.is-lc { background: linear-gradient(150deg, var(--lc), var(--pk)); }
 .loud-hero.is-glass { color: var(--tx); }
