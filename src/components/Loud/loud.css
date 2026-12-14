@@ -28,7 +28,7 @@
 
   --bg: var(--l-bg); --s1: var(--l-s1); --s2: var(--l-s2); --tx: var(--l-tx); --mu: var(--l-mu); --fa: var(--l-fa); --ln: var(--l-ln);
   --gl: var(--l-gl); --gl-hi: var(--l-gl-hi); --gl-rim: var(--l-gl-rim); --gl-sh: var(--l-gl-sh); --glow: var(--l-glow);
-  --lacc: #B8500C;   /* orange dark enough for small text on cream (4.9:1) */
+  --lacc: #A84A0A;   /* orange dark enough for small text on cream (5.0:1 on cream, 4.5:1 on the darker surface. #B8500C measured 4.38:1, 13 Dec 2026) */
   color: var(--tx);
   font-family: var(--sans);
 }
@@ -60,7 +60,7 @@
 .loud-streak::before { content: ""; width: 10px; height: 13px; background: var(--or); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; }
 
 .loud-hero { border-radius: 30px; padding: 16px; margin-top: 12px; color: var(--ink); }
-.loud-hero.is-or { background: linear-gradient(160deg, #FF8A3D, #FF5A0A); color: #fff; }
+.loud-hero.is-or { background: linear-gradient(160deg, #FF8A3D, #FF5A0A); color: var(--ink); }  /* ink, per the rule above: white measured 2.35 to 3.1:1 here */
 .loud-hero.is-sk { background: var(--sk); }
 .loud-hero.is-lc { background: linear-gradient(150deg, var(--lc), var(--pk)); }
 .loud-hero.is-glass { color: var(--tx); }
@@ -70,7 +70,7 @@
 .loud-hero.is-glass .loud-rows { background: rgba(127,127,127,.08); }
 .loud-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-top: 1px solid rgba(20,20,24,.14); }
 .loud-row:first-child { border-top: 0; }
-.loud-hero.is-or .loud-row { border-color: rgba(255,255,255,.2); }
+.loud-hero.is-or .loud-row { border-color: rgba(20,20,24,.16); }
 .loud-row b { flex: 1; font-family: var(--disp); font-weight: 800; font-size: 18px; font-stretch: 84%; text-transform: uppercase; letter-spacing: -.01em; line-height: 1.05; }
 .loud-row span { font-size: 13px; font-weight: 700; opacity: .85; white-space: nowrap; }
 .loud-empty { padding: 14px 0; font-size: 14px; font-weight: 600; opacity: .85; }
@@ -465,3 +465,13 @@ html.loud-app .loud-datenav { margin-top: 48px; }
 /* Ring tile text: number, "of 2,200", then a small caps label. One line each, so every tile lines up. */
 .loud-ring .loud-ring-of { font-size: 12px; font-weight: 700; color: var(--mu); margin-top: 3px; line-height: 1.2; white-space: nowrap; }
 .loud-ring .loud-ring-label { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--fa); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The Add button on Foods you like, when there is nothing to add: a quiet surface, not a dimmed orange that read
+ * like an active button. */
+.loud-onb .loud-like-add button:disabled { background: var(--s2); color: var(--fa); opacity: 1; }
+
+/* Sign-in and sign-up buttons keep their lime on hover. The base stylesheet's hover turned them orange, which read as
+ * a different, disabled-looking button under a mouse (13 Dec 2026). Disabled is a quiet surface, never a faded accent. */
+.loud-onb .auth-btn:hover:not(:disabled), .loud-onb .btn-primary:hover:not(:disabled) { background: var(--li); filter: brightness(1.04); }
+.loud-onb .btn-primary:disabled, .loud-onb .auth-btn:disabled, .loud-onb .mro-submit:disabled { background: var(--s2); color: var(--fa); opacity: 1; }
+.loud-onb .auth-show-pw { min-width: 44px; min-height: 44px; display: grid; place-items: center; right: 4px; padding: 0 6px; }

@@ -13,7 +13,7 @@
   --gl: linear-gradient(145deg, rgba(255,255,255,.82) 0%, rgba(255,255,255,.42) 45%, rgba(255,255,255,.6) 100%);
   --gl-hi: rgba(255,255,255,1); --gl-rim: rgba(20,20,24,.06); --gl-sh: 0 12px 26px -16px rgba(60,40,20,.35);
   --glow: .42;
-  --lacc: #B8500C;
+  --lacc: #A84A0A;
 
   position: relative;
   isolation: isolate;

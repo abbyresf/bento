@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRefreshOnShow } from '../../lib/useRefreshOnShow';
-import { Capacitor } from '@capacitor/core';
 import { useFriends, refreshFriends } from '../../lib/friendsStore';
 import { clearHere, setSharing, endFriend, blockFriend, getDuoStreak, getDuoQuests, claimDuoQuest, getDuoPerks, ackPlate } from '../../lib/duo';
 import { claimWeeks, groupQuests, questText } from '../../data/duoQuests';
@@ -185,7 +184,6 @@ export default function FriendsTab() {
   const act = async (fn) => { setBusy(true); await fn(); await refreshFriends(); setBusy(false); setConfirm(null); setOpen(null); };
 
   const offline = status === 'offline';
-  const isNative = Capacitor.isNativePlatform();
 
   return (
     <div className={`ft-page${LOUD ? ' loud loud-buddies' : ''}`} ref={pageRef}>
@@ -217,7 +215,6 @@ export default function FriendsTab() {
             <button className="fr-btn" onClick={() => setSheet('invite')} disabled={offline}>Invite a buddy</button>
             <button className="fr-link" onClick={() => setSheet('invite')}>Have a code?</button>
           </div>
-          {!isNative && <p className="fr-note">Invites are sent from the iPhone app.</p>}
         </section>
       ) : (
         <>

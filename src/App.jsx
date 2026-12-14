@@ -148,6 +148,8 @@ function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       settled = true;
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+      // Remembered so the sign-in screen can say "Welcome back" only to someone who has been here before.
+      if (s) { try { localStorage.setItem('bento_signed_in_before', '1'); } catch { /* storage unavailable */ } }
       setSession(s ?? null);
     });
     return () => subscription.unsubscribe();

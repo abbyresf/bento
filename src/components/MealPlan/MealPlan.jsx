@@ -1036,10 +1036,16 @@ export default function MealPlan({ settingsVersion = 0, onOpenBuddies, onPersona
 
   if (loading) {
     return (
-      <div className="meal-plan-loading">
-        <div className="spinner"></div>
-        <p className="loading-message">Fetching today's menu…</p>
-        <p className="loading-sub">Optimizing your meal plan</p>
+      // A skeleton in the shape of Today: date row, Bento's line, the hero, four stat tiles, two meal cards. The page
+      // keeps its layout while the menu loads, and nothing jumps when it arrives.
+      <div className="meal-plan-skeleton" role="status" aria-live="polite">
+        <span className="sr-only">Loading today's menu</span>
+        <div className="sk sk-date" />
+        <div className="sk-row"><div className="sk sk-av" /><div className="sk sk-say" /></div>
+        <div className="sk sk-hero" />
+        <div className="sk-stats">{[0, 1, 2, 3].map((i) => <div key={i} className="sk sk-stat" />)}</div>
+        <div className="sk sk-card" />
+        <div className="sk sk-card" />
       </div>
     );
   }

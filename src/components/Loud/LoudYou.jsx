@@ -66,7 +66,12 @@ export default function LoudYou({ onOpenSettings }) {
         <div style={{ background: 'var(--sk)' }}><b>{week?.newDishes ?? '–'}</b><span>new dishes</span></div>
       </div>
 
-      {week && data.proteinTarget ? (
+      {week && week.mealsLogged === 0 && (
+        // A new week, or a new student: say how the charts fill in, instead of showing empty bars with no hint.
+        <p className="ly-empty">Log a meal on Today with I ate this. Your protein chart and streak calendar fill in here.</p>
+      )}
+
+      {week && data.proteinTarget && week.mealsLogged > 0 ? (
         <div className="ly-card loud-glass">
           <div className="ly-card-head"><span>Protein by day</span><span className="hit">{week.daysOnGoal} of 7 on goal</span></div>
           <div className="ly-chart" style={{ '--goal': `${Math.round((data.proteinTarget / maxP) * 100)}%` }}>

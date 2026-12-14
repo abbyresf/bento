@@ -3,21 +3,21 @@ import assert from 'node:assert/strict';
 import { setupSteps } from '../src/components/Loud/setupSteps.js';
 import { likedIdsFrom, withLikes, cleanLike } from '../src/components/Loud/likes.js';
 
-test('just browsing: school, why, then the two optional steps, nothing about the body', () => {
-  assert.deepEqual(setupSteps({ why: ['good'] }), ['university', 'why', 'swipe', 'likes']);
+test('just browsing: school, why, allergies, then the two optional steps, nothing about the body', () => {
+  assert.deepEqual(setupSteps({ why: ['good'] }), ['university', 'why', 'dietary', 'swipe', 'likes']);
 });
 
 test('hit my goals or a sport asks the details and ends on the review of targets', () => {
   for (const why of [['goals'], ['sport']]) {
-    assert.deepEqual(setupSteps({ why }), ['university', 'why', 'basics', 'activity', 'goals', 'swipe', 'likes', 'review']);
+    assert.deepEqual(setupSteps({ why }), ['university', 'why', 'basics', 'activity', 'goals', 'dietary', 'swipe', 'likes', 'review']);
   }
 });
 
 test('skipping the details drops them and the review, so the starter target is used', () => {
-  assert.deepEqual(setupSteps({ why: ['goals'], detailsSkipped: true }), ['university', 'why', 'swipe', 'likes']);
+  assert.deepEqual(setupSteps({ why: ['goals'], detailsSkipped: true }), ['university', 'why', 'dietary', 'swipe', 'likes']);
 });
 
-test('eat safely asks restrictions, and the study question stays on the iPhone app', () => {
+test('every path asks allergies, since a student with a nut allergy may pick any reason', () => {
   assert.deepEqual(setupSteps({ why: ['safe'], research: true }), ['university', 'why', 'dietary', 'swipe', 'likes', 'study']);
 });
 
