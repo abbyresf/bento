@@ -39,7 +39,12 @@ if (!template.includes(MOUNT)) {
 
 // Same <head> as index.html, so the prerendered page keeps the canonical URL,
 // the meta description, the JSON-LD and every asset link already tuned for SEO.
-const html = template.replace(MOUNT, `<div id="root">${markup}</div>`);
+// The boot shell (index.html) covers the screen until the app draws. The landing page arrives already drawn, so it
+// goes, or it would hide the copy from anyone who has not run the script yet.
+const html = template
+  .replace(MOUNT, `<div id="root">${markup}</div>`)
+  .replace(/\s*<div id="boot-shell"[\s\S]*?<!--\/boot-shell-->/, '');
+if (html.includes('boot-shell')) throw new Error('the boot shell is still in home.html');
 await writeFile(path.join(dist, 'home.html'), html, 'utf8');
 
 await rm(ssrDir, { recursive: true, force: true });

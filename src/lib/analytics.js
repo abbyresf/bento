@@ -19,7 +19,6 @@
  *
  * Every call is wrapped: analytics must never break the app. */
 
-import posthog from 'posthog-js';
 import { Capacitor } from '@capacitor/core';
 import { version } from '../../package.json';
 
@@ -71,11 +70,23 @@ function scrub(event) {
   return event;
 }
 
+/* PostHog is about 130 KB compressed. It used to sit in the main bundle, so every cold start downloaded and parsed it
+ * before the first frame (13 Dec 2026: 4s to first paint on a phone). Now it loads once the page has drawn. Calls made
+ * before then wait in a queue and run in order when it arrives. */
+let posthog = null;
+const queue = [];
+
 function safe(fn) {
   return (...args) => {
     if (!on) return;
+    if (!posthog) { if (queue.length < 100) queue.push(() => fn(...args)); return; }
     try { fn(...args); } catch { /* never let analytics break the app */ }
   };
+}
+
+function afterFirstPaint(cb) {
+  const idle = window.requestIdleCallback ?? ((f) => setTimeout(f, 1500));
+  requestAnimationFrame(() => idle(cb, { timeout: 4000 }));
 }
 
 export function initAnalytics() {
@@ -85,8 +96,9 @@ export function initAnalytics() {
   if (STAFF_PATHS.test(window.location.pathname)) return;
   if (!Capacitor.isNativePlatform() && !LIVE_HOST.test(window.location.hostname)
       && !import.meta.env.VITE_POSTHOG_DEV) return;
-  try {
-    posthog.init(KEY, {
+  on = true;
+  afterFirstPaint(() => import('posthog-js').then(({ default: ph }) => {
+    ph.init(KEY, {
       api_host: HOST,
       autocapture: false,
       capture_pageview: false,
@@ -104,12 +116,10 @@ export function initAnalytics() {
       // until they sign in.
       person_profiles: 'identified_only',
     });
-    posthog.register({ platform: platform(), app_version: version });
-    on = true;
-  } catch {
-    on = false;
-    return;
-  }
+    ph.register({ platform: platform(), app_version: version });
+    posthog = ph;
+    for (const run of queue.splice(0)) { try { run(); } catch { /* skip */ } }
+  }).catch(() => { on = false; queue.length = 0; }));
 
   // A cold launch is an open. So is coming back after the app was put away.
   foregroundSince = Date.now();

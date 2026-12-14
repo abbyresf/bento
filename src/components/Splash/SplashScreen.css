@@ -73,3 +73,6 @@
   .splash-sheen { animation: none; opacity: 0; }
   .splash-screen { transition: none; }
 }
+
+/* The boot shell (index.html) already showed the logo, so the splash starts with it in place. */
+html.boot-shown .splash-logo { animation: none; }
