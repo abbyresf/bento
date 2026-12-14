@@ -254,54 +254,6 @@ export default function FriendsTab() {
 
 
           <section className="ft-card">
-            <h3 className="ft-section">Quests</h3>
-            {questsUnreadable && <p className="fr-note">Quests could not load. Pull down to try again, or reopen the app.</p>}
-            {questList.length > 0 && (
-              <>
-                <p className="ft-quests-head">
-                  Finish one with a buddy, then tap Claim. Quests reset every Monday.
-                  {perks === 0 ? " Your first claim unlocks Bento's colors." : ''}
-                </p>
-                <ul className="qd-list">
-                  {questList.map((g) => {
-                    const t = questText(g);
-                    return (
-                    <li key={`${g.quest.id}-${g.week}`} className={`qd-card ${g.state}${g.quest.fun ? ' fun' : ''}${g.action === 'claim' ? ' can-claim' : ''}`}>
-                      <span className="qd-emoji" aria-hidden="true">{g.quest.emoji}</span>
-                      <div className="qd-body">
-                        <span className="qd-title">{g.quest.title}</span>
-                        <span className="qd-what">{t.what}</span>
-                        <span className="qd-bar" aria-hidden="true">
-                          <i style={{ width: `${Math.round((Math.min(g.progress, g.target) / (g.target || 1)) * 100)}%` }} />
-                        </span>
-                        <span className="qd-meta">{t.meta}</span>
-                        {g.action === 'rate' && (
-                          <span className="qd-stars" role="group" aria-label={`Rate ${g.detail}`}>
-                            {[1, 2, 3, 4, 5].map((n) => (
-                              <button key={n} disabled={busy || offline} onClick={() => rate(g, n)} aria-label={`${n} star${n > 1 ? 's' : ''}`}>★</button>
-                            ))}
-                          </span>
-                        )}
-                      </div>
-                      {(g.action === 'start' || g.action === 'pick' || g.action === 'nominate') && (
-                        <button className="fr-btn" disabled={busy || offline} onClick={() => openQuest(g)}>{g.action === 'start' ? 'Start' : 'Pick'}</button>
-                      )}
-                      {g.action === 'tap' && <button className="fr-btn" disabled={busy || offline} onClick={() => tapQuest(g)}>I did it</button>}
-                      {g.action === 'approve' && <button className="fr-btn" disabled={busy || offline} onClick={() => approve(g)}>Accept</button>}
-                      {g.action === 'claim' && (
-                        <button className="fr-btn" disabled={busy || offline} onClick={() => claim(g.friendId, g.quest.id, g.week)}>Claim</button>
-                      )}
-                      {g.state === 'claimed' && <span className="ft-claimed">Claimed</span>}
-                    </li>
-                    );
-                  })}
-                </ul>
-                {claimNote && <p className="fr-ok">{claimNote}</p>}
-              </>
-            )}
-          </section>
-
-          <section className="ft-card">
             <h3 className="ft-section">Your buddies</h3>
             <div className="fr-list" style={{ marginTop: 0 }}>
               {friends.map((f) => {
@@ -365,6 +317,56 @@ export default function FriendsTab() {
               </div>
             )}
           </section>
+
+          <section className="ft-card">
+            <h3 className="ft-section">Quests</h3>
+            {questsUnreadable && <p className="fr-note">Quests could not load. Pull down to try again, or reopen the app.</p>}
+            {questList.length > 0 && (
+              <>
+                <p className="ft-quests-head">
+                  Finish one with a buddy, then tap Claim. Quests reset every Monday.
+                  {perks === 0 ? " Your first claim unlocks Bento's colors." : ''}
+                </p>
+                <ul className="qd-list">
+                  {questList.map((g) => {
+                    const t = questText(g);
+                    return (
+                    <li key={`${g.quest.id}-${g.week}`} className={`qd-card ${g.state}${g.quest.fun ? ' fun' : ''}${g.action === 'claim' ? ' can-claim' : ''}`}>
+                      <span className="qd-emoji" aria-hidden="true">{g.quest.emoji}</span>
+                      <div className="qd-body">
+                        <span className="qd-title">{g.quest.title}</span>
+                        <span className="qd-what">{t.what}</span>
+                        <span className="qd-bar" aria-hidden="true">
+                          <i style={{ width: `${Math.round((Math.min(g.progress, g.target) / (g.target || 1)) * 100)}%` }} />
+                        </span>
+                        <span className="qd-meta">{t.meta}</span>
+                        {g.action === 'rate' && (
+                          <span className="qd-stars" role="group" aria-label={`Rate ${g.detail}`}>
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <button key={n} disabled={busy || offline} onClick={() => rate(g, n)} aria-label={`${n} star${n > 1 ? 's' : ''}`}>★</button>
+                            ))}
+                          </span>
+                        )}
+                      </div>
+                      {(g.action === 'start' || g.action === 'pick' || g.action === 'nominate') && (
+                        <button className="fr-btn" disabled={busy || offline} onClick={() => openQuest(g)}>{g.action === 'start' ? 'Start' : 'Pick'}</button>
+                      )}
+                      {g.action === 'tap' && <button className="fr-btn" disabled={busy || offline} onClick={() => tapQuest(g)}>I did it</button>}
+                      {g.action === 'approve' && <button className="fr-btn" disabled={busy || offline} onClick={() => approve(g)}>Accept</button>}
+                      {g.action === 'claim' && (
+                        <button className="fr-btn" disabled={busy || offline} onClick={() => claim(g.friendId, g.quest.id, g.week)}>Claim</button>
+                      )}
+                      {g.state === 'claimed' && <span className="ft-claimed">Claimed</span>}
+                    </li>
+                    );
+                  })}
+                </ul>
+                {claimNote && <p className="fr-ok">{claimNote}</p>}
+              </>
+            )}
+          </section>
+
+
         </>
       )}
 

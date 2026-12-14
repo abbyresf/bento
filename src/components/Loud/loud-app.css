@@ -287,3 +287,15 @@ html.loud-app .settings input:focus, html.loud-app .settings select:focus { bord
  * violet background glows show through it, so its Bento's Pick pill read pink while the next meal's read cream. */
 html.loud-app .meal-card.past:not(.confirmed) { opacity: 1; }
 html.loud-app .meal-card.past:not(.confirmed) .meal-card-header { opacity: .6; }
+
+/* Unselected tabs use the muted text colour (4.9:1), not the faint one (2.2:1). The visible pill stays thin, and each tab's tap area reaches 44px tall. */
+html.loud-app .bottom-nav-tab { color: var(--mu); }
+html.loud-app .bottom-nav-tab.active { color: var(--bg); }
+html.loud-app .bottom-nav-tab::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+
+/* Small buttons keep their look and get a 44px tall tap area. */
+html.loud-app .quest-claim, html.loud-app .fr-btn, html.loud-app .loud-closet-link, html.loud-app .lf-top-link { position: relative; }
+html.loud-app .quest-claim::after, html.loud-app .fr-btn::after, html.loud-app .loud-closet-link::after, html.loud-app .lf-top-link::after {
+  content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%);
+}
+html.loud-app .loud-secondary { min-height: 44px; margin-block: -6px; }

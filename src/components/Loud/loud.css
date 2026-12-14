@@ -28,6 +28,7 @@
 
   --bg: var(--l-bg); --s1: var(--l-s1); --s2: var(--l-s2); --tx: var(--l-tx); --mu: var(--l-mu); --fa: var(--l-fa); --ln: var(--l-ln);
   --gl: var(--l-gl); --gl-hi: var(--l-gl-hi); --gl-rim: var(--l-gl-rim); --gl-sh: var(--l-gl-sh); --glow: var(--l-glow);
+  --lpk: #B0287A;    /* pink dark enough for small text on cream (5.3:1) */
   --lacc: #A84A0A;   /* orange dark enough for small text on cream (5.0:1 on cream, 4.5:1 on the darker surface. #B8500C measured 4.38:1, 13 Dec 2026) */
   color: var(--tx);
   font-family: var(--sans);
@@ -37,12 +38,14 @@
     --bg: var(--d-bg); --s1: var(--d-s1); --s2: var(--d-s2); --tx: var(--d-tx); --mu: var(--d-mu); --fa: var(--d-fa); --ln: var(--d-ln);
     --gl: var(--d-gl); --gl-hi: var(--d-gl-hi); --gl-rim: var(--d-gl-rim); --gl-sh: var(--d-gl-sh); --glow: var(--d-glow);
     --lacc: var(--li);
+    --lpk: var(--pk);
   }
 }
 :root[data-theme="dark"] .loud, :root.loud-app[data-theme="dark"] {
   --bg: var(--d-bg); --s1: var(--d-s1); --s2: var(--d-s2); --tx: var(--d-tx); --mu: var(--d-mu); --fa: var(--d-fa); --ln: var(--d-ln);
   --gl: var(--d-gl); --gl-hi: var(--d-gl-hi); --gl-rim: var(--d-gl-rim); --gl-sh: var(--d-gl-sh); --glow: var(--d-glow);
   --lacc: var(--li);
+  --lpk: var(--pk);
 }
 
 /* The page ground while the pilot is on. */

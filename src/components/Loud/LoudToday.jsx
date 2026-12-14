@@ -90,7 +90,7 @@ export default function LoudToday({
       )}
 
       <div key={`hero-${flash}`} className={`loud-hero ${heroClass}${heroClass === 'is-glass' ? ' loud-glass' : ''}${flash ? ' is-logged' : ''}${allLogged && flash ? ' is-done' : ''}`}>
-        <div className="loud-label" style={isBefore ? { color: 'var(--pk)', opacity: 1 } : undefined}>{label}</div>
+        <div className="loud-label" style={isBefore ? { color: 'var(--lpk)', opacity: 1 } : undefined}>{label}</div>
         <div className="loud-big">{big}</div>
 
         {!next && (

@@ -119,3 +119,14 @@ html.loud-app:not([data-theme="light"]) .lf-icon.is-reposted { color: var(--li);
 .lf-rules ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .lf-rules li { position: relative; padding-left: 22px; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--tx); }
 .lf-rules li::before { content: ''; position: absolute; left: 4px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--lacc); }
+
+/* Post button hides while scrolling down. */
+.lf-fab { transition: transform .2s ease, opacity .2s ease; }
+.lf-fab.is-hidden { transform: translateY(20px) scale(.9); opacity: 0; pointer-events: none; }
+
+/* Tap areas reach 44px without changing how the post looks. */
+.lf-post:not(.is-auto) > .lf-foot { gap: 0; }
+.lf-post:not(.is-auto) > .lf-foot .lf-icon { min-width: 44px; min-height: 44px; margin: -9px 0; }
+.lf-vote button, .lf-post > .lf-flag { position: relative; }
+.lf-vote button::after { content: ''; position: absolute; inset: -6px; }
+.lf-post > .lf-flag::after { content: ''; position: absolute; inset: -11px; }

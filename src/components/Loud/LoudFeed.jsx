@@ -49,6 +49,20 @@ export default function LoudFeed() {
   const [loaded, setLoaded] = useState(false);
   const [thread, setThread] = useState(null);
   const [composing, setComposing] = useState(false);
+  // The Post button steps aside while you scroll down, so it never sits on a post's votes, and comes back when you scroll up.
+  const [fabHidden, setFabHidden] = useState(false);
+  useEffect(() => {
+    let last = null;
+    const onScroll = (e) => {
+      const el = e.target === document ? document.scrollingElement : e.target;
+      if (!el || typeof el.scrollTop !== 'number') return;
+      const y = el.scrollTop;
+      if (last !== null && Math.abs(y - last) > 6) setFabHidden(y > last && y > 80);
+      last = y;
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, []);
   const [showPolicy, setShowPolicy] = useState(false);
   const [showRules, setShowRules] = useState(() => !rulesSeen());
   const [reported, setReported] = useState(new Set());
@@ -201,7 +215,7 @@ export default function LoudFeed() {
         </div>
       )}
 
-      <button type="button" className="lf-fab" onClick={() => setComposing(true)}>+ Post</button>
+      <button type="button" className={`lf-fab${fabHidden ? ' is-hidden' : ''}`} tabIndex={fabHidden ? -1 : 0} aria-hidden={fabHidden || undefined} onClick={() => setComposing(true)}>+ Post</button>
 
       {/* Sheets render on the page itself, above the tab bar: the feed's own layer is isolated for the glows. */}
       {composing && (
