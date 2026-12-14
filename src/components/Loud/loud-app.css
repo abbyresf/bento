@@ -299,3 +299,17 @@ html.loud-app .quest-claim::after, html.loud-app .fr-btn::after, html.loud-app .
   content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%);
 }
 html.loud-app .loud-secondary { min-height: 44px; margin-block: -6px; }
+
+/* Settings fields get a visible edge in both themes, not only a fill a shade off the page. */
+html.loud-app .settings input:not([type=checkbox]):not([type=radio]):not(:focus), html.loud-app .settings select:not(:focus) { border-color: rgba(127,127,127,.38); }
+/* Focus edge: lime is invisible on cream, so the accent token (dark orange in light, lime in dark). */
+html.loud-app .settings input:focus, html.loud-app .settings select:focus { border-color: var(--lacc); }
+
+/* Icons you tap need 3:1 against the page. The faint colour (2.2 to 2.9:1) stays for decoration only. */
+html.loud-app .lf-vote button:not(.on), html.loud-app .lf-post > .lf-flag:not(.is-flagged),
+html.loud-app .expand-btn, html.loud-app .remove-btn { color: var(--mu); }
+
+/* Bottom sheets get a rim along the top in dark mode so they stand off the dimmed page. */
+html.loud-app .fr-sheet, html.loud-app .lf-sheet, html.loud-app .loud-log-sheet, html.loud-app .fb-sheet {
+  box-shadow: inset 0 1px 0 var(--sheet-edge), 0 -18px 40px -12px rgba(0,0,0,.55);
+}

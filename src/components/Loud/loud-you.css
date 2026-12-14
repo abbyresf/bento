@@ -74,3 +74,10 @@ html.loud-app .badges-hero-name, html.loud-app .badge-row-name { font-family: va
 .loud-you .streak-history-count { color: var(--tx); font-weight: 800; }
 .loud-you .insights-goals { background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln); border-radius: 20px; }
 .ly-empty { margin: 12px 2px 4px; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--mu); }
+
+/* Readable in both themes: tile labels 5:1+ on their colour, day letters and
+   below-goal bars in the muted text colour (3:1+ for the bars, as data). */
+.ly-stats span { color: rgba(20,20,24,.86); }
+.ly-days span { color: var(--mu); font-size: 11px; }
+.ly-chart i { background: var(--mu); }
+.ly-chart i.on { background: var(--or); }

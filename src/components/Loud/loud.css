@@ -28,6 +28,7 @@
 
   --bg: var(--l-bg); --s1: var(--l-s1); --s2: var(--l-s2); --tx: var(--l-tx); --mu: var(--l-mu); --fa: var(--l-fa); --ln: var(--l-ln);
   --gl: var(--l-gl); --gl-hi: var(--l-gl-hi); --gl-rim: var(--l-gl-rim); --gl-sh: var(--l-gl-sh); --glow: var(--l-glow);
+  --sheet-edge: transparent;  /* top edge of bottom sheets: none in light, a light rim in dark where sheet and page are both black */
   --lpk: #B0287A;    /* pink dark enough for small text on cream (5.3:1) */
   --lacc: #A84A0A;   /* orange dark enough for small text on cream (5.0:1 on cream, 4.5:1 on the darker surface. #B8500C measured 4.38:1, 13 Dec 2026) */
   color: var(--tx);
@@ -39,6 +40,7 @@
     --gl: var(--d-gl); --gl-hi: var(--d-gl-hi); --gl-rim: var(--d-gl-rim); --gl-sh: var(--d-gl-sh); --glow: var(--d-glow);
     --lacc: var(--li);
     --lpk: var(--pk);
+    --sheet-edge: rgba(247, 241, 230, .16);
   }
 }
 :root[data-theme="dark"] .loud, :root.loud-app[data-theme="dark"] {
@@ -46,6 +48,7 @@
   --gl: var(--d-gl); --gl-hi: var(--d-gl-hi); --gl-rim: var(--d-gl-rim); --gl-sh: var(--d-gl-sh); --glow: var(--d-glow);
   --lacc: var(--li);
   --lpk: var(--pk);
+  --sheet-edge: rgba(247, 241, 230, .16);
 }
 
 /* The page ground while the pilot is on. */
@@ -469,7 +472,7 @@ html.loud-app .loud-datenav { margin-top: 48px; }
 
 /* Ring tile text: number, "of 2,200", then a small caps label. One line each, so every tile lines up. */
 .loud-ring .loud-ring-of { font-size: 12px; font-weight: 700; color: var(--mu); margin-top: 3px; line-height: 1.2; white-space: nowrap; }
-.loud-ring .loud-ring-label { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--fa); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loud-ring .loud-ring-label { display: block; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* The Add button on Foods you like, when there is nothing to add: a quiet surface, not a dimmed orange that read
  * like an active button. */

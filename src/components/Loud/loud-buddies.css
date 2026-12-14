@@ -118,3 +118,12 @@ html.loud-app .closet h2, html.loud-app .closet h3:first-of-type { font-family: 
 html.loud-app .fr-sheet .fr-ok { color: var(--lacc); }
 html.loud-app .fr-sheet .fr-friend { background: var(--s1); border: 0; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--ln); color: var(--tx); }
 html.loud-app .fr-sheet .fr-friend-sub { color: var(--mu); }
+
+/* Buddy search, shown from 6 buddies. 16px text so iOS does not zoom on focus. */
+.loud-buddies .fr-search {
+  display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 0 0 10px; padding: 0 14px;
+  border: 0; border-radius: 14px; background: var(--s1); color: var(--tx); box-shadow: inset 0 0 0 1px var(--ln);
+  font: inherit; font-size: 16px; font-weight: 600;
+}
+.loud-buddies .fr-search::placeholder { color: var(--mu); }
+.loud-buddies .fr-search:focus-visible { outline: 2px solid var(--lacc); outline-offset: 1px; }
