@@ -89,6 +89,7 @@ export default function MealCard({
   meal,
   mealTime,
   isPast,
+  isFuture = false,
   locationOptions,
   locationData,
   onRetryMenu,
@@ -485,14 +486,17 @@ export default function MealCard({
             </div>
           )}
 
-          {!isConfirmed && (
+          {!isConfirmed && isFuture && (
+            <p className="confirm-later">You can log this meal once you have eaten it.</p>
+          )}
+          {!isConfirmed && !isFuture && (
             <button
               className="confirm-btn"
               onClick={() => { haptics.medium(); onConfirm(); }}
               disabled={isConfirming || emptyCustomPlate}
               title={emptyCustomPlate ? 'Browse the menu to build your plate first' : undefined}
             >
-              {isConfirming ? 'Saving…' : 'Mark as Eaten!'}
+              {isConfirming ? 'Saving…' : 'I ate this'}
             </button>
           )}
         </div>

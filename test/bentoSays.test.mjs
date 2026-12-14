@@ -37,6 +37,13 @@ test('a live streak in the evening is named, and never framed as a loss', () => 
   assert.match(r.text, /6-day streak is still going/);
 });
 
+test('a lapsed or never-started streak is not called still going', () => {
+  const lapsed = bentoSays({ hour: 18, today: T, confirmed: none, streak: { currentStreak: 1, lastConfirmedDate: '2026-09-20' } });
+  assert.doesNotMatch(lapsed.text, /still going/);
+  const never = bentoSays({ hour: 18, today: T, confirmed: none, streak: { currentStreak: 1, lastConfirmedDate: null } });
+  assert.doesNotMatch(never.text, /still going/);
+});
+
 test('confirming today shows the running count', () => {
   const r = bentoSays({ hour: 13, today: T, confirmed: { ...none, lunch: true }, streak: { currentStreak: 1, lastConfirmedDate: T } });
   assert.equal(r.text, '1 day and counting.');

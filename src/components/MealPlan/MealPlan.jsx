@@ -923,6 +923,8 @@ export default function MealPlan({ settingsVersion = 0, onOpenBuddies, onPersona
 
   const handleConfirmMeal = async (meal) => {
     if (confirmingMeals[meal] || confirmedMeals[meal]) return;
+    // Nobody has eaten tomorrow's meal yet. The button is gone on future days, and this keeps any other path honest.
+    if (viewDate > localDateStr()) return;
     setConfirmingMeals(prev => ({ ...prev, [meal]: true }));
     const location = selectedLocation[meal];
     const mealItems = customMeals[meal]?.items ?? mealPlan[location][meal].items;
@@ -1337,6 +1339,7 @@ export default function MealPlan({ settingsVersion = 0, onOpenBuddies, onPersona
             meal={meal}
             mealTime={mealHoursFor(menu, selectedLocation[meal], meal)}
             isPast={getMealPast(meal)}
+            isFuture={viewDate > localDateStr()}
             locationOptions={Object.values(getSelectableLocations(getUniversityConfig(university))).map(loc => ({
               id: loc.id,
               label: loc.shortName,

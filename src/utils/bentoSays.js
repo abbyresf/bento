@@ -42,13 +42,19 @@ export function bentoSays({ hour, today, confirmed, streak }) {
   const done = ['breakfast', 'lunch', 'dinner'].filter((m) => confirmed?.[m]).length;
   const current = streak?.currentStreak ?? 0;
   const confirmedToday = streak?.lastConfirmedDate === today;
+  // A streak is still going only if a meal was confirmed in the last two days (the server forgives one missed day).
+  // Without this, someone who last confirmed weeks ago, or never, heard "Your 1-day streak is still going".
+  const daysSince = streak?.lastConfirmedDate
+    ? Math.round((new Date(`${today}T12:00:00`) - new Date(`${streak.lastConfirmedDate}T12:00:00`)) / 86400000)
+    : Infinity;
+  const streakLive = current > 0 && daysSince <= 2;
 
   if (done === 3) {
     return { mood: 'cheer', text: 'All three meals logged. Nice work.' };
   }
 
   // The streak is alive, nothing has counted today, and it is evening.
-  if (current > 0 && !confirmedToday && done === 0 && hour >= 17) {
+  if (streakLive && !confirmedToday && done === 0 && hour >= 17) {
     return { mood: 'happy', text: `Your ${current}-day streak is still going. One tap keeps it.` };
   }
 

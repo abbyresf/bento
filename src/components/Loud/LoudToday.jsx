@@ -93,8 +93,17 @@ export default function LoudToday({
         <div className="loud-label" style={isBefore ? { color: 'var(--pk)', opacity: 1 } : undefined}>{label}</div>
         <div className="loud-big">{big}</div>
 
-        {!next && !allLogged && (
-          <button type="button" className="loud-primary is-li" onClick={() => { haptics.light(); setLogging(true); }}>Log a meal you ate</button>
+        {!next && (
+          // After the last hall closes, the next useful thing is tomorrow's plan. Logging a meal already eaten stays
+          // one tap away under it. A new student who signed up at 9pm used to see only "Closed" and "Log a meal".
+          <>
+            {dateNav?.onNext && !dateNav.nextDisabled && (
+              <button type="button" className="loud-primary is-li" onClick={() => { haptics.light(); dateNav.onNext(); }}>See tomorrow's plan</button>
+            )}
+            {!allLogged && (
+              <button type="button" className="loud-secondary" onClick={() => { haptics.light(); setLogging(true); }}>Log a meal you ate</button>
+            )}
+          </>
         )}
         {next && (
           <>
