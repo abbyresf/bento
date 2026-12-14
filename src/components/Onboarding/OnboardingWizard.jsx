@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ACTIVITY_LEVELS, GOALS, calculateNutritionTargets, calculateMacros, DEFAULT_MACRO_RATIOS } from '../../utils/tdeeCalculator';
 import { setUserProfile, setNutritionTargets, setDietaryRestrictions, setNutritionDisplay as saveNutritionDisplay, saveSetupState } from '../../lib/db';
 import { cleanLike } from '../Loud/likes';
-import { setupSteps, DETAIL_STEPS } from '../Loud/setupSteps';
+import { setupSteps, DETAIL_STEPS, longestSetup } from '../Loud/setupSteps';
 import { UNIVERSITIES } from '../../data/universities';
 import UniversityPicker from '../common/UniversityPicker';
 import CountUp from '../common/CountUp';
@@ -61,6 +61,10 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
   const wantsDetails = why.includes('goals') || why.includes('sport');
   const withDetails = wantsDetails && !detailsSkipped;
   const steps = !LOUD ? STEPS : setupSteps({ why, detailsSkipped, research: researchEnabled() });
+  // Until the picks on "What brings you here?" are in, the real length is unknown. The bar shows the longest path
+  // so it never grows, and the "3 of 7" count waits until the path is fixed (it read 1 of 4, 2 of 5, 2 of 9).
+  const pathKnown = currentStep >= 2;
+  const shownTotal = !LOUD || pathKnown ? steps.length : longestSetup({ research: researchEnabled() }).length;
   // The study step needs an answer, Yes or No, before Continue works.
   const [studyAnswered, setStudyAnswered] = useState(false);
   // Which way the last move went, so the next step slides in from that side.
@@ -75,7 +79,7 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
     heightFeet: '',
     heightInches: '',
     age: '',
-    sex: 'male',
+    sex: '',
     activityLevel: 'moderate',
     goal: 'maintain',
   });
@@ -112,6 +116,7 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
     if (!profile.weight || profile.weight <= 0) newErrors.weight = 'Enter a valid weight';
     if (!profile.heightFeet || profile.heightFeet < 3 || profile.heightFeet > 8) newErrors.height = 'Enter a valid height';
     if (!profile.age || profile.age < 13 || profile.age > 100) newErrors.age = 'Enter a valid age (13-100)';
+    if (!profile.sex) newErrors.sex = 'Pick one. It sets your calorie math.';
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -131,8 +136,8 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
       label: String(next + 1).padStart(2, '0'),
       back: delta < 0,
     });
-    setTimeout(apply, 330);
-    setTimeout(() => setWipe(null), 900);
+    setTimeout(apply, 220);
+    setTimeout(() => setWipe(null), 560);
   };
 
   const handleNext = () => {
@@ -223,7 +228,8 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
               type="number"
               value={profile.weight}
               onChange={(e) => handleProfileChange('weight', parseFloat(e.target.value))}
-              placeholder="150"
+              placeholder="Weight"
+              inputMode="decimal"
               className={errors.weight ? 'error' : ''}
             />
             <select
@@ -247,7 +253,8 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
                 type="number"
                 value={profile.heightFeet}
                 onChange={(e) => handleProfileChange('heightFeet', parseInt(e.target.value))}
-                placeholder="5"
+                placeholder="Feet"
+                inputMode="numeric"
                 className={errors.height ? 'error' : ''}
               />
               <span className="unit-label">ft</span>
@@ -257,7 +264,8 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
                 type="number"
                 value={profile.heightInches}
                 onChange={(e) => handleProfileChange('heightInches', parseInt(e.target.value) || 0)}
-                placeholder="8"
+                placeholder="Inches"
+                inputMode="numeric"
               />
               <span className="unit-label">in</span>
             </div>
@@ -273,7 +281,8 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
             type="number"
             value={profile.age}
             onChange={(e) => handleProfileChange('age', parseInt(e.target.value))}
-            placeholder="20"
+            placeholder="Years"
+            inputMode="numeric"
             className={errors.age ? 'error' : ''}
           />
           {errors.age && <span className="error-text">{errors.age}</span>}
@@ -283,10 +292,13 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
           <select
             value={profile.sex}
             onChange={(e) => handleProfileChange('sex', e.target.value)}
+            className={errors.sex ? 'error' : ''}
           >
+            <option value="" disabled>Select</option>
             <option value="male">Male</option>
             <option value="female">Female</option>
           </select>
+          {errors.sex && <span className="error-text">{errors.sex}</span>}
         </div>
       </div>
     </div>
@@ -462,7 +474,7 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
                 <strong>University:</strong> {UNIVERSITIES.find((u) => u.id === profile.university)?.name}
               </li>
               <li>
-                <strong>TDEE:</strong> {targets.tdee} cal/day
+                <strong>Calories you burn:</strong> {targets.tdee} a day
               </li>
               <li>
                 <strong>Goal:</strong> {GOALS[profile.goal].label}
@@ -614,7 +626,7 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
       <ul className="loud-like-list">
         {likes.map((l) => (
           <li key={l}>
-            <span>{l}</span>
+            <span>{l.charAt(0).toUpperCase() + l.slice(1)}</span>
             <button type="button" onClick={() => setLikes((prev) => prev.filter((x) => x !== l))} aria-label={`Remove ${l}`}>Remove</button>
           </li>
         ))}
@@ -657,16 +669,17 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
 
   const sectionProgress = LOUD ? (
     <div className="loud-setup-top">
-      <div className="loud-segs" aria-label={`Step ${currentStep + 1} of ${steps.length}`}>
-        {steps.map((st, i) => <i key={st} className={i <= currentStep ? 'on' : ''} />)}
+      <div className="loud-segs" aria-label={pathKnown ? `Step ${currentStep + 1} of ${shownTotal}` : `Step ${currentStep + 1}`}>
+        {Array.from({ length: shownTotal }, (_, i) => <i key={i} className={i <= currentStep ? 'on' : ''} />)}
       </div>
-      {DETAIL_STEPS.includes(steps[currentStep]) ? (
-        <button type="button" className="loud-setup-skip" onClick={() => { haptics.selection(); setDetailsSkipped(true); }}>
-          Skip
-        </button>
-      ) : (
-        <span className="loud-setup-count">{currentStep + 1} of {steps.length}</span>
-      )}
+      <span className="loud-setup-meta">
+        {pathKnown && <span className="loud-setup-count">{currentStep + 1} of {shownTotal}</span>}
+        {DETAIL_STEPS.includes(steps[currentStep]) && (
+          <button type="button" className="loud-setup-skip" onClick={() => { haptics.selection(); setDetailsSkipped(true); }}>
+            Skip
+          </button>
+        )}
+      </span>
     </div>
   ) : (
     <div className="section-progress">
@@ -756,7 +769,10 @@ export default function OnboardingWizard({ onComplete, onGoContact, onRequestSch
               Back
             </button>
           )}
-          {currentStep < steps.length - 1 ? (
+          {steps[currentStep] === 'study' && !studyAnswered ? (
+            // The Yes and No buttons above are the answer. A greyed Continue next to them read as broken.
+            <span />
+          ) : currentStep < steps.length - 1 ? (
             <button
               type="button"
               className="btn-primary"

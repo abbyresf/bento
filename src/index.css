@@ -21,7 +21,11 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  /* clip, not hidden. hidden makes body a scroll container that never scrolls, and every position: sticky inside it
+     (the setup Continue bar, sticky headers) sticks to that instead of the screen. Found 13 Dec 2026. hidden stays
+     first as the fallback for Safari before 16. */
   overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--bg-app);
   color: var(--text-primary);
 }
@@ -29,6 +33,7 @@ body {
 #root {
   min-height: 100vh;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
