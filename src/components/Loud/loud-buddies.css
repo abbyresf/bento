@@ -6,7 +6,7 @@
   text-transform: uppercase; margin: 10px 2px 14px; color: var(--tx);
 }
 .loud-buddies .ft-card { background: transparent; border: 0; box-shadow: none; padding: 0; margin-bottom: 18px; }
-.loud-buddies .ft-section { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); margin: 0 2px 8px; }
+.loud-buddies .ft-section { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); margin: 0 2px 8px; }
 .loud-buddies .fr-note, .loud-buddies .ft-quests-head, .loud-buddies .fr-friend-sub { color: var(--mu); }
 
 /* Out now: the invite card */

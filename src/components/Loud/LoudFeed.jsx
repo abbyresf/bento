@@ -129,9 +129,13 @@ export default function LoudFeed() {
   };
 
   // Reporting hides the post for you at once. Three reports from your school hide it for everyone (migration 074).
-  const report = async (post) => {
-    haptics.light();
-    if (!window.confirm('Report this post? It will be hidden for you.')) return;
+  // Ask first in a Bento sheet, not the browser's confirm box.
+  const [reportTarget, setReportTarget] = useState(null);
+  const report = (post) => { haptics.light(); setReportTarget(post); };
+  const confirmReport = async () => {
+    const post = reportTarget;
+    setReportTarget(null);
+    if (!post) return;
     haptics.medium();
     setReported((s) => new Set(s).add(post.id));
     try { await flagSuggestion(post.id); } catch { /* still hidden on this screen */ }
@@ -244,6 +248,19 @@ export default function LoudFeed() {
             <button type="button" onClick={() => { setQuoting(repostMenu); setRepostMenu(null); }}>
               <QuoteIcon /><span><b>Quote</b><small>Write a new post with this one attached.</small></span>
             </button>
+          </div>
+        </div>, document.body,
+      )}
+      {reportTarget && createPortal(
+        <div className="lf-overlay" onClick={() => setReportTarget(null)}>
+          <div className="lf-sheet loud lf-confirm" role="alertdialog" aria-modal="true" aria-labelledby="lf-report-title" onClick={(e) => e.stopPropagation()}>
+            <i className="lf-grab" />
+            <h3 id="lf-report-title">Report this post?</h3>
+            <p>It disappears for you now. Three reports from your school hide it for everyone.</p>
+            <div className="lf-confirm-acts">
+              <button type="button" className="is-quiet" onClick={() => setReportTarget(null)} autoFocus>Cancel</button>
+              <button type="button" className="is-danger" onClick={confirmReport}>Report</button>
+            </div>
           </div>
         </div>, document.body,
       )}

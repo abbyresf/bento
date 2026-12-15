@@ -15,7 +15,7 @@
 .lf-meta b { color: var(--tx); }
 .lf-av { width: 26px; height: 26px; border-radius: 50%; background: var(--s2); display: grid; place-items: center; overflow: hidden; flex: none; }
 .lf-av svg { margin-top: 3px; }
-.lf-auto { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--lacc); }
+.lf-auto { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--lacc); }
 .lf-post p { font-size: 15px; line-height: 1.4; margin: 7px 0 0; color: var(--tx); overflow-wrap: anywhere; }
 .lf-foot { display: flex; gap: 16px; margin-top: 8px; }
 .lf-foot button { background: none; border: 0; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--mu); padding: 4px 0; cursor: pointer; }
@@ -130,3 +130,13 @@ html.loud-app:not([data-theme="light"]) .lf-icon.is-reposted { color: var(--li);
 .lf-vote button, .lf-post > .lf-flag { position: relative; }
 .lf-vote button::after { content: ''; position: absolute; inset: -6px; }
 .lf-post > .lf-flag::after { content: ''; position: absolute; inset: -11px; }
+
+/* Report confirmation sheet */
+.lf-confirm { gap: 8px; padding-top: 10px; }
+.lf-confirm h3 { margin: 4px 0 0; font-family: var(--disp); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: -.01em; }
+.lf-confirm p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--mu); }
+.lf-confirm-acts { display: flex; gap: 10px; }
+.lf-confirm-acts button { flex: 1; min-height: 50px; border: 0; border-radius: 999px; font: inherit; font-family: var(--disp); font-weight: 800; font-size: 16px; text-transform: uppercase; cursor: pointer; }
+.lf-confirm-acts .is-quiet { background: var(--s1); color: var(--tx); box-shadow: inset 0 0 0 1px var(--ln); }
+.lf-confirm-acts .is-danger { background: #D7263D; color: #fff; box-shadow: 0 4px 0 #8E1424; }
+.lf-confirm-acts button:active { transform: translateY(2px); box-shadow: none; }

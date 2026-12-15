@@ -107,7 +107,7 @@
 }
 .loud-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 .loud-tile { border-radius: 20px; padding: 13px 14px; }
-.loud-tile .k { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--mu); }
+.loud-tile .k { font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--mu); }
 .loud-tile b { display: block; font-family: var(--disp); font-weight: 800; font-stretch: 78%; font-size: 36px; line-height: .95; margin-top: 4px; letter-spacing: -.02em; }
 .loud-tile .u { display: block; font-size: 12px; font-weight: 600; color: var(--mu); margin-top: 2px; }
 .loud-tile.is-solid { color: var(--ink); background: var(--li); box-shadow: none; }
@@ -176,7 +176,7 @@
 /* My Ratings (pilot). Uses the app's own tokens for the page so it sits right in light and dark. */
 /* My Ratings now sits inside the themed app (html.loud-app), so it takes the Loud tokens from there. */
 .loud-ratings .my-ratings-header h2 { font-family: var(--disp); font-weight: 800; font-stretch: 76%; font-size: 40px; text-transform: uppercase; letter-spacing: -.03em; }
-.loud-ratings-sec { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); margin: 18px 0 6px; }
+.loud-ratings-sec { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); margin: 18px 0 6px; }
 .loud-rated { padding: 12px 0; border-bottom: 1px solid var(--ln); }
 .loud-rated-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
 .loud-rated > .loud-rated-name { display: block; margin-bottom: 8px; }
@@ -225,7 +225,7 @@
   color: var(--mu); font-size: 14px; font-weight: 600; line-height: 1.45;
 }
 .loud-onb .form-group label, .loud-onb .auth-field label, .loud-onb .fr-label {
-  font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--mu);
+  font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--mu);
 }
 .loud-onb .error-text, .loud-onb .auth-error, .loud-onb .fr-error { color: #FF5A5A; font-weight: 600; }
 
@@ -481,7 +481,7 @@ html.loud-app .loud-datenav { margin-top: 48px; }
 
 /* Ring tile text: number, "of 2,200", then a small caps label. One line each, so every tile lines up. */
 .loud-ring .loud-ring-of { font-size: 12px; font-weight: 700; color: var(--mu); margin-top: 3px; line-height: 1.2; white-space: nowrap; }
-.loud-ring .loud-ring-label { display: block; font-size: 10px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.loud-ring .loud-ring-label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* The Add button on Foods you like, when there is nothing to add: a quiet surface, not a dimmed orange that read
  * like an active button. */
@@ -493,3 +493,9 @@ html.loud-app .loud-datenav { margin-top: 48px; }
 .loud-onb .btn-primary:disabled, .loud-onb .auth-btn:disabled, .loud-onb .mro-submit:disabled { background: var(--s2); color: var(--fa); opacity: 1; }
 .loud-onb .auth-show-pw { min-width: 44px; min-height: 44px; display: grid; place-items: center; right: 4px; padding: 0 6px; }
 
+
+/* "Drag to answer" is a hint, not disabled text: muted colour so it reads (4.9:1), not the disabled one (2.6:1). */
+.rating-sheet.loud .eaten:not(.answered) .eaten-answer { color: var(--mu); }
+
+/* Checkmarks on a selected lime option are ink: orange on lime measured 2.4:1. */
+.loud-onb .university-option.selected .check-icon, .loud-onb .selected .check-icon, .loud-onb .active .check-icon { color: #141418; stroke: #141418; }
