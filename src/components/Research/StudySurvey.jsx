@@ -6,6 +6,7 @@ import {
 } from '../../data/research';
 import '../Friends/Friends.css';
 import './Research.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* The end-of-day questions, in the iOS app and the web app on Android. A sheet over
  * whatever the student is doing. The questions come from the research team, so this
@@ -53,6 +54,7 @@ export default function StudySurvey({ survey, onClose, onSent }) {
   };
 
   return (
+    <SheetPortal onClose={sent ? onClose : undefined}>
     <div className="fr-overlay" onClick={sent ? onClose : undefined}>
       <div className="fr-sheet" role="dialog" aria-modal="true" aria-label={survey.late ? SURVEY_LATE : SURVEY_TODAY}
            onClick={(e) => e.stopPropagation()}>
@@ -133,5 +135,6 @@ export default function StudySurvey({ survey, onClose, onSent }) {
         )}
       </div>
     </div>
+    </SheetPortal>
   );
 }

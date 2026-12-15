@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import SheetPortal, { SheetClose } from '../common/SheetPortal';
 import { useRatings } from '../../context/RatingsContext';
 import { getUserProfile, getCampusPosts, getMyVotes, castVote, toggleEmphasize, getReplies, submitReply, flagReply,
   flagSuggestion, submitSuggestion, getPostsByIds, getMyReposts, getMyFlags, toggleRepost, submitQuote } from '../../lib/db';
@@ -48,6 +49,20 @@ export default function LoudFeed() {
   const [loaded, setLoaded] = useState(false);
   const [thread, setThread] = useState(null);
   const [composing, setComposing] = useState(false);
+  // The Post button steps aside while you scroll down, so it never sits on a post's votes, and comes back when you scroll up.
+  const [fabHidden, setFabHidden] = useState(false);
+  useEffect(() => {
+    let last = null;
+    const onScroll = (e) => {
+      const el = e.target === document ? document.scrollingElement : e.target;
+      if (!el || typeof el.scrollTop !== 'number') return;
+      const y = el.scrollTop;
+      if (last !== null && Math.abs(y - last) > 6) setFabHidden(y > last && y > 80);
+      last = y;
+    };
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+    return () => document.removeEventListener('scroll', onScroll, { capture: true });
+  }, []);
   const [showPolicy, setShowPolicy] = useState(false);
   const [showRules, setShowRules] = useState(() => !rulesSeen());
   const [reported, setReported] = useState(new Set());
@@ -114,9 +129,13 @@ export default function LoudFeed() {
   };
 
   // Reporting hides the post for you at once. Three reports from your school hide it for everyone (migration 074).
-  const report = async (post) => {
-    haptics.light();
-    if (!window.confirm('Report this post? It will be hidden for you.')) return;
+  // Ask first in a Bento sheet, not the browser's confirm box.
+  const [reportTarget, setReportTarget] = useState(null);
+  const report = (post) => { haptics.light(); setReportTarget(post); };
+  const confirmReport = async () => {
+    const post = reportTarget;
+    setReportTarget(null);
+    if (!post) return;
     haptics.medium();
     setReported((s) => new Set(s).add(post.id));
     try { await flagSuggestion(post.id); } catch { /* still hidden on this screen */ }
@@ -200,22 +219,29 @@ export default function LoudFeed() {
         </div>
       )}
 
-      <button type="button" className="lf-fab" onClick={() => setComposing(true)}>+ Post</button>
+      <button type="button" className={`lf-fab${fabHidden ? ' is-hidden' : ''}`} tabIndex={fabHidden ? -1 : 0} aria-hidden={fabHidden || undefined} onClick={() => setComposing(true)}>+ Post</button>
 
       {/* Sheets render on the page itself, above the tab bar: the feed's own layer is isolated for the glows. */}
-      {composing && createPortal(
-        <Compose
-          schoolName={schoolName}
-          onPolicy={() => setShowPolicy(true)}
-          onClose={() => setComposing(false)}
-          onPosted={() => { setComposing(false); setView('new'); load(); }}
-        />, document.body,
+      {composing && (
+        <SheetPortal onClose={() => setComposing(false)}>
+          <Compose
+            schoolName={schoolName}
+            onPolicy={() => setShowPolicy(true)}
+            onClose={() => setComposing(false)}
+            onPosted={() => { setComposing(false); setView('new'); load(); }}
+          />
+        </SheetPortal>
       )}
-      {thread && createPortal(<Thread post={thread} enabled={full} onClose={() => { setThread(null); load(); }} />, document.body)}
+      {thread && (
+        <SheetPortal onClose={() => { setThread(null); load(); }}>
+          <Thread post={thread} enabled={full} onClose={() => { setThread(null); load(); }} />
+        </SheetPortal>
+      )}
       {repostMenu && createPortal(
         <div className="lf-overlay" onClick={() => setRepostMenu(null)}>
-          <div className="lf-sheet loud lf-menu" onClick={(e) => e.stopPropagation()}>
+          <div className="lf-sheet loud lf-menu" role="dialog" aria-modal="true" aria-label="Repost" onClick={(e) => e.stopPropagation()}>
             <i className="lf-grab" />
+            <SheetClose onClose={() => setRepostMenu(null)} />
             <button type="button" onClick={() => repost(repostMenu)}>
               <RepostIcon /><span><b>{reposted.has(repostMenu.id) ? 'Undo repost' : 'Repost'}</b><small>Boost it on Campus. Nobody sees who reposted.</small></span>
             </button>
@@ -225,14 +251,29 @@ export default function LoudFeed() {
           </div>
         </div>, document.body,
       )}
-      {quoting && createPortal(
-        <Compose
-          schoolName={schoolName}
-          quote={quoting}
-          onPolicy={() => setShowPolicy(true)}
-          onClose={() => setQuoting(null)}
-          onPosted={() => { setQuoting(null); setView('new'); load(); }}
-        />, document.body,
+      {reportTarget && createPortal(
+        <div className="lf-overlay" onClick={() => setReportTarget(null)}>
+          <div className="lf-sheet loud lf-confirm" role="alertdialog" aria-modal="true" aria-labelledby="lf-report-title" onClick={(e) => e.stopPropagation()}>
+            <i className="lf-grab" />
+            <h3 id="lf-report-title">Report this post?</h3>
+            <p>It disappears for you now. Three reports from your school hide it for everyone.</p>
+            <div className="lf-confirm-acts">
+              <button type="button" className="is-quiet" onClick={() => setReportTarget(null)} autoFocus>Cancel</button>
+              <button type="button" className="is-danger" onClick={confirmReport}>Report</button>
+            </div>
+          </div>
+        </div>, document.body,
+      )}
+      {quoting && (
+        <SheetPortal onClose={() => setQuoting(null)}>
+          <Compose
+            schoolName={schoolName}
+            quote={quoting}
+            onPolicy={() => setShowPolicy(true)}
+            onClose={() => setQuoting(null)}
+            onPosted={() => { setQuoting(null); setView('new'); load(); }}
+          />
+        </SheetPortal>
       )}
       {showRules && createPortal(
         <RulesSheet
@@ -258,8 +299,9 @@ function Compose({ schoolName, quote = null, onPolicy, onClose, onPosted }) {
   };
   return (
     <div className="lf-overlay" onClick={onClose}>
-      <div className="lf-sheet loud" onClick={(e) => e.stopPropagation()}>
+      <div className="lf-sheet loud" role="dialog" aria-modal="true" aria-label={quote ? 'Quote post' : 'New post'} onClick={(e) => e.stopPropagation()}>
         <i className="lf-grab" />
+        <SheetClose onClose={onClose} />
         <h2>{quote ? 'Quote post' : `Post to ${schoolName}`}</h2>
         <textarea value={text} maxLength={300} rows={quote ? 3 : 4} autoFocus placeholder={quote ? 'Add your take' : 'What is good at the hall today?'} onChange={(e) => setText(e.target.value)} />
         {quote && <QuotedPost post={quote} />}
@@ -289,8 +331,9 @@ function Thread({ post, enabled, onClose }) {
   };
   return (
     <div className="lf-overlay" onClick={onClose}>
-      <div className="lf-sheet loud is-tall" onClick={(e) => e.stopPropagation()}>
+      <div className="lf-sheet loud is-tall" role="dialog" aria-modal="true" aria-label="Replies" onClick={(e) => e.stopPropagation()}>
         <i className="lf-grab" />
+        <SheetClose onClose={onClose} />
         <p className="lf-op">{post.content}</p>
         <div className="lf-replies">
           {replies === null && <p className="lf-empty">Loading…</p>}

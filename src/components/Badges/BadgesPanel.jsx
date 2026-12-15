@@ -2,6 +2,7 @@ import { BADGES, getEarnedBadges, fillForStreak, nextBadge } from '../../data/ba
 import { Suspense, lazy } from 'react';
 import BentoBoxThumb from './BentoBoxThumb';
 import './BadgesPanel.css';
+import SheetPortal from '../common/SheetPortal';
 
 // The full-detail drawing is the heavy part, so it loads when the panel opens.
 const BentoBox = lazy(() => import('./BentoBox'));
@@ -20,9 +21,9 @@ export default function BadgesPanel({ longestStreak, onClose }) {
   const current = level > 0 ? BADGES.find((b) => b.fill === level) : null;
 
   return (
-    <>
+    <SheetPortal onClose={onClose}>
       <div className="badges-overlay" onClick={onClose} />
-      <div className="badges-panel">
+      <div className="badges-panel" role="dialog" aria-modal="true" aria-label="Badges">
         <div className="badges-panel-header">
           <h2>Badges</h2>
           <button className="badges-panel-close" onClick={onClose} aria-label="Close">
@@ -74,6 +75,6 @@ export default function BadgesPanel({ longestStreak, onClose }) {
           </div>
         </div>
       </div>
-    </>
+    </SheetPortal>
   );
 }

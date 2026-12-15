@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRefreshOnShow } from '../../lib/useRefreshOnShow';
-import { Capacitor } from '@capacitor/core';
 import { useFriends, refreshFriends } from '../../lib/friendsStore';
 import { clearHere, setSharing, endFriend, blockFriend, getDuoStreak, getDuoQuests, claimDuoQuest, getDuoPerks, ackPlate } from '../../lib/duo';
 import { claimWeeks, groupQuests, questText } from '../../data/duoQuests';
@@ -52,6 +51,9 @@ function hallsFor(university) {
   } catch { return []; }
 }
 
+// The buddy list gets a search box once it is long enough to scroll past.
+const BUDDY_SEARCH_FROM = 6;
+
 export default function FriendsTab() {
   const { status, friends, me } = useFriends();
   const [sheet, setSheet] = useState(null);       // 'invite' | 'here'
@@ -65,6 +67,7 @@ export default function FriendsTab() {
   const [perks, setPerks] = useState(null);
   useEffect(() => { getDuoPerks().then(setPerks); }, []);
   const [open, setOpen] = useState(null);         // friend id with tools showing
+  const [buddyQuery, setBuddyQuery] = useState('');
   const [confirm, setConfirm] = useState(null);   // { id, kind }
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState(null);     // a friend row being reported
@@ -78,6 +81,11 @@ export default function FriendsTab() {
   // The shared streak and the buddy quests for each friend. A few small calls each,
   // only when the list changes, and never offline.
   const ids = friends.map((f) => f.friend_id).join(',');
+  const shownFriends = useMemo(() => {
+    const q = buddyQuery.trim().toLowerCase();
+    if (!q || friends.length < BUDDY_SEARCH_FROM) return friends;
+    return friends.filter((f) => (f.display_name || '').toLowerCase().includes(q));
+  }, [friends, buddyQuery]);
   const weeks = useMemo(() => claimWeeks(new Date(now)), [now]);
   const loadFor = async (id) => {
     const [s, cur, prev] = await Promise.all([
@@ -185,7 +193,6 @@ export default function FriendsTab() {
   const act = async (fn) => { setBusy(true); await fn(); await refreshFriends(); setBusy(false); setConfirm(null); setOpen(null); };
 
   const offline = status === 'offline';
-  const isNative = Capacitor.isNativePlatform();
 
   return (
     <div className={`ft-page${LOUD ? ' loud loud-buddies' : ''}`} ref={pageRef}>
@@ -217,7 +224,6 @@ export default function FriendsTab() {
             <button className="fr-btn" onClick={() => setSheet('invite')} disabled={offline}>Invite a buddy</button>
             <button className="fr-link" onClick={() => setSheet('invite')}>Have a code?</button>
           </div>
-          {!isNative && <p className="fr-note">Invites are sent from the iPhone app.</p>}
         </section>
       ) : (
         <>
@@ -305,9 +311,17 @@ export default function FriendsTab() {
           </section>
 
           <section className="ft-card">
-            <h3 className="ft-section">Your buddies</h3>
+            <h3 className="ft-section">Your buddies{friends.length > 3 ? ` · ${friends.length}` : ''}</h3>
+            {friends.length >= BUDDY_SEARCH_FROM && (
+              <input type="search" className="fr-search" placeholder="Search your buddies" aria-label="Search your buddies"
+                     value={buddyQuery} onChange={(e) => setBuddyQuery(e.target.value)}
+                     autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} enterKeyHint="search" />
+            )}
+            {shownFriends.length === 0 && (
+              <p className="fr-note" style={{ margin: '4px 2px 0' }}>No buddy matches "{buddyQuery.trim()}".</p>
+            )}
             <div className="fr-list" style={{ marginTop: 0 }}>
-              {friends.map((f) => {
+              {shownFriends.map((f) => {
                 const n = streaks[f.friend_id];
                 const isOpen = open === f.friend_id;
                 return (

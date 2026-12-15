@@ -923,6 +923,8 @@ export default function MealPlan({ settingsVersion = 0, onOpenBuddies, onPersona
 
   const handleConfirmMeal = async (meal) => {
     if (confirmingMeals[meal] || confirmedMeals[meal]) return;
+    // Nobody has eaten tomorrow's meal yet. The button is gone on future days, and this keeps any other path honest.
+    if (viewDate > localDateStr()) return;
     setConfirmingMeals(prev => ({ ...prev, [meal]: true }));
     const location = selectedLocation[meal];
     const mealItems = customMeals[meal]?.items ?? mealPlan[location][meal].items;
@@ -1034,10 +1036,16 @@ export default function MealPlan({ settingsVersion = 0, onOpenBuddies, onPersona
 
   if (loading) {
     return (
-      <div className="meal-plan-loading">
-        <div className="spinner"></div>
-        <p className="loading-message">Fetching today's menu…</p>
-        <p className="loading-sub">Optimizing your meal plan</p>
+      // A skeleton in the shape of Today: date row, Bento's line, the hero, four stat tiles, two meal cards. The page
+      // keeps its layout while the menu loads, and nothing jumps when it arrives.
+      <div className="meal-plan-skeleton" role="status" aria-live="polite">
+        <span className="sr-only">Loading today's menu</span>
+        <div className="sk sk-date" />
+        <div className="sk-row"><div className="sk sk-av" /><div className="sk sk-say" /></div>
+        <div className="sk sk-hero" />
+        <div className="sk-stats">{[0, 1, 2, 3].map((i) => <div key={i} className="sk sk-stat" />)}</div>
+        <div className="sk sk-card" />
+        <div className="sk sk-card" />
       </div>
     );
   }
@@ -1337,6 +1345,7 @@ export default function MealPlan({ settingsVersion = 0, onOpenBuddies, onPersona
             meal={meal}
             mealTime={mealHoursFor(menu, selectedLocation[meal], meal)}
             isPast={getMealPast(meal)}
+            isFuture={viewDate > localDateStr()}
             locationOptions={Object.values(getSelectableLocations(getUniversityConfig(university))).map(loc => ({
               id: loc.id,
               label: loc.shortName,

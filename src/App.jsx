@@ -5,23 +5,14 @@ import { flushPendingConfirms, isOnboardingComplete, isTermsAccepted, setTermsAc
 import { readQueue, withTimeout } from './lib/pendingConfirms';
 import AuthScreen from './components/Auth/AuthScreen';
 import LandingPage from './components/Landing/LandingPage';
-import LandingContact from './components/Landing/LandingContact';
-import LandingRequestSchool from './components/Landing/LandingRequestSchool';
 import { Capacitor } from '@capacitor/core';
-import StudyHost from './components/Research/StudyHost';
 import MealPlan from './components/MealPlan/MealPlan';
-import Settings from './components/Settings/Settings';
-import InsightsPanel from './components/Insights/InsightsPanel';
 import BottomNav from './components/Nav/BottomNav';
 import TermsGate from './components/Terms/TermsGate';
 import InstallPrompt from './components/Install/InstallPrompt';
-import AppTutorial from './components/Install/AppTutorial';
-import MyRatings from './components/MyRatings/MyRatings';
-import CommunityTab from './components/Community/CommunityTab';
 import { RatingsProvider } from './context/RatingsContext';
 import { NutritionDisplayProvider } from './context/NutritionDisplayContext';
 import NotifPrompt from './components/Notifications/NotifPrompt';
-import SurveyPopup from './components/Survey/SurveyPopup';
 import SplashScreen from './components/Splash/SplashScreen';
 import UpdatePrompt from './components/common/UpdatePrompt';
 import { syncNativePushToken } from './lib/push';
@@ -30,13 +21,13 @@ import { loadMascotColor, resetMascotColor } from './lib/mascotColor';
 import { initJoinLinks, peekJoinCode, forgetJoinCode } from './lib/joinLink';
 import { identify, trackScreen, track, resetAnalytics } from './lib/analytics';
 import { initStartLinks } from './lib/startLink';
+import { researchEnabled } from './lib/research';
 import { resetFriends } from './lib/friendsStore';
 import { resetHints } from './lib/duoHints';
 import { loadMealPrefs, resetMealPrefs } from './lib/mealPrefs';
 import { loadAthlete, resetAthlete } from './lib/athlete';
 import { revokeBuddyWidget } from './lib/widget';
 import JoinSheet from './components/Friends/JoinSheet';
-import FriendsTab from './components/Friends/FriendsTab';
 import './App.css';
 import './components/Loud/loud.css';
 import './components/Loud/loud-app.css';
@@ -45,6 +36,17 @@ import BentoLogo from './components/common/BentoLogo';
 
 // Loaded only when someone reaches them. Pulse (with its charts) is for dining staff on /admin, and onboarding runs once per
 // account, so neither belongs in the download every student makes on every launch.
+// Screens nobody sees at launch load when first opened, so a cold start downloads and runs less before the first frame.
+const Settings = lazy(() => import('./components/Settings/Settings'));
+const InsightsPanel = lazy(() => import('./components/Insights/InsightsPanel'));
+const MyRatings = lazy(() => import('./components/MyRatings/MyRatings'));
+const CommunityTab = lazy(() => import('./components/Community/CommunityTab'));
+const FriendsTab = lazy(() => import('./components/Friends/FriendsTab'));
+const StudyHost = lazy(() => import('./components/Research/StudyHost'));
+const SurveyPopup = lazy(() => import('./components/Survey/SurveyPopup'));
+const AppTutorial = lazy(() => import('./components/Install/AppTutorial'));
+const LandingContact = lazy(() => import('./components/Landing/LandingContact'));
+const LandingRequestSchool = lazy(() => import('./components/Landing/LandingRequestSchool'));
 const PulseApp = lazy(() => import('./components/Pulse/PulseApp'));
 const PulseJoin = lazy(() => import('./components/Pulse/PulseJoin'));
 const RutgersWaitlist = lazy(() => import('./components/Waitlist/RutgersWaitlist'));
@@ -148,6 +150,8 @@ function App() {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
       settled = true;
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+      // Remembered so the sign-in screen can say "Welcome back" only to someone who has been here before.
+      if (s) { try { localStorage.setItem('bento_signed_in_before', '1'); } catch { /* storage unavailable */ } }
       setSession(s ?? null);
     });
     return () => subscription.unsubscribe();
@@ -453,7 +457,7 @@ function App() {
           </svg>
           Back
         </button>
-        {landingInitialTab === 'request' ? <LandingRequestSchool /> : <LandingContact />}
+        <Suspense fallback={null}>{landingInitialTab === 'request' ? <LandingRequestSchool /> : <LandingContact />}</Suspense>
       </div>
     ) : (
       <LandingPage onGetStarted={() => setShowLanding(false)} initialTab={landingInitialTab} />
@@ -499,14 +503,14 @@ function App() {
         )}
         {hasCompletedOnboarding && hasAcceptedTerms && !showTutorial && !showInstallPrompt && <NotifPrompt />}
         {/* The study's end-of-day questions. iOS app only: it renders nothing elsewhere. */}
-        {hasCompletedOnboarding && hasAcceptedTerms && !showTutorial && <StudyHost />}
+        {researchEnabled() && hasCompletedOnboarding && hasAcceptedTerms && !showTutorial && <Suspense fallback={null}><StudyHost /></Suspense>}
 
         {/* Queued behind every other prompt on purpose. A student meeting the
             tutorial, the install prompt, the notification prompt and a survey
             in one session has been asked for four things before seeing a
             menu. This is the one that waits. */}
         {survey && !showTutorial && !showInstallPrompt && (
-          <SurveyPopup survey={survey} onDone={() => setSurvey(null)} />
+          <Suspense fallback={null}><SurveyPopup survey={survey} onDone={() => setSurvey(null)} /></Suspense>
         )}
         {/* Tabs are hidden when inactive, not unmounted.
 
@@ -529,24 +533,24 @@ function App() {
           )}
           {visitedTabs.has('friends') && (
             <div hidden={activeTab !== 'friends'}>
-              <FriendsTab />
+              <Suspense fallback={null}><FriendsTab /></Suspense>
             </div>
           )}
           {visitedTabs.has('ratings') && (
             <div hidden={activeTab !== 'ratings'}>
-              <MyRatings tabMode />
+              <Suspense fallback={null}><MyRatings tabMode /></Suspense>
             </div>
           )}
           {visitedTabs.has('community') && (
             <div hidden={activeTab !== 'community'}>
-              {loudOn() ? <Suspense fallback={null}><LoudFeed /></Suspense> : <CommunityTab />}
+              {loudOn() ? <Suspense fallback={null}><LoudFeed /></Suspense> : <Suspense fallback={null}><CommunityTab /></Suspense>}
             </div>
           )}
           {visitedTabs.has('insights') && (
             <div hidden={activeTab !== 'insights'}>
               {loudOn()
                 ? <Suspense fallback={null}><LoudYou onOpenSettings={() => setShowSettings(true)} /></Suspense>
-                : <InsightsPanel tabMode onClose={() => setActiveTab('today')} />}
+                : <Suspense fallback={null}><InsightsPanel tabMode onClose={() => setActiveTab('today')} /></Suspense>}
             </div>
           )}
         </div>
@@ -581,7 +585,7 @@ function App() {
         </button>}
 
         {showSettings && (
-          <Settings
+          <Suspense fallback={null}><Settings
             onReset={handleReset}
             onGoContact={handleGoContact}
             onSave={() => {
@@ -594,7 +598,7 @@ function App() {
               setVisitedTabs((prev) => new Set(prev).add('friends'));
               setActiveTab('friends');
             }}
-          />
+          /></Suspense>
         )}
 
         {showInstallPrompt && (
@@ -615,11 +619,11 @@ function App() {
         )}
 
         {showTutorial && (
-          <AppTutorial onDone={() => {
+          <Suspense fallback={null}><AppTutorial onDone={() => {
             localStorage.setItem('bento_tutorial_done', '1');
             setShowTutorial(false);
             setShowHelpBtn(true);
-          }} />
+          }} /></Suspense>
         )}
 
       </div>

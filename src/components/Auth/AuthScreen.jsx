@@ -48,6 +48,8 @@ function isOurFault(msg) {
 }
 
 export default function AuthScreen({ onAuth, initialMode = 'login' }) {
+  // "Welcome back" greets someone who has signed in on this device before. A first visit gets a plain "Log in".
+  const signedInBefore = (() => { try { return localStorage.getItem('bento_signed_in_before') === '1'; } catch { return false; } })();
   const navigate = useNavigate();
   const [mode, setMode] = useState(initialMode); // 'login' | 'signup' | 'forgot'
   const [email, setEmail] = useState('');
@@ -192,7 +194,7 @@ export default function AuthScreen({ onAuth, initialMode = 'login' }) {
           </>
         ) : (
           <>
-            <h2 className="auth-title">{mode === 'login' ? 'Welcome back' : 'Create your account'}</h2>
+            <h2 className="auth-title">{mode === 'login' ? (signedInBefore ? 'Welcome back' : 'Log in') : 'Create your account'}</h2>
 
             <button
               className="google-btn"

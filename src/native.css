@@ -138,15 +138,16 @@ html.is-native {
 html.is-native.kb-open .bottom-nav {
   display: none;
 }
-html.is-native .fb-overlay,
-html.is-native .compose-overlay,
-html.is-native .survey-overlay,
-html.is-native .rating-sheet-overlay {
+/* Every sheet, not a list of them. This was four sheets by name, and every sheet
+   left off the list had its buttons under the keyboard: Add a buddy, Join, I'm
+   here, the Feed's post box (found 13 Dec 2026). An overlay is any element whose
+   class ends in -overlay. A sheet is any [role="dialog"] inside one. */
+html.is-native [class$="-overlay"],
+html.is-native [class*="-overlay "] {
   padding-bottom: var(--kb);
 }
-html.is-native .fb-sheet,
-html.is-native .compose-sheet,
-html.is-native .survey-sheet,
+html.is-native [class$="-overlay"] [role="dialog"],
+html.is-native [class*="-overlay "] [role="dialog"],
 html.is-native .rating-sheet {
   /* --vvh is the visible height (see keyboard.js). Sized to it, a sheet's header
      stays on screen when iOS pans the page for the keyboard. */

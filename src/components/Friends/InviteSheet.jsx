@@ -3,6 +3,7 @@ import { createInvite, redeemInvite, shareInvite, setDisplayName } from '../../l
 import { refreshFriends, useFriends } from '../../lib/friendsStore';
 import { nameProblem, formatCode, isValidCode, normalizeCode, NAME_MAX } from '../../data/duo';
 import './Friends.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* Invite a friend, or enter a code someone sent.
  *
@@ -61,6 +62,7 @@ export default function InviteSheet({ onClose, initialCode = '' }) {
   };
 
   return (
+    <SheetPortal>
     <div className="fr-overlay" onClick={onClose}>
       <div className="fr-sheet" role="dialog" aria-modal="true" aria-label="Add a buddy" onClick={(e) => e.stopPropagation()}>
         <div className="fr-head">
@@ -111,5 +113,6 @@ export default function InviteSheet({ onClose, initialCode = '' }) {
         {message && <p className={message.kind === 'ok' ? 'fr-ok' : 'fr-error'}>{message.text}</p>}
       </div>
     </div>
+    </SheetPortal>
   );
 }

@@ -71,9 +71,6 @@ export default function MenuRatingOnboarding({ onDone, university, onBack, saved
 
   return (
     <div className={`menu-rating-onboarding${LOUD ? ' loud-mro' : ''}`}>
-      {LOUD && onBack && (
-        <button type="button" className="mro-back" onClick={onBack}>‹ Back</button>
-      )}
       <h2 className="mro-title">{LOUD ? 'Rate a few staples' : 'Rate some dining hall staples'}</h2>
       <p className="mro-sub">
         {LOUD ? 'Optional. Tap your choice again to clear it.' : 'Seen these before? Rate them to personalize your meal plan from day one.'}
@@ -97,22 +94,35 @@ export default function MenuRatingOnboarding({ onDone, university, onBack, saved
         ))}
       </div>
 
-      <div className="mro-footer">
-        <button
-          className="mro-skip"
-          onClick={onDone}
-          disabled={submitting}
-        >
-          Skip
-        </button>
-        <button
-          className="mro-submit"
-          onClick={handleSubmit}
-          disabled={!anyRated || submitting}
-        >
-          {submitting ? 'Saving…' : 'Done'}
-        </button>
-      </div>
+      {LOUD ? (
+        /* The same Back and Continue bar as every other setup step. Ratings are optional, so Continue always works:
+           it saves what was rated and moves on. */
+        <div className="mro-footer">
+          {onBack && (
+            <button type="button" className="mro-skip" onClick={onBack} disabled={submitting}>Back</button>
+          )}
+          <button type="button" className="mro-submit" onClick={anyRated ? handleSubmit : onDone} disabled={submitting}>
+            {submitting ? 'Saving…' : 'Continue'}
+          </button>
+        </div>
+      ) : (
+        <div className="mro-footer">
+          <button
+            className="mro-skip"
+            onClick={onDone}
+            disabled={submitting}
+          >
+            Skip
+          </button>
+          <button
+            className="mro-submit"
+            onClick={handleSubmit}
+            disabled={!anyRated || submitting}
+          >
+            {submitting ? 'Saving…' : 'Done'}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

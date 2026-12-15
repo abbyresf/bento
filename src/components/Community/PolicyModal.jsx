@@ -1,8 +1,10 @@
 import { GUIDELINES } from '../../data/communityGuidelines';
 import './PolicyModal.css';
+import SheetPortal from '../common/SheetPortal';
 
 export default function PolicyModal({ onClose }) {
   return (
+    <SheetPortal onClose={onClose}>
     <div className="policy-overlay" onClick={onClose}>
       <div className="policy-modal" role="dialog" aria-modal="true" aria-label="Community guidelines" onClick={e => e.stopPropagation()}>
         <div className="policy-modal-header">
@@ -24,5 +26,6 @@ export default function PolicyModal({ onClose }) {
         </div>
       </div>
     </div>
+    </SheetPortal>
   );
 }

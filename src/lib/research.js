@@ -24,8 +24,13 @@ export function studyPlatform() {
   return studyPlatformFor(Capacitor.getPlatform(), ua());
 }
 
+/* The food waste study ended in December 2026. With this false the app shows none of it: no setup step, no Research
+ * page in Settings, no start sheet, survey or snack prompt. The researcher dashboard (src/research) is a separate
+ * site and is unaffected. Set it back to true for a future study. */
+export const STUDY_OPEN = false;
+
 export function researchEnabled() {
-  return studyPlatform() !== null;
+  return STUDY_OPEN && studyPlatform() !== null;
 }
 
 const OFF = { ok: false, status: 'ios_only', message: studyText('ios_only') };

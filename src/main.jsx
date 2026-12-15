@@ -74,3 +74,20 @@ createRoot(document.getElementById('root')).render(
     </ErrorBoundary>
   </StrictMode>,
 )
+
+// The boot shell in index.html shows the logo from the first frame. Once React has drawn, it fades out. The splash
+// skips its own fade-in when the shell was there, so the logo stays put instead of blinking.
+const bootShell = document.getElementById('boot-shell')
+if (bootShell) {
+  document.documentElement.classList.add('boot-shown')
+  let gone = false
+  const hide = () => {
+    if (gone) return
+    gone = true
+    bootShell.classList.add('boot-gone')
+    setTimeout(() => bootShell.remove(), 250)
+  }
+  // Two frames after render is when React has painted. Frames stop in a background tab, so a timer backs it up.
+  requestAnimationFrame(() => requestAnimationFrame(hide))
+  setTimeout(hide, 300)
+}

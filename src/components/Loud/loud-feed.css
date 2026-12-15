@@ -15,7 +15,7 @@
 .lf-meta b { color: var(--tx); }
 .lf-av { width: 26px; height: 26px; border-radius: 50%; background: var(--s2); display: grid; place-items: center; overflow: hidden; flex: none; }
 .lf-av svg { margin-top: 3px; }
-.lf-auto { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--lacc); }
+.lf-auto { font-size: 11px; font-weight: 800; letter-spacing: .06em; color: var(--lacc); }
 .lf-post p { font-size: 15px; line-height: 1.4; margin: 7px 0 0; color: var(--tx); overflow-wrap: anywhere; }
 .lf-foot { display: flex; gap: 16px; margin-top: 8px; }
 .lf-foot button { background: none; border: 0; font: inherit; font-size: 12.5px; font-weight: 700; color: var(--mu); padding: 4px 0; cursor: pointer; }
@@ -33,7 +33,7 @@
 .lf-top-list li:nth-child(1) { background: var(--li); color: #141418; box-shadow: none; }
 .lf-top-list li:nth-child(1) .rank, .lf-top-list li:nth-child(1) small, .lf-top-list li:nth-child(1) b { color: #141418; }
 .lf-top-list .nm { flex: 1; min-width: 0; }
-.lf-top-list .nm b { display: block; font-family: var(--disp); font-weight: 800; font-stretch: 84%; text-transform: uppercase; font-size: 16px; color: var(--tx); }
+.lf-top-list .nm b { display: block; font-family: var(--sans); font-weight: 700; font-size: 15px; color: var(--tx); }
 .lf-top-list small { display: block; font-size: 11.5px; font-weight: 600; color: var(--mu); }
 .lf-top-list .sc { text-align: right; font-weight: 800; font-size: 14px; white-space: nowrap; }
 
@@ -119,3 +119,24 @@ html.loud-app:not([data-theme="light"]) .lf-icon.is-reposted { color: var(--li);
 .lf-rules ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .lf-rules li { position: relative; padding-left: 22px; font-size: 15px; line-height: 1.4; font-weight: 600; color: var(--tx); }
 .lf-rules li::before { content: ''; position: absolute; left: 4px; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--lacc); }
+
+/* Post button hides while scrolling down. */
+.lf-fab { transition: transform .2s ease, opacity .2s ease; }
+.lf-fab.is-hidden { transform: translateY(20px) scale(.9); opacity: 0; pointer-events: none; }
+
+/* Tap areas reach 44px without changing how the post looks. */
+.lf-post:not(.is-auto) > .lf-foot { gap: 0; }
+.lf-post:not(.is-auto) > .lf-foot .lf-icon { min-width: 44px; min-height: 44px; margin: -9px 0; }
+.lf-vote button, .lf-post > .lf-flag { position: relative; }
+.lf-vote button::after { content: ''; position: absolute; inset: -6px; }
+.lf-post > .lf-flag::after { content: ''; position: absolute; inset: -11px; }
+
+/* Report confirmation sheet */
+.lf-confirm { gap: 8px; padding-top: 10px; }
+.lf-confirm h3 { margin: 4px 0 0; font-family: var(--disp); font-weight: 800; font-size: 22px; text-transform: uppercase; letter-spacing: -.01em; }
+.lf-confirm p { margin: 0 0 8px; font-size: 15px; line-height: 1.45; font-weight: 600; color: var(--mu); }
+.lf-confirm-acts { display: flex; gap: 10px; }
+.lf-confirm-acts button { flex: 1; min-height: 50px; border: 0; border-radius: 999px; font: inherit; font-family: var(--disp); font-weight: 800; font-size: 16px; text-transform: uppercase; cursor: pointer; }
+.lf-confirm-acts .is-quiet { background: var(--s1); color: var(--tx); box-shadow: inset 0 0 0 1px var(--ln); }
+.lf-confirm-acts .is-danger { background: #D7263D; color: #fff; box-shadow: 0 4px 0 #8E1424; }
+.lf-confirm-acts button:active { transform: translateY(2px); box-shadow: none; }

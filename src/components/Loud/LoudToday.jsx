@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createPortal } from 'react-dom';
+import SheetPortal, { SheetClose } from '../common/SheetPortal';
 import { formatClock } from '../../utils/mealHours';
 import Mascot from '../Mascot/Mascot';
 import { haptics } from '../../lib/haptics';
@@ -70,7 +70,7 @@ export default function LoudToday({
 
   return (
     <section className="loud loud-today" aria-label="Today">
-      <span className="loud-glow" style={{ background: 'var(--or)', width: 240, height: 240, left: 120, top: 60 }} />
+      <span className="loud-glow" style={{ background: 'var(--glow-top)', width: 240, height: 240, left: 120, top: 60 }} />
       <span className="loud-glow" style={{ background: 'var(--lc)', width: 220, height: 220, left: -60, top: 380 }} />
       <span className="loud-glow" style={{ background: 'var(--pk)', width: 200, height: 200, left: 200, top: 520 }} />
 
@@ -90,11 +90,20 @@ export default function LoudToday({
       )}
 
       <div key={`hero-${flash}`} className={`loud-hero ${heroClass}${heroClass === 'is-glass' ? ' loud-glass' : ''}${flash ? ' is-logged' : ''}${allLogged && flash ? ' is-done' : ''}`}>
-        <div className="loud-label" style={isBefore ? { color: 'var(--pk)', opacity: 1 } : undefined}>{label}</div>
+        <div className="loud-label" style={isBefore ? { color: 'var(--lpk)', opacity: 1 } : undefined}>{label}</div>
         <div className="loud-big">{big}</div>
 
-        {!next && !allLogged && (
-          <button type="button" className="loud-primary is-li" onClick={() => { haptics.light(); setLogging(true); }}>Log a meal you ate</button>
+        {!next && (
+          // After the last hall closes, the next useful thing is tomorrow's plan. Logging a meal already eaten stays
+          // one tap away under it. A new student who signed up at 9pm used to see only "Closed" and "Log a meal".
+          <>
+            {dateNav?.onNext && !dateNav.nextDisabled && (
+              <button type="button" className="loud-primary is-li" onClick={() => { haptics.light(); dateNav.onNext(); }}>See tomorrow's plan</button>
+            )}
+            {!allLogged && (
+              <button type="button" className="loud-secondary" onClick={() => { haptics.light(); setLogging(true); }}>Log a meal you ate</button>
+            )}
+          </>
         )}
         {next && (
           <>
@@ -155,14 +164,16 @@ export default function LoudToday({
           <span className="chev" aria-hidden="true">›</span>
         </button>
       )}
-      {logging && createPortal(
+      {logging && (
+        <SheetPortal onClose={() => setLogging(false)}>
         <LogSheet
           meals={next ? missed : meals.filter((m) => m.active && !m.confirmed)}
           confirming={confirming}
           onConfirm={(meal) => { setLogging(false); onConfirm(meal); }}
           onChangeDishes={(meal) => { setLogging(false); onChangeDishes(meal, { thenLog: true }); }}
           onClose={() => setLogging(false)}
-        />, document.body,
+        />
+        </SheetPortal>
       )}
     </section>
   );
@@ -174,8 +185,9 @@ export default function LoudToday({
 function LogSheet({ meals, confirming, onConfirm, onChangeDishes, onClose }) {
   return (
     <div className="loud-log-overlay" onClick={onClose}>
-      <div className="loud-log-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Log a meal">
+      <div className="loud-log-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Log a meal">
         <i className="loud-log-grab" />
+        <SheetClose onClose={onClose} />
         <h2>Log a meal</h2>
         {meals.length === 0 && <p className="loud-log-empty">Every meal today is logged.</p>}
         {meals.map((m) => (

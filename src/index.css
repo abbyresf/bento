@@ -21,7 +21,11 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  /* clip, not hidden. hidden makes body a scroll container that never scrolls, and every position: sticky inside it
+     (the setup Continue bar, sticky headers) sticks to that instead of the screen. Found 13 Dec 2026. hidden stays
+     first as the fallback for Safari before 16. */
   overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--bg-app);
   color: var(--text-primary);
 }
@@ -29,6 +33,7 @@ body {
 #root {
   min-height: 100vh;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 a {
@@ -89,4 +94,62 @@ textarea::placeholder {
 ::selection {
   background: var(--selection-bg);
   color: var(--selection-fg);
+}
+
+/* The close button on every sheet (SheetClose in common/SheetPortal.jsx). 44px, top right of the sheet. */
+.sheet-x {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; color: inherit; opacity: .6; cursor: pointer;
+}
+.sheet-x:hover, .sheet-x:focus-visible { opacity: 1; }
+.lf-sheet, .loud-log-sheet { position: relative; }
+
+/* ── Tap areas ──────────────────────────────────────────────────────────────
+   Apple's minimum is 44pt. A 13 Dec 2026 audit measured servings buttons at
+   22px, remove at 27, Feed comment and repost at 18 by 26, the tab bar at 31
+   tall. Each control below answers taps across at least 44 by 44, centred on
+   it, through an invisible ::after, whatever size it is drawn at. Controls that
+   sit side by side are spaced so their tap areas do not overlap. */
+:is(.servings-btn, .remove-btn, .expand-btn, .browser-add-btn, .browser-back, .lf-icon, .lf-vote button,
+    .lf-top-link, .location-picker-btn, .meal-chip, .fr-btn-quiet, .auth-link, .collapse-chevron,
+    .loud-closet-link, .university-request-link, .fb-trigger) {
+  position: relative;
+}
+:is(.servings-btn, .remove-btn, .expand-btn, .browser-add-btn, .browser-back, .lf-icon, .lf-vote button,
+    .lf-top-link, .location-picker-btn, .meal-chip, .fr-btn-quiet, .auth-link, .collapse-chevron,
+    .loud-closet-link, .university-request-link, .fb-trigger, .bottom-nav-tab)::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
+/* Drawn bigger where the eye needs it too. */
+.expand-btn, .remove-btn { width: 36px; height: 36px; padding: 0; }
+.food-item-actions { gap: 8px; }
+.servings-btn { width: 30px; height: 30px; }
+.lf-foot { column-gap: 20px; }
+.mode-tab, .add-item-btn, .browse-menu-btn, .edit-plate-btn { min-height: 44px; }
+
+/* Text for screen readers only. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.lf-seg button { min-height: 44px; }
+.qd-stars button { min-width: 44px; min-height: 44px; }
+
+/* Reduce motion, app-wide. Animations and transitions finish at once, so end
+   states and animationend handlers still run. Celebrations, sheets and the
+   mascot all fall under this. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
 }

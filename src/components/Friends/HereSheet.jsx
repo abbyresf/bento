@@ -3,6 +3,7 @@ import { pingHere, setSharing } from '../../lib/duo';
 import { refreshFriends } from '../../lib/friendsStore';
 import { mealForHour, DURATIONS, DEFAULT_MINUTES, durationLabel } from '../../data/duo';
 import './Friends.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* "I'm here": pick the hall, the meal, and who hears about it.
  *
@@ -50,6 +51,7 @@ export default function HereSheet({ halls, friends, onClose, onSent }) {
   };
 
   return (
+    <SheetPortal>
     <div className="fr-overlay" onClick={onClose}>
       <div className="fr-sheet" role="dialog" aria-modal="true" aria-label="I'm here" onClick={(e) => e.stopPropagation()}>
         <div className="fr-head">
@@ -102,5 +104,6 @@ export default function HereSheet({ halls, friends, onClose, onSent }) {
         </div>
       </div>
     </div>
+    </SheetPortal>
   );
 }

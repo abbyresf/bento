@@ -249,6 +249,9 @@ const MIN_MEASURED = 10;
  * portion or the recipe rather than the dish. Keep is everything students
  * finish and rate fairly.
  */
+// reason states the figures, for the CSV and anywhere the numbers are not
+// already on screen. advice is the plain next step for the dish table, where
+// the figures sit in their own columns and repeating them buries the point.
 export function dishVerdict(dish, rating, menu = null) {
   // Checked first: a dish almost nobody takes has too few plate reports for
   // the other signals, and its cost is in the kitchen, not on plates.
@@ -256,23 +259,24 @@ export function dishVerdict(dish, rating, menu = null) {
     return {
       id: 'cut', label: 'Cut',
       reason: `On the menu ${menu.services} times, picked on ${Math.round(menu.pickRate * 100)}% of plates. Likely cooked and thrown out.`,
+      advice: 'Rarely taken. Likely cooked and thrown out.',
     };
   }
   if ((dish.measured ?? 0) < MIN_MEASURED || dish.eatenPct == null) {
-    return { id: 'thin', label: 'Too few reports', reason: 'Not enough students have reported on this dish yet.' };
+    return { id: 'thin', label: 'Too few reports', reason: 'Not enough students have reported on this dish yet.', advice: 'Not enough reports yet.' };
   }
   const leftPct = Math.round((1 - dish.eatenPct) * 100);
   const r = rating?.avg;
   if (r != null && r < 2.75 && dish.eatenPct < 0.6) {
-    return { id: 'cut', label: 'Cut', reason: `Rated ${r.toFixed(1)} and ${leftPct}% left. Students neither like nor finish it.` };
+    return { id: 'cut', label: 'Cut', reason: `Rated ${r.toFixed(1)} and ${leftPct}% left. Students neither like nor finish it.`, advice: 'Students neither like it nor finish it.' };
   }
   if (dish.eatenPct < 0.7) {
-    return { id: 'fix', label: 'Fix', reason: `${leftPct}% of each portion left${r != null ? `, rated ${r.toFixed(1)}` : ''}. Try a smaller portion or a recipe change.` };
+    return { id: 'fix', label: 'Fix', reason: `${leftPct}% of each portion left${r != null ? `, rated ${r.toFixed(1)}` : ''}. Try a smaller portion or a recipe change.`, advice: 'Too much is left. Try a smaller portion or a recipe change.' };
   }
   if (r != null && r < 3) {
-    return { id: 'fix', label: 'Fix', reason: `Finished, but rated ${r.toFixed(1)}. The recipe is the likelier problem.` };
+    return { id: 'fix', label: 'Fix', reason: `Finished, but rated ${r.toFixed(1)}. The recipe is the likelier problem.`, advice: 'Finished but rated low. Look at the recipe.' };
   }
-  return { id: 'keep', label: 'Keep', reason: `Students finish ${100 - leftPct}%${r != null ? ` and rate it ${r.toFixed(1)}` : ''}.` };
+  return { id: 'keep', label: 'Keep', reason: `Students finish ${100 - leftPct}%${r != null ? ` and rate it ${r.toFixed(1)}` : ''}.`, advice: r != null ? 'Students like it and finish it.' : 'Students finish it.' };
 }
 
 export function pctChange(now, before) {

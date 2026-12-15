@@ -62,7 +62,7 @@
 }
 .fr-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
 .fr-head h3 { margin: 0; font-size: 1.05rem; font-weight: 700; }
-.fr-close { background: none; border: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--text-disabled); padding: 0 0.25rem; }
+.fr-close { background: none; border: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--text-disabled); width: 44px; height: 44px; margin: -10px -12px -10px 0; display: grid; place-items: center; padding: 0; }
 .fr-close:hover { color: var(--text-primary); }
 .fr-label { display: block; margin: 0.9rem 0 0.35rem; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
 .fr-input {

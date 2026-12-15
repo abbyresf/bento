@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { pickRainbowPlate } from '../../lib/duo';
 import BuddyPick from './BuddyPick';
 import './Friends.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* Rainbow plate: choose a buddy, then a color. You both eat something that color today or tomorrow.
  * Bento has no color data, so it trusts you: each of you taps "I did it" on the quest card afterwards. */
@@ -37,6 +38,7 @@ export default function RainbowPlateSheet({ friends, onClose, onPicked }) {
   };
 
   return (
+    <SheetPortal>
     <div className="fr-overlay" onClick={onClose}>
       <div className="fr-sheet" role="dialog" aria-modal="true" aria-label="Rainbow plate" onClick={(e) => e.stopPropagation()}>
         <div className="fr-head">
@@ -84,5 +86,6 @@ export default function RainbowPlateSheet({ friends, onClose, onPicked }) {
         )}
       </div>
     </div>
+    </SheetPortal>
   );
 }

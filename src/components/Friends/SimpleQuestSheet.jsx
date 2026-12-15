@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { pickBentoPlate, requestTwin, sendNudge } from '../../lib/duo';
 import BuddyPick from './BuddyPick';
 import './Friends.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* The quests that need nothing more than a buddy: Bento plate, Cover for me, Twin day and Outfit swap. Choose a buddy, read
  * what will happen, confirm. Nothing is sent until the confirm button is tapped. */
@@ -70,6 +71,7 @@ export default function SimpleQuestSheet({ kind, friends, onClose, onDone }) {
   };
 
   return (
+    <SheetPortal>
     <div className="fr-overlay" onClick={onClose}>
       <div className="fr-sheet" role="dialog" aria-modal="true" aria-label={k.title} onClick={(e) => e.stopPropagation()}>
         <div className="fr-head">
@@ -105,5 +107,6 @@ export default function SimpleQuestSheet({ kind, friends, onClose, onDone }) {
         )}
       </div>
     </div>
+    </SheetPortal>
   );
 }

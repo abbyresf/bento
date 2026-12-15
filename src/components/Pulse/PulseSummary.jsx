@@ -8,7 +8,7 @@
  * users' plates and Dining's own cost assumptions, and the page says so next
  * to the number rather than in a footnote.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { KPICard, Card, InfoTip } from './PulseParts';
 import {
   CATEGORIES, SEMESTER_WEEKS, categorize, categoryOf, totalDollars, dishDollars,
@@ -260,6 +260,19 @@ export function CostSettings({ settings, items, onSave, onReset, onClose }) {
     return { ...d, overrides };
   });
 
+  // Escape closes, and focus starts inside the dialog so keyboard users land in it.
+  // onClose arrives as a new function each render, so it is read through a ref
+  // and the effect runs once: re-running it would pull focus back on every keystroke.
+  const dialogRef = useRef(null);
+  const closeRef = useRef(onClose);
+  useEffect(() => { closeRef.current = onClose; });
+  useEffect(() => {
+    dialogRef.current?.querySelector('input')?.focus();
+    const onKey = e => { if (e.key === 'Escape') closeRef.current(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const valid = Object.values(draft.costs).every(c => Number.isFinite(c) && c >= 0)
     && draft.mealsPerWeek > 0 && draft.lbsPerServing > 0 && draft.co2PerLb >= 0;
 
@@ -270,7 +283,7 @@ export function CostSettings({ settings, items, onSave, onReset, onClose }) {
 
   return (
     <div className="pulse-modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className="pulse-modal pulse-costs" role="dialog" aria-labelledby="pulse-costs-title">
+      <div className="pulse-modal pulse-costs" role="dialog" aria-modal="true" aria-labelledby="pulse-costs-title" ref={dialogRef}>
         <div className="pulse-modal-header">
           <h2 className="pulse-modal-title" id="pulse-costs-title">Cost assumptions</h2>
           <button className="pulse-modal-close" onClick={onClose} aria-label="Close">✕</button>

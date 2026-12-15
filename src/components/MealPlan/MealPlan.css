@@ -338,3 +338,23 @@
   animation: rise var(--dur-base) var(--ease-out) backwards;
 }
 .save-error small { opacity: 0.8; font-size: 0.72rem; word-break: break-word; }
+
+/* Loading skeleton for Today. Shapes match the loaded page so nothing moves when the menu arrives. */
+.meal-plan-skeleton { display: flex; flex-direction: column; gap: 14px; padding: 64px 16px 24px; max-width: 560px; margin: 0 auto; box-sizing: border-box; width: 100%; }
+.meal-plan-skeleton .sk { border-radius: 20px; background: var(--surface-sunk, rgba(255,255,255,.06)); position: relative; overflow: hidden; }
+.meal-plan-skeleton .sk::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.08) 50%, transparent 80%);
+  transform: translateX(-100%); animation: sk-sheen 1.3s ease-in-out infinite;
+}
+.sk-date { height: 44px; width: 60%; align-self: center; border-radius: 999px !important; }
+.sk-row { display: flex; gap: 12px; align-items: center; }
+.sk-av { width: 64px; height: 64px; border-radius: 50% !important; flex: none; }
+.sk-say { flex: 1; height: 84px; }
+.sk-hero { height: 200px; border-radius: 28px !important; }
+.sk-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.sk-stat { height: 120px; }
+.sk-card { height: 150px; }
+@keyframes sk-sheen { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .meal-plan-skeleton .sk::after { animation: none; } }
+html.loud-app .meal-plan-skeleton .sk { background: var(--s1, rgba(255,255,255,.06)); }

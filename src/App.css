@@ -51,10 +51,12 @@
 
 .settings-fab,
 .help-btn {
-  position: fixed;
+  /* absolute, not fixed: they belong to the top of Today and scroll away with it. Fixed, they floated over the meal
+     cards all the way down the page (13 Dec 2026). 44px to meet the tap minimum. */
+  position: absolute;
   top: 12px;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--surface);
   border: 1.5px solid var(--border);
@@ -70,7 +72,7 @@
 
 .settings-fab { right: 16px; }
 .help-btn {
-  right: 60px;
+  right: 68px;
   font-size: 1rem;
   font-weight: 700;
 }

@@ -7,6 +7,7 @@ import { daysLeftText, dayText, LEAVE_NOTE, START_TITLE, START_PENDING_NOTE, FIN
 import { peekStartCode, forgetStartCode } from '../../lib/startLink';
 import '../Friends/Friends.css';
 import './Research.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* The research study in Settings, in the iOS app and the web app on Android. It
  * renders nothing anywhere else, or while the database side is not there yet.
@@ -141,6 +142,7 @@ export default function StudySection({ state }) {
       )}
 
       {sheet && (
+        <SheetPortal onClose={() => setSheet(false)}>
         <div className="fr-overlay" onClick={() => setSheet(false)}>
           <div className="fr-sheet" role="dialog" aria-modal="true" aria-label="Join a study" onClick={(e) => e.stopPropagation()}>
             <div className="fr-head">
@@ -153,6 +155,7 @@ export default function StudySection({ state }) {
             </div>
           </div>
         </div>
+        </SheetPortal>
       )}
     </section>
   );

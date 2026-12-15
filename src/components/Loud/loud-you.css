@@ -4,15 +4,15 @@
 .ly-av { border: 0; cursor: pointer; width: 64px; height: 64px; border-radius: 22px; background: var(--bu); display: grid; place-items: center; transform: rotate(-4deg); box-shadow: 0 3px 0 #B8901A; flex: none; }
 .ly-title { font-family: var(--disp); font-weight: 800; font-stretch: 74%; font-size: 60px; line-height: .82; letter-spacing: -.04em; text-transform: uppercase; margin: 0; }
 .ly-sub { display: block; font-size: 13px; font-weight: 700; color: var(--mu); margin-top: 6px; }
-.ly-k { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); margin: 0 2px 8px; }
+.ly-k { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); margin: 0 2px 8px; }
 
 .ly-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; border-radius: 20px; overflow: hidden; margin-bottom: 10px; }
 .ly-stats div { padding: 12px 12px 11px; color: #141418; }
 .ly-stats b { display: block; font-family: var(--disp); font-weight: 800; font-stretch: 78%; font-size: 36px; line-height: .9; letter-spacing: -.02em; }
-.ly-stats span { font-size: 11px; font-weight: 700; color: rgba(20,20,24,.72); }
+.ly-stats span { font-size: 12px; font-weight: 700; color: rgba(20,20,24,.72); }
 
 .ly-card { border-radius: 20px; padding: 14px; margin-bottom: 10px; }
-.ly-card-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--mu); }
+.ly-card-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--mu); }
 .ly-card-head .hit { color: var(--lacc); }
 .ly-chart { position: relative; display: flex; align-items: flex-end; gap: 6px; height: 90px; margin-top: 14px; }
 .ly-chart::before { content: ""; position: absolute; left: 0; right: 0; bottom: var(--goal); border-top: 1.5px dashed var(--fa); }
@@ -20,7 +20,7 @@
 .ly-chart i.on { background: var(--or); }
 .ly-days { display: flex; gap: 6px; margin-top: 5px; }
 .ly-days span { flex: 1; text-align: center; font-size: 10px; font-weight: 700; color: var(--fa); }
-.ly-goal-label { font-size: 11px; color: var(--mu); font-weight: 600; margin-top: 6px; }
+.ly-goal-label { font-size: 12px; color: var(--mu); font-weight: 600; margin-top: 6px; }
 .ly-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 12px; }
 .ly-cal i { aspect-ratio: 1; border-radius: 7px; background: rgba(127,127,127,.2); }
 .ly-cal i.on { background: var(--or); }
@@ -73,3 +73,11 @@ html.loud-app .badges-hero-name, html.loud-app .badge-row-name { font-family: va
 .loud-you .streak-history-row:first-child { border-top: 0; }
 .loud-you .streak-history-count { color: var(--tx); font-weight: 800; }
 .loud-you .insights-goals { background: var(--s1); box-shadow: inset 0 0 0 1px var(--ln); border-radius: 20px; }
+.ly-empty { margin: 12px 2px 4px; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--mu); }
+
+/* Readable in both themes: tile labels 5:1+ on their colour, day letters and
+   below-goal bars in the muted text colour (3:1+ for the bars, as data). */
+.ly-stats span { color: rgba(20,20,24,.86); }
+.ly-days span { color: var(--mu); font-size: 12px; }
+.ly-chart i { background: var(--mu); }
+.ly-chart i.on { background: var(--or); }

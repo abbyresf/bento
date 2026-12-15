@@ -6,6 +6,7 @@ import { dishesFromMenu } from '../../data/plateDishes';
 import { STATIONS } from '../../data/mockMenu';
 import BuddyPick from './BuddyPick';
 import './Friends.css';
+import SheetPortal from '../common/SheetPortal';
 
 /* Mystery plate: you pick a mystery dish for your buddy's plate, and they pick one for yours.
  *
@@ -62,6 +63,7 @@ export default function MysteryPlateSheet({ friends, university, onClose, onPick
   const filtered = (dishes ?? []).filter((d) => !dishQuery.trim() || d.name.toLowerCase().includes(dishQuery.trim().toLowerCase()));
 
   return (
+    <SheetPortal>
     <div className="fr-overlay" onClick={onClose}>
       <div className="fr-sheet" role="dialog" aria-modal="true" aria-label="Mystery plate" onClick={(e) => e.stopPropagation()}>
         <div className="fr-head">
@@ -122,5 +124,6 @@ export default function MysteryPlateSheet({ friends, university, onClose, onPick
         )}
       </div>
     </div>
+    </SheetPortal>
   );
 }

@@ -11,17 +11,17 @@ html.loud-app .loud-glow { position: fixed; }
 
 /* ---------- Header buttons (help, settings) ---------- */
 html.loud-app .help-btn, html.loud-app .settings-fab {
-  background: var(--gl); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
+  background: var(--gl); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
   box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 0 0 1px var(--gl-rim); border: 0; color: var(--tx);
 }
 /* The date row leaves room for the two round buttons pinned top right. */
-html.loud-app .loud-top { padding-right: 92px; flex-wrap: wrap; row-gap: 4px; }
+html.loud-app .loud-top { padding-right: 116px; flex-wrap: wrap; row-gap: 4px; }
 
 /* ---------- Tab bar: a floating glass pill ---------- */
 html.loud-app .bottom-nav {
   left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: auto;
   border-radius: 999px; border: 0; padding: 6px;
-  background: var(--gl); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
+  background: var(--gl); -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
   box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 0 0 1px var(--gl-rim), 0 16px 32px -16px rgba(0,0,0,.6);
 }
 html.loud-app .bottom-nav-tab { color: var(--fa); border-radius: 999px; padding: 6px 4px; }
@@ -59,7 +59,7 @@ html.loud-app .location-picker-btn, html.loud-app .location-picker-menu {
 html.loud-app .location-picker-option { color: var(--tx); }
 html.loud-app .location-picker-option:hover, html.loud-app .location-picker-option.selected { background: rgba(127,127,127,.18); }
 html.loud-app .meal-category-label, html.loud-app .recommendations-label {
-  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu);
+  font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu);
 }
 
 /* Dishes */
@@ -125,7 +125,7 @@ html.loud-app .browser-item-macros, html.loud-app .browser-item-source { color: 
 html.loud-app .browser-back { color: var(--tx); background: none; }
 html.loud-app .browser-search-wrap { background: var(--s1); border: 0; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--ln); }
 html.loud-app .browser-search { background: none; color: var(--tx); }
-html.loud-app .browser-station-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); }
+html.loud-app .browser-station-label { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); }
 html.loud-app .browser-item { background: none; border: 0; border-bottom: 1px solid var(--ln); border-radius: 0; color: var(--tx); }
 html.loud-app .browser-item-name { color: var(--tx); font-weight: 700; }
 html.loud-app .browser-add-btn { background: var(--s2); color: var(--tx); border: 0; }
@@ -235,3 +235,81 @@ html.loud-app .load-option { min-height: 44px; font-size: 13px; padding: 0 2px; 
 html.loud-app .meal-warnings { background: none; border-bottom: 1px solid var(--ln); padding: 10px 18px; }
 html.loud-app .meal-warnings .warning { background: none; border: 0; padding: 0; color: var(--mu); font-size: 13px; font-weight: 600; gap: 8px; }
 
+
+/* Tomorrow's meal cards say when logging opens instead of offering a button that logs food not yet eaten. */
+.confirm-later { margin: 12px 0 0; font-size: 13px; font-weight: 600; color: var(--text-secondary); text-align: center; }
+html.loud-app .confirm-later { color: var(--mu); }
+
+/* The serving table reads as plain text, like the serving size beside it. It was a boxed label, which the Loud rules
+ * keep for controls only. */
+html.loud-app .food-source { background: none; border: 0; padding: 0; color: var(--mu); }
+html.loud-app .food-source + .food-serving::before { content: "· "; }
+
+/* ---------- Settings in the Loud style ----------
+ * It was the last screen in the old look: orange accents, title case, grey outlined chips. Now it matches the rest:
+ * condensed display headings, lime for what is on and for Save, sentence-case labels in Geist. */
+html.loud-app .settings { background: var(--bg); color: var(--tx); }
+html.loud-app .settings-header { border-bottom: 0; }
+html.loud-app .settings-header h2 {
+  font-family: var(--disp); font-weight: 800; font-stretch: 78%; text-transform: uppercase; letter-spacing: -.02em; font-size: 26px;
+}
+html.loud-app .settings-back { color: var(--tx); font-weight: 700; min-height: 44px; }
+html.loud-app .settings .close-btn { min-width: 44px; min-height: 44px; color: var(--tx); }
+html.loud-app .settings-menu { background: var(--s1); border: 0; border-radius: 22px; }
+html.loud-app .settings-menu-row { min-height: 64px; border-color: var(--ln); }
+html.loud-app .settings-menu-label { font-family: var(--disp); font-weight: 800; font-stretch: 85%; font-size: 18px; color: var(--tx); }
+html.loud-app .settings-menu-hint { color: var(--mu); }
+html.loud-app .settings-section h3 {
+  font-family: var(--disp); font-weight: 800; font-stretch: 80%; text-transform: uppercase; font-size: 20px; color: var(--tx);
+}
+html.loud-app .restriction-section h4, html.loud-app .setting-item label {
+  font-family: var(--sans); font-weight: 700; font-size: 13px; color: var(--mu); text-transform: none; letter-spacing: 0;
+}
+html.loud-app .section-note, html.loud-app .allergen-section-desc, html.loud-app .allergen-contact-note { color: var(--mu); }
+html.loud-app .allergen-contact-link { color: var(--tx); text-decoration: underline; text-underline-offset: 3px; }
+html.loud-app .dietary-toggle, html.loud-app .allergen-toggle {
+  background: var(--s1); border: 0; color: var(--tx); font-weight: 700; min-height: 44px; border-radius: 999px;
+}
+html.loud-app .allergen-toggle { border-radius: 14px; justify-content: center; }
+html.loud-app .dietary-toggle.active, html.loud-app .allergen-toggle.active { background: var(--li); color: var(--ink); }
+html.loud-app .settings-footer { background: linear-gradient(to top, var(--bg) 70%, transparent); border-top: 0; }
+html.loud-app .settings-footer .btn-primary, html.loud-app .settings .btn-primary {
+  background: var(--li); color: var(--ink); border: 0; border-radius: 999px; box-shadow: 0 4px 0 #7E9C12;
+  font-family: var(--disp); font-weight: 800; text-transform: uppercase; min-height: 48px;
+}
+html.loud-app .settings .btn-secondary { background: var(--s2); color: var(--tx); border: 0; border-radius: 999px; min-height: 48px; font-weight: 700; }
+html.loud-app .settings input:not([type=checkbox]):not([type=radio]), html.loud-app .settings select {
+  background: var(--s1); border: 1.5px solid transparent; color: var(--tx); border-radius: 14px; min-height: 48px;
+}
+html.loud-app .settings input:focus, html.loud-app .settings select:focus { border-color: var(--li); outline: none; }
+
+/* A past meal you did not log is marked by a faded header, not a faded card. Fading the whole card let the pink and
+ * violet background glows show through it, so its Bento's Pick pill read pink while the next meal's read cream. */
+html.loud-app .meal-card.past:not(.confirmed) { opacity: 1; }
+html.loud-app .meal-card.past:not(.confirmed) .meal-card-header { opacity: .6; }
+
+/* Unselected tabs use the muted text colour (4.9:1), not the faint one (2.2:1). The visible pill stays thin, and each tab's tap area reaches 44px tall. */
+html.loud-app .bottom-nav-tab { color: var(--mu); }
+html.loud-app .bottom-nav-tab.active { color: var(--bg); }
+html.loud-app .bottom-nav-tab::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+
+/* Small buttons keep their look and get a 44px tall tap area. */
+html.loud-app .quest-claim, html.loud-app .fr-btn, html.loud-app .loud-closet-link, html.loud-app .lf-top-link { position: relative; }
+html.loud-app .quest-claim::after, html.loud-app .fr-btn::after, html.loud-app .loud-closet-link::after, html.loud-app .lf-top-link::after {
+  content: ''; position: absolute; left: -4px; right: -4px; top: 50%; height: 44px; transform: translateY(-50%);
+}
+html.loud-app .loud-secondary { min-height: 44px; margin-block: -6px; }
+
+/* Settings fields get a visible edge in both themes, not only a fill a shade off the page. */
+html.loud-app .settings input:not([type=checkbox]):not([type=radio]):not(:focus), html.loud-app .settings select:not(:focus) { border-color: rgba(127,127,127,.38); }
+/* Focus edge: lime is invisible on cream, so the accent token (dark orange in light, lime in dark). */
+html.loud-app .settings input:focus, html.loud-app .settings select:focus { border-color: var(--lacc); }
+
+/* Icons you tap need 3:1 against the page. The faint colour (2.2 to 2.9:1) stays for decoration only. */
+html.loud-app .lf-vote button:not(.on), html.loud-app .lf-post > .lf-flag:not(.is-flagged),
+html.loud-app .expand-btn, html.loud-app .remove-btn { color: var(--mu); }
+
+/* Bottom sheets get a rim along the top in dark mode so they stand off the dimmed page. */
+html.loud-app .fr-sheet, html.loud-app .lf-sheet, html.loud-app .loud-log-sheet, html.loud-app .fb-sheet {
+  box-shadow: inset 0 1px 0 var(--sheet-edge), 0 -18px 40px -12px rgba(0,0,0,.55);
+}

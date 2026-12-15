@@ -66,10 +66,7 @@
 }
 
 .pulse-ops-tr.pulse-ops-th { padding-top: 0; }
-.pulse-ops-th > span:nth-child(2),
-.pulse-ops-th > span:nth-child(3),
-.pulse-ops-th > span:nth-child(5),
-.pulse-ops-th > span:nth-child(6) { text-align: right; }
+.pulse-ops-th > .is-num { text-align: right; }
 
 .pulse-ops-tr .pulse-ops-num small {
   display: block;
@@ -272,18 +269,61 @@
     grid-template-columns: 1fr 52px 64px;
     row-gap: 0.3rem;
   }
-  /* On a phone each dish keeps name, cost and verdict. Served, eaten and
-     rating move into the verdict's reason line, which already states them. */
-  .pulse-ops-tr > :nth-child(2),
-  .pulse-ops-tr > :nth-child(3),
-  .pulse-ops-tr > :nth-child(4),
-  .pulse-ops-tr > :nth-child(5) { display: none; }
-  .pulse-ops-tr > :nth-child(7) { grid-column: 1 / -1; }
-  .pulse-ops-th > :nth-child(7) { display: none; }
-  .pulse-ops-tr > :nth-child(6) { grid-column: 2 / 4; }
+  /* On a narrow screen each dish keeps name, verdict and cost. The advice
+     line under the name carries the why. */
+  .pulse-ops-tr > :nth-child(n+4) { display: none; }
 
   .pulse-ops-rare-row { grid-template-columns: 1fr auto; }
   .pulse-ops-rare-row > :nth-child(3) { grid-column: 1 / -1; text-align: left; }
 
   .pulse-ops-fr { grid-template-columns: 56px repeat(3, 1fr) 52px; font-size: 14px; }
+}
+
+/* Busiest hours: each cell shows its count, light text on the darker cells. */
+.pulse-ops-tcell {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums;
+  color: #262626;
+}
+.pulse-ops-tcell.is-dark { color: #fff; }
+.pulse-ops-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--p-text-3, #5c5c5c); }
+.pulse-ops-legend-ramp { width: 120px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #f2f2f2, #171717); }
+.pulse-ops-legend-peak { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; }
+.pulse-ops-legend-peak i { width: 12px; height: 12px; border-radius: 3px; outline: 2px solid #f47421; outline-offset: 1px; background: #f2f2f2; }
+/* The busier half starts darker, so white counts clear 4.5:1 (5.8:1 at the
+   switch). The quieter half keeps dark counts at 4.7:1 or better. */
+.pulse-ops-tcell.is-dark { background: color-mix(in srgb, #171717 calc(55% + var(--heat) * 35%), #f2f2f2); }
+
+/* ── Dish decisions, Dec 2026 layout ──
+   Decision first (verdict, cost), then the inputs behind it. Headers carry
+   their unit on a second line. Wider gaps between number columns so each
+   figure reads on its own. */
+.pulse-dashboard .pulse-ops-table .pulse-ops-tr {
+  grid-template-columns: minmax(220px, 1.7fr) 92px 84px minmax(150px, 1.1fr) 64px 64px 72px;
+  column-gap: 24px;
+  padding: 16px 0;
+}
+.pulse-dashboard .pulse-ops-table .pulse-ops-tr.pulse-ops-th { align-items: end; padding: 0 0 10px; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-th > span { color: var(--p-text-2, #404040); font-weight: 500; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-th small {
+  display: block; font-size: 12px; font-weight: 400; color: var(--p-text-3, #5c5c5c); margin-top: 1px;
+}
+.pulse-dashboard .pulse-ops-table .pulse-ops-dish { font-size: 15px; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-dish small { margin-top: 3px; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-money { font-size: 15px; font-weight: 600; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-quiet { color: var(--p-text-3, #5c5c5c); }
+.pulse-dashboard .pulse-ops-table .pulse-ops-none { font-size: 13px; color: var(--p-text-3, #5c5c5c); }
+
+/* Eaten: the figure first, its bar under it, coloured by how much is left. */
+.pulse-dashboard .pulse-ops-table .pulse-ops-eaten { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-eaten-pct { display: block; position: static; text-align: left; font-size: 14px; font-weight: 500; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-eaten-track { width: 100%; max-width: 140px; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-eaten.is-good .pulse-ops-eaten-bar { background: #4d9a2a; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-eaten.is-mid  .pulse-ops-eaten-bar { background: #e39b2d; }
+.pulse-dashboard .pulse-ops-table .pulse-ops-eaten.is-low  .pulse-ops-eaten-bar { background: #d9534f; }
+
+.pulse-dashboard .pulse-ops-table .pulse-ops-verdict { padding: 3px 12px; }
+
+@media (max-width: 860px) {
+  .pulse-dashboard .pulse-ops-table .pulse-ops-tr { grid-template-columns: 1fr auto 72px; column-gap: 12px; }
 }

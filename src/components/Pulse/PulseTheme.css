@@ -566,9 +566,7 @@
 .pulse-dashboard .pulse-ops-verdict-cell small { margin-top: 6px; }
 .pulse-dashboard .pulse-ops-money { font-weight: 600; }
 
-.pulse-dashboard .pulse-ops-tr {
-  grid-template-columns: minmax(160px, 1.4fr) 64px 92px 132px 56px 84px minmax(200px, 1.7fr);
-}
+/* Dish table columns live in PulseOperations.css with the table's own layout. */
 
 .pulse-dashboard .pulse-ops-tr .pulse-ops-num small { white-space: nowrap; }
 
@@ -692,11 +690,6 @@
   .pulse-dashboard .pulse-kpi-row { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Matches PulseOperations.css: on narrow screens a dish keeps name, cost and
-   verdict, so the seven-column grid above gives way to three. */
-@media (max-width: 860px) {
-  .pulse-dashboard .pulse-ops-tr { grid-template-columns: 1fr 52px 64px; }
-}
 
 @media (max-width: 640px) {
   .pulse-dashboard { --p-pad: 18px; }

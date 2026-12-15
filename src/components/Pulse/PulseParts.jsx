@@ -54,7 +54,7 @@ export function ChangeTag({ pct, lowerIsBetter = false }) {
       className={`pulse-kpi-change ${good ? 'up' : 'down'}`}
       title={`${up ? 'Up' : 'Down'} ${Math.abs(pct)}% against the previous period of the same length`}
     >
-      {up ? '↑' : '↓'} {Math.abs(pct)}%
+      {up ? '↑' : '↓'} {Math.abs(pct)}% <span className="pulse-kpi-change-vs">vs prior</span>
     </span>
   );
 }
@@ -148,9 +148,13 @@ export function KPICard({ label, tip, value, change, lowerIsBetter, note, sparkV
           {label}
           {tip && <InfoTip label={label} text={tip} />}
         </p>
+      </div>
+      {/* The change sits beside the number with "vs prior" spelled out: in the
+          label row it squeezed the label onto two lines. */}
+      <div className="pulse-kpi-value-row">
+        <p className="pulse-kpi-value">{value ?? '—'}</p>
         {change != null && <ChangeTag pct={change} lowerIsBetter={lowerIsBetter} />}
       </div>
-      <p className="pulse-kpi-value">{value ?? '—'}</p>
       {note && <p className="pulse-kpi-note">{note}</p>}
       {sparkValues && (
         <div className="pulse-kpi-spark-wrap">

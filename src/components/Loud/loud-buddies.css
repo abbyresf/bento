@@ -6,7 +6,7 @@
   text-transform: uppercase; margin: 10px 2px 14px; color: var(--tx);
 }
 .loud-buddies .ft-card { background: transparent; border: 0; box-shadow: none; padding: 0; margin-bottom: 18px; }
-.loud-buddies .ft-section { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); margin: 0 2px 8px; }
+.loud-buddies .ft-section { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); margin: 0 2px 8px; }
 .loud-buddies .fr-note, .loud-buddies .ft-quests-head, .loud-buddies .fr-friend-sub { color: var(--mu); }
 
 /* Out now: the invite card */
@@ -112,3 +112,18 @@ html.loud-app .closet h2, html.loud-app .closet h3:first-of-type { font-family: 
 .loud-buddies .lb-add:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #7E9C12; }
 .loud-buddies .lb-add:disabled { opacity: .5; }
 .loud-buddies .lb-head + * { margin-top: 18px; }
+
+/* Sheets now render in <body> (SheetPortal), outside .loud-buddies, so the rules they used to inherit from the page
+ * are restated for the sheet itself. */
+html.loud-app .fr-sheet .fr-ok { color: var(--lacc); }
+html.loud-app .fr-sheet .fr-friend { background: var(--s1); border: 0; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--ln); color: var(--tx); }
+html.loud-app .fr-sheet .fr-friend-sub { color: var(--mu); }
+
+/* Buddy search, shown from 6 buddies. 16px text so iOS does not zoom on focus. */
+.loud-buddies .fr-search {
+  display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 0 0 10px; padding: 0 14px;
+  border: 0; border-radius: 14px; background: var(--s1); color: var(--tx); box-shadow: inset 0 0 0 1px var(--ln);
+  font: inherit; font-size: 16px; font-weight: 600;
+}
+.loud-buddies .fr-search::placeholder { color: var(--mu); }
+.loud-buddies .fr-search:focus-visible { outline: 2px solid var(--lacc); outline-offset: 1px; }

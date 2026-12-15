@@ -38,7 +38,7 @@ const LOUD = loudOn();
  * listed only once the study is available (see StudySection). */
 const SETTINGS_PAGES = [
   { id: 'profile',   label: 'Profile',   hint: 'Body stats, goals and daily targets' },
-  { id: 'food',      label: 'Food',      hint: 'Dietary restrictions and meals' },
+  { id: 'food',      label: 'Food',      hint: 'Dietary needs and meals' },
   { id: 'athlete',   label: 'Athlete',   hint: 'Targets that follow your training' },
   { id: 'reminders', label: 'Reminders', hint: 'Meal reminders and buddy alerts' },
   { id: 'study',     label: 'Research',  hint: 'Join or leave a study' },
@@ -327,7 +327,7 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
               </div>
             )}
             <div className="setting-item">
-              <label>Activity Level</label>
+              <label>Activity level</label>
               <select
                 value={profile.activityLevel}
                 onChange={(e) => handleProfileChange('activityLevel', e.target.value)}
@@ -364,7 +364,7 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
             are simply not shown or edited here. */}
         {display.anyVisible && (
         <section className="settings-section">
-          <h3>Daily Nutrition Targets</h3>
+          <h3>Daily targets</h3>
           <p className="section-note">
             {athleteMode
               ? 'Athlete mode is on, so your plan uses your Athlete targets. These come back when you turn it off.'
@@ -421,14 +421,14 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
         {page === 'food' && (<>
         {/* Dietary Restrictions Section */}
         <section className="settings-section">
-          <h3>Dietary Restrictions</h3>
+          <h3>Dietary needs</h3>
           <div className="restriction-section">
-            <h4>Dietary Preferences</h4>
+            <h4>How you eat</h4>
             <div className="dietary-toggles">
               {[
                 { key: 'vegetarian', label: 'Vegetarian' },
                 { key: 'vegan', label: 'Vegan' },
-                { key: 'glutenFree', label: 'Gluten-Free' },
+                { key: 'glutenFree', label: 'Gluten-free' },
                 { key: 'halal', label: 'Halal' },
                 { key: 'kosher', label: 'Kosher' },
               ].map(({ key, label }) => (
@@ -450,7 +450,7 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
           </div>
 
           <div className="restriction-section">
-            <h4>Allergens to Avoid</h4>
+            <h4>Allergens to avoid</h4>
             <p className="allergen-section-desc">Items containing these allergens will never be recommended.</p>
             <div className="allergen-grid">
               {[
@@ -460,7 +460,7 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
                 { key: 'soy',       label: 'Soy' },
                 { key: 'fish',      label: 'Fish' },
                 { key: 'shellfish', label: 'Shellfish' },
-                { key: 'treeNuts',  label: 'Tree Nuts' },
+                { key: 'treeNuts',  label: 'Tree nuts' },
                 { key: 'peanuts',   label: 'Peanuts' },
                 { key: 'sesame',    label: 'Sesame' },
               ].map(({ key, label }) => (
@@ -501,7 +501,7 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
 
         {page === 'reminders' && (<>
         <section className="settings-section">
-          <h3>Meal Reminders</h3>
+          <h3>Meal reminders</h3>
           <p className="section-note">
             Two a day, at lunch and at dinner. Your plate is already sorted,
             you just have to show up. Turn them off whenever.
@@ -579,7 +579,7 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
         </section>
 
         <section className="settings-section">
-          <h3>Nutrition Numbers</h3>
+          <h3>Nutrition numbers</h3>
           <p className="section-note">
             Choose what Bento shows you. Anything turned off is hidden from your
             daily progress and from every menu item. Your meals are still built
@@ -633,7 +633,7 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
         </section>
 
         <section className="settings-section">
-          <h3>Data Management</h3>
+          <h3>Your data</h3>
           {study.enrolled && <p className="section-note">{DELETE_NOTE}</p>}
           {actionError && <p className="settings-action-error">{actionError}</p>}
           <div className="data-actions">
@@ -683,7 +683,7 @@ export default function Settings({ onClose, onReset, onSave, onGoContact, onOpen
         <div className="settings-footer">
           <button className="btn-secondary" onClick={onClose}>Cancel</button>
           <button className="btn-primary" onClick={handleSave}>
-            {saved ? 'Saved!' : 'Save Changes'}
+            {saved ? 'Saved' : 'Save'}
           </button>
         </div>
       )}
