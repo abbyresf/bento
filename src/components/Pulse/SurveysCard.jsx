@@ -169,9 +169,21 @@ function Compose({ university, onPublished }) {
   );
 }
 
+// Answers read in the order of the question, not by count: a rating runs 5
+// down to 1, yes/no runs Yes then No, and choices keep the order they were asked in.
+function orderTally(survey, tally) {
+  if (survey.format === 'rating') return [...tally].sort((a, b) => Number(b.choice) - Number(a.choice));
+  const order = survey.format === 'yes_no' ? ['Yes', 'No'] : (survey.options ?? []);
+  if (!order.length) return tally;
+  const at = c => { const i = order.indexOf(c); return i === -1 ? order.length : i; };
+  return [...tally].sort((a, b) => at(a.choice) - at(b.choice));
+}
+
 function Results({ survey, onClosed }) {
   const total = (survey.answered ?? 0) + (survey.dismissed ?? 0);
-  const tally = Array.isArray(survey.tally) ? survey.tally : [];
+  const tally = orderTally(survey, Array.isArray(survey.tally) ? survey.tally : []);
+  // Closing cannot be undone, so the button asks once before it acts.
+  const [confirming, setConfirming] = useState(false);
   const texts = Array.isArray(survey.text_answers) ? survey.text_answers : [];
   const max = tally.reduce((m, t) => Math.max(m, t.count), 0) || 1;
   const live = survey.is_active && new Date(survey.closes_at) > new Date();
@@ -187,10 +199,17 @@ function Results({ survey, onClosed }) {
             {survey.dismissed > 0 && ` · ${survey.dismissed} dismissed`}
           </p>
         </div>
-        {live && (
-          <button className="pulse-survey-close-btn" onClick={() => onClosed(survey.id)}>
+        {live && !confirming && (
+          <button className="pulse-survey-close-btn" onClick={() => setConfirming(true)}>
             Close early
           </button>
+        )}
+        {live && confirming && (
+          <div className="pulse-survey-confirm" role="group" aria-label="Close this survey early?">
+            <span>Students can no longer answer. This cannot be undone.</span>
+            <button className="pulse-survey-close-btn" onClick={() => setConfirming(false)} autoFocus>Keep open</button>
+            <button className="pulse-survey-close-btn is-danger" onClick={() => onClosed(survey.id)}>Close survey</button>
+          </div>
         )}
       </div>
 

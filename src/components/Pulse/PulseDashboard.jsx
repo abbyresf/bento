@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   getPulseOverview, getMealAnalytics, getDietaryBreakdown,
   getPulseRatings, sendInvite, getInvites, revokeInvite, inviteStatus,
@@ -176,7 +176,7 @@ function downloadCSV(filename, rows) {
 function exportAll({ university, period, overview, engagement, mealSplit, topItems, dietary, waste, dayOfWeek, halls, finance }) {
   const date  = asOfLabel();
   const lines = [];
-  lines.push(`Bento Pulse Export — ${university} — as of ${date} — ${period.title}`, '');
+  lines.push(`Bento Pulse export, ${university}, as of ${date}, ${period.short}`, '');
   lines.push('=== AT A GLANCE ===', 'Metric,Value,Change vs Prior Period');
   if (overview) {
     lines.push(`Meals Confirmed,${overview.mealsThisPeriod},${overview.changeMeals != null ? overview.changeMeals + '%' : ''}`);
@@ -234,9 +234,54 @@ function exportAll({ university, period, overview, engagement, mealSplit, topIte
   URL.revokeObjectURL(url);
 }
 
+// Export offers the full data as a spreadsheet, or this view as a PDF to
+// forward. The PDF is the browser's print dialog with a print stylesheet.
+function ExportMenu({ disabled, onCSV, onPDF }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = e => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => { document.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
+  }, [open]);
+  const pick = fn => { setOpen(false); fn(); };
+  return (
+    <div className="pulse-export-wrap" ref={ref}>
+      <button className="pulse-export-all-btn" disabled={disabled} aria-haspopup="menu" aria-expanded={open}
+        onClick={() => setOpen(o => !o)}>
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M6 1v7M3.5 5.5L6 8l2.5-2.5M1 9.5v.5a1 1 0 001 1h8a1 1 0 001-1v-.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Export
+      </button>
+      {open && (
+        <div className="pulse-export-menu" role="menu">
+          <button role="menuitem" autoFocus onClick={() => pick(onPDF)}>
+            <b>PDF of this view</b><small>A clean page to forward or print.</small>
+          </button>
+          <button role="menuitem" onClick={() => pick(onCSV)}>
+            <b>Spreadsheet (CSV)</b><small>Every figure for this date range.</small>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function InsightBanner({ insights }) {
   const [open, setOpen] = useState(true);
-  if (!insights?.length || !open) return null;
+  if (!insights?.length) return null;
+  // Hidden insights leave a one-line way back instead of vanishing until reload.
+  if (!open) {
+    return (
+      <button type="button" className="pulse-insights-show" onClick={() => setOpen(true)}>
+        Show {insights.length} insights
+      </button>
+    );
+  }
   return (
     <div className="pulse-insights">
       <div className="pulse-insights-head">
@@ -247,7 +292,7 @@ function InsightBanner({ insights }) {
           </svg>
           Insights
         </span>
-        <button className="pulse-insights-close" onClick={() => setOpen(false)}>✕</button>
+        <button className="pulse-insights-close" onClick={() => setOpen(false)} aria-label="Hide insights">✕</button>
       </div>
       <ul className="pulse-insights-list">
         {insights.map((text, i) => <li key={i}>{text}</li>)}
@@ -255,6 +300,8 @@ function InsightBanner({ insights }) {
     </div>
   );
 }
+
+const FULL_DAY = { Sun: 'Sunday', Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday' };
 
 function generateInsights(overview, engagement, topItems, dietary, waste, dayOfWeek, halls, finance) {
   const insights = [];
@@ -264,7 +311,7 @@ function generateInsights(overview, engagement, topItems, dietary, waste, dayOfW
     const worst = waste.items[0];
     insights.push(
       `"${worst.name}" is the most-left dish: students finished ${Math.round(worst.avgEaten * 100)}% ` +
-      `of what they took, leaving about ${worst.wastedServings} servings (about ${dollars(dishDollars(worst, finance))} in food cost).`
+      `of what they took, leaving about ${Math.round(worst.wastedServings).toLocaleString()} servings (about ${dollars(dishDollars(worst, finance))} in food cost).`
     );
     if (waste.eatenPct != null && waste.eatenPct < 80) {
       insights.push(`Students ate ${waste.eatenPct}% of what they served themselves. Roughly ${waste.wastedServings.toLocaleString()} servings went uneaten, about ${dollars(totalDollars(waste.allItems ?? waste.items, finance))} in food cost.`);
@@ -276,7 +323,8 @@ function generateInsights(overview, engagement, topItems, dietary, waste, dayOfW
     const [busiest] = ranked;
     const quietest  = ranked[ranked.length - 1];
     if (busiest.avgMeals > 0 && quietest.avgMeals > 0 && busiest.avgMeals >= quietest.avgMeals * 1.5) {
-      insights.push(`${busiest.day} runs ${Math.round((busiest.avgMeals / quietest.avgMeals - 1) * 100)}% busier than ${quietest.day} on average.`);
+      const full = d => FULL_DAY[d] ?? d;
+      insights.push(`${full(busiest.day)} is the busiest day, with ${(busiest.avgMeals / quietest.avgMeals).toFixed(1)} times the meals of ${full(quietest.day)}.`);
     }
   }
 
@@ -646,7 +694,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
               key={v.id}
               className={`pulse-view-tab${view === v.id ? ' active' : ''}`}
               aria-current={view === v.id ? 'page' : undefined}
-              onClick={() => setView(v.id)}
+              onClick={() => { setView(v.id); window.scrollTo({ top: 0 }); }}
             >
               {v.label}
             </button>
@@ -673,7 +721,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
             <p className="pulse-page-desc">{currentView.desc}</p>
           </div>
           <div className="pulse-toolbar">
-            <span className="pulse-asof">Updated {asOfLabel()}</span>
+            <span className="pulse-asof">Updated {asOfLabel()}<span className="pulse-print-only">, {period.short}</span></span>
             <div className="pulse-range-tabs" role="group" aria-label="Date range">
               {RANGES.map(r => (
                 <button
@@ -687,12 +735,11 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
               ))}
               <CustomRange range={range} onApply={r => { setRange(r); setDays(r.days); }} />
             </div>
-            <button className="pulse-export-all-btn" disabled={loading} onClick={() => exportAll(exportData)}>
-              <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M6 1v7M3.5 5.5L6 8l2.5-2.5M1 9.5v.5a1 1 0 001 1h8a1 1 0 001-1v-.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Export
-            </button>
+            <ExportMenu
+              disabled={loading}
+              onCSV={() => exportAll(exportData)}
+              onPDF={() => window.print()}
+            />
           </div>
         </div>
 
@@ -727,17 +774,29 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
             ) : (<>
 
             {/* ── KPI row ──
-                Ordered for a dining director, not for us: what was served, who
-                turned up, how much of it got eaten, and what that leaves in the
-                bin. Home-screen installs and the registered head count used to
-                sit here and then sat underneath in smaller type, which is the
-                same clutter one size down. Installs are a Bento adoption number
-                and are gone. The registered count survives only as the
-                denominator under Active Students, because a waste figure drawn
-                from 14 of 57 students needs that context to be read honestly. */}
+                Waste first, then reach. The dining team acts on what was eaten
+                and what was left, so those lead. Meals confirmed and active
+                students follow, because they say how far the waste figures
+                reach, not what to cook. The registered count stays as the
+                denominator under Active students so a figure drawn from a
+                small share of students is read honestly. */}
             <div className="pulse-kpi-row">
               <KPICard
-                label="Meals Confirmed"
+                label="Plate eaten"
+                tip="Share of what students served themselves and then finished. Weighted by servings, so a half-eaten double portion counts twice as heavily as a half-eaten single."
+                value={waste?.eatenPct != null ? `${waste.eatenPct}%` : '—'}
+                note={waste?.platesMeasured
+                  ? `${waste.platesMeasured.toLocaleString()} plates measured`
+                  : 'no consumption data yet'}
+              />
+              <KPICard
+                label="Servings left"
+                tip="Food students took and then left uneaten, counted in servings. One serving is one standard portion as published on your menu. 10 servings left means the equivalent of 10 full portions went in the bin."
+                value={waste?.wastedServings != null ? waste.wastedServings.toLocaleString() : '—'}
+                note={costLeft > 0 ? `≈ ${dollars(costLeft)} in food cost` : null}
+              />
+              <KPICard
+                label="Meals confirmed"
                 tip="Plates students confirmed in this window. One confirmation per student per meal."
                 value={overview?.mealsThisPeriod?.toLocaleString()}
                 change={overview?.changeMeals}
@@ -745,7 +804,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                 sparkColor="#f47421"
               />
               <KPICard
-                label="Active Students"
+                label="Active students"
                 tip="Students who confirmed at least one meal in this window. The share below is out of students registered at your university by the end of the window. Deleted accounts are not counted, so for a past range the total can run slightly low."
                 value={overview?.activeThisPeriod?.toLocaleString()}
                 note={participation != null
@@ -754,20 +813,6 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                 change={overview?.changeActive}
                 sparkValues={usersSparkValues}
                 sparkColor="#1a2b3c"
-              />
-              <KPICard
-                label="Plate Eaten"
-                tip="Share of what students served themselves and then finished. Weighted by servings, so a half-eaten double portion counts twice as heavily as a half-eaten single."
-                value={waste?.eatenPct != null ? `${waste.eatenPct}%` : '—'}
-                note={waste?.platesMeasured
-                  ? `${waste.platesMeasured.toLocaleString()} plates measured`
-                  : 'no consumption data yet'}
-              />
-              <KPICard
-                label="Servings Left"
-                tip="Food students took and then left uneaten, counted in servings. One serving is one standard portion as published on your menu. 10 servings left means the equivalent of 10 full portions went in the bin."
-                value={waste?.wastedServings != null ? waste.wastedServings.toLocaleString() : '—'}
-                note={costLeft > 0 ? `≈ ${dollars(costLeft)} in food cost` : null}
               />
             </div>
 
@@ -812,7 +857,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
             {/* ── Diets + student voice ── */}
             <div className="pulse-row">
               <Card
-                title="Dietary Needs"
+                title="Dietary needs"
                 tip="Share of students with each restriction set in their Bento profile. A student with two restrictions appears under both."
                 onExport={() => downloadCSV(
                   `pulse-dietary-${university}.csv`,
@@ -839,7 +884,7 @@ export default function PulseDashboard({ university, isSuperAdmin, onSignOut }) 
                 )}
               </Card>
 
-              <Card title={`Student Suggestions — ${period.title}`}
+              <Card title={`Student suggestions, ${period.short}`}
                 tip="Written requests from students, ranked by how many others agreed with them.">
                 {suggestions.length === 0 ? (
                   <p className="pulse-empty">No suggestions yet.</p>

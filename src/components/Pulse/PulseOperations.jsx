@@ -85,7 +85,7 @@ export function DishDecisions({ dishes, menu, ratings, finance, period, onEditCo
 
   return (
     <Card
-      title={`Dish decisions — ${period.short}`}
+      title={`Dish decisions, ${period.short}`}
       tip="The ten dishes leaving the most food cost on plates. Search to see any other dish. Picked is the share of plates at that hall and meal that included the dish on days it was served. Cut: rated under 2.75 and most of it left, or served often and picked by under 5%. Fix: students leave 30% or more, or rate it under 3. Keep: finished and rated fairly. Dishes with fewer than 10 reported servings get no verdict."
       onExport={() => onExport(searching ? shown : filtered)}
     >
@@ -135,9 +135,9 @@ export function DishDecisions({ dishes, menu, ratings, finance, period, onEditCo
               </span>
               <span role="cell" className="pulse-ops-num">{Math.round(r.servings).toLocaleString()}</span>
               <span role="cell" className="pulse-ops-num"
-                title={r.menu ? `Picked on ${r.menu.picks.toLocaleString()} of ${r.menu.plates.toLocaleString()} plates across ${r.menu.services} services. A service is one hall, one meal, one day.` : 'Not in the menu log yet'}>
+                title={r.menu ? `Picked on ${r.menu.picks.toLocaleString()} of ${r.menu.plates.toLocaleString()} plates. On the menu ${r.menu.services} times, counting each hall, meal and day once.` : 'Not in the menu log yet'}>
                 {r.menu?.pickRate != null ? `${Math.round(r.menu.pickRate * 100)}%` : '—'}
-                {r.menu && <small>{r.menu.services} services</small>}
+                {r.menu && <small>on menu {r.menu.services}×</small>}
               </span>
               <span role="cell">
                 {r.eatenPct != null ? (
@@ -220,7 +220,7 @@ export function RarelyChosen({ menu, period }) {
                 picked on <strong>{Math.max(1, Math.round(r.pickRate * 100))}%</strong> of plates
               </span>
               <span className="pulse-ops-rare-stat">
-                <strong>{r.services}</strong> services
+                on the menu <strong>{r.services}</strong> times
               </span>
             </div>
           ))}
@@ -257,7 +257,7 @@ export function ProductionForecast({ forecast, finance, days, period }) {
   }, [forecast, finance.mealsPerWeek, hall]);
 
   const hasData = (forecast ?? []).length > 0;
-  const round = n => (n >= 1000 ? `${(n / 1000).toFixed(1)}K` : Math.round(n / 10) * 10).toLocaleString();
+  const round = n => (Math.round(n / 10) * 10).toLocaleString();
 
   return (
     <Card
@@ -334,12 +334,14 @@ export function TrafficByHour({ traffic, period }) {
                 <span role="rowheader" className="pulse-ops-hall">{hall}</span>
                 {HOURS.map(h => {
                   const n = traffic[hall][h] ?? 0;
+                  const heat = n / max;
                   return (
                     <span key={h} role="cell"
-                      className={`pulse-ops-tcell${h === peak ? ' peak' : ''}`}
-                      style={{ '--heat': (n / max).toFixed(2) }}
+                      className={`pulse-ops-tcell${h === peak ? ' peak' : ''}${heat > 0.5 ? ' is-dark' : ''}`}
+                      style={{ '--heat': heat.toFixed(2) }}
+                      aria-label={`${hall}, ${hourLabel(h)}: ${n.toLocaleString()} meals${h === peak ? ', peak hour' : ''}`}
                       title={`${hall}, ${hourLabel(h)}: ${n.toLocaleString()} meals`}
-                    />
+                    >{n > 0 ? n.toLocaleString() : ''}</span>
                   );
                 })}
               </div>
@@ -347,7 +349,12 @@ export function TrafficByHour({ traffic, period }) {
           })}
         </div>
       )}
-      <p className="pulse-sum-fine">Outlined cells are each hall's peak hour.</p>
+      <div className="pulse-ops-legend">
+        <span>Fewer meals</span>
+        <i className="pulse-ops-legend-ramp" aria-hidden="true" />
+        <span>More meals</span>
+        <span className="pulse-ops-legend-peak"><i aria-hidden="true" />Peak hour</span>
+      </div>
     </Card>
   );
 }

@@ -1552,3 +1552,56 @@
 }
 
 .pulse-admin-badge.self { background: #f4f4f4; color: #5c5c5c; }
+
+/* ── UX pass, Dec 2026 ── */
+/* Small coloured labels reach 4.5:1 on white and on the card greys. */
+.pulse-suggestion-emph { color: #b0470a; }
+.pulse-kpi-change.up, .pulse-survey-status.live { color: #3a6b18; }
+.pulse-kpi-change.down { color: #b91c1c; }
+.pulse-kpi-change-vs { font-weight: 400; }
+
+/* Hidden insights leave a quiet way back. */
+.pulse-insights-show {
+  display: inline-block; margin: 0 0 16px; padding: 6px 12px;
+  background: none; border: 1px solid #e5e5e5; border-radius: 999px;
+  font: inherit; font-size: 13px; font-weight: 500; color: #404040; cursor: pointer;
+}
+.pulse-insights-show:hover { border-color: #a3a3a3; }
+
+/* Close early asks once before it acts. */
+.pulse-survey-confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; font-size: 13px; color: #404040; }
+.pulse-survey-close-btn.is-danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+.pulse-survey-close-btn.is-danger:hover { background: #991b1b; color: #fff; }
+
+/* Export menu */
+.pulse-export-wrap { position: relative; }
+.pulse-export-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 240px;
+  background: #fff; border: 1px solid #e5e5e5; border-radius: 10px; padding: 6px;
+  box-shadow: 0 10px 30px -8px rgba(0,0,0,.18);
+}
+.pulse-export-menu button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%;
+  padding: 8px 10px; background: none; border: 0; border-radius: 6px; text-align: left;
+  font: inherit; cursor: pointer; color: #171717;
+}
+.pulse-export-menu button:hover, .pulse-export-menu button:focus-visible { background: #f5f5f5; outline: none; }
+.pulse-export-menu b { font-size: 14px; font-weight: 600; }
+.pulse-export-menu small { font-size: 12px; color: #5c5c5c; }
+
+/* PDF of this view: the browser's print, without controls. */
+.pulse-print-only { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  html, body, .pulse-dashboard, .pulse-main { background: #fff !important; }
+  .pulse-print-only { display: inline; }
+  .pulse-view-tabs, .pulse-header-right, .pulse-range-tabs, .pulse-export-wrap,
+  .pulse-ops-search, .pulse-ops-filters, .pulse-export-btn, .pulse-link-btn,
+  .pulse-insights-close, .pulse-insights-show, .pulse-survey-close-btn, .pulse-survey-confirm,
+  .pulse-infotip-btn, .pulse-modal-overlay { display: none !important; }
+  .pulse-header { position: static !important; box-shadow: none !important; border: 0 !important; }
+  .pulse-card, .pulse-kpi, .pulse-insights { break-inside: avoid; box-shadow: none !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.pulse-kpi-value-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pulse-kpi-value-row .pulse-kpi-value { margin: 0; }

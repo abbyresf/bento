@@ -287,3 +287,18 @@
 
   .pulse-ops-fr { grid-template-columns: 56px repeat(3, 1fr) 52px; font-size: 14px; }
 }
+
+/* Busiest hours: each cell shows its count, light text on the darker cells. */
+.pulse-ops-tcell {
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums;
+  color: #262626;
+}
+.pulse-ops-tcell.is-dark { color: #fff; }
+.pulse-ops-legend { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--p-text-3, #5c5c5c); }
+.pulse-ops-legend-ramp { width: 120px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, #f2f2f2, #171717); }
+.pulse-ops-legend-peak { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; }
+.pulse-ops-legend-peak i { width: 12px; height: 12px; border-radius: 3px; outline: 2px solid #f47421; outline-offset: 1px; background: #f2f2f2; }
+/* The busier half starts darker, so white counts clear 4.5:1 (5.8:1 at the
+   switch). The quieter half keeps dark counts at 4.7:1 or better. */
+.pulse-ops-tcell.is-dark { background: color-mix(in srgb, #171717 calc(55% + var(--heat) * 35%), #f2f2f2); }
