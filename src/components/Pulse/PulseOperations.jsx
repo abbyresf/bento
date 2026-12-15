@@ -118,45 +118,50 @@ export function DishDecisions({ dishes, menu, ratings, finance, period, onEditCo
         </p>
       ) : (
         <div className="pulse-ops-table" role="table" aria-label="Dish decisions">
+          {/* Each column says what its number counts, so no figure needs a
+              tooltip to be read. Verdict and cost lead because they are the
+              decision; the inputs behind it follow, lightest last. */}
           <div className="pulse-ops-tr pulse-ops-th" role="row">
             <span role="columnheader">Dish</span>
-            <span role="columnheader">Served</span>
-            <span role="columnheader">Picked</span>
-            <span role="columnheader">Eaten</span>
-            <span role="columnheader">Rating</span>
-            <span role="columnheader">Cost left</span>
             <span role="columnheader">Verdict</span>
+            <span role="columnheader" className="is-num">Cost left<small>on plates</small></span>
+            <span role="columnheader">Eaten<small>of each portion</small></span>
+            <span role="columnheader" className="is-num">Rating<small>out of 5</small></span>
+            <span role="columnheader" className="is-num">Picked<small>of plates</small></span>
+            <span role="columnheader" className="is-num">Served<small>servings</small></span>
           </div>
-          {shown.map(r => (
-            <div key={r.name} className="pulse-ops-tr" role="row">
-              <span role="cell" className="pulse-ops-dish">
-                {r.name}
-                <small>{CATEGORY_LABEL[r.category]}</small>
-              </span>
-              <span role="cell" className="pulse-ops-num">{Math.round(r.servings).toLocaleString()}</span>
-              <span role="cell" className="pulse-ops-num"
-                title={r.menu ? `Picked on ${r.menu.picks.toLocaleString()} of ${r.menu.plates.toLocaleString()} plates. On the menu ${r.menu.services} times, counting each hall, meal and day once.` : 'Not in the menu log yet'}>
-                {r.menu?.pickRate != null ? `${Math.round(r.menu.pickRate * 100)}%` : '—'}
-                {r.menu && <small>on menu {r.menu.services}×</small>}
-              </span>
-              <span role="cell">
-                {r.eatenPct != null ? (
-                  <span className="pulse-ops-eaten">
-                    <span className="pulse-ops-eaten-track">
-                      <span className="pulse-ops-eaten-bar" style={{ width: `${Math.round(r.eatenPct * 100)}%` }} />
+          {shown.map(r => {
+            const eaten = r.eatenPct != null ? Math.round(r.eatenPct * 100) : null;
+            const level = eaten == null ? '' : eaten >= 80 ? 'is-good' : eaten >= 65 ? 'is-mid' : 'is-low';
+            return (
+              <div key={r.name} className="pulse-ops-tr" role="row">
+                <span role="cell" className="pulse-ops-dish" title={CATEGORY_LABEL[r.category]}>
+                  {r.name}
+                  <small>{r.verdict.advice ?? r.verdict.reason}</small>
+                </span>
+                <span role="cell">
+                  <span className={`pulse-ops-verdict ${r.verdict.id}`} title={r.verdict.reason}>{r.verdict.label}</span>
+                </span>
+                <span role="cell" className="pulse-ops-num pulse-ops-money">{dollars(r.dollars)}</span>
+                <span role="cell">
+                  {eaten != null ? (
+                    <span className={`pulse-ops-eaten ${level}`}>
+                      <span className="pulse-ops-eaten-pct">{eaten}%</span>
+                      <span className="pulse-ops-eaten-track" aria-hidden="true">
+                        <span className="pulse-ops-eaten-bar" style={{ width: `${eaten}%` }} />
+                      </span>
                     </span>
-                    <span className="pulse-ops-eaten-pct">{Math.round(r.eatenPct * 100)}%</span>
-                  </span>
-                ) : '—'}
-              </span>
-              <span role="cell" className="pulse-ops-num">{r.rating ? r.rating.avg.toFixed(1) : '—'}</span>
-              <span role="cell" className="pulse-ops-num pulse-ops-money">{dollars(r.dollars)}</span>
-              <span role="cell" className="pulse-ops-verdict-cell">
-                <span className={`pulse-ops-verdict ${r.verdict.id}`} title={r.verdict.reason}>{r.verdict.label}</span>
-                <small>{r.verdict.reason}</small>
-              </span>
-            </div>
-          ))}
+                  ) : <span className="pulse-ops-none">No reports</span>}
+                </span>
+                <span role="cell" className="pulse-ops-num">{r.rating ? r.rating.avg.toFixed(1) : <span className="pulse-ops-none">None</span>}</span>
+                <span role="cell" className="pulse-ops-num"
+                  title={r.menu ? `Picked on ${r.menu.picks.toLocaleString()} of ${r.menu.plates.toLocaleString()} plates. On the menu ${r.menu.services} times, counting each hall, meal and day once.` : 'Not in the menu log yet'}>
+                  {r.menu?.pickRate != null ? `${Math.round(r.menu.pickRate * 100)}%` : '—'}
+                </span>
+                <span role="cell" className="pulse-ops-num pulse-ops-quiet">{Math.round(r.servings).toLocaleString()}</span>
+              </div>
+            );
+          })}
         </div>
       )}
 
